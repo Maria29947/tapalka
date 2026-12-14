@@ -2,143 +2,336 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Тапалка</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Тапалка v4.0</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; }
+  
+  /* Базовые стили фона с плавным переходом */
   body {
     font-family: -apple-system, sans-serif;
-    background: linear-gradient(160deg, #1e1b4b, #312e81);
+    background: linear-gradient(160deg, #0f172a, #1e1b4b);
     color: #fff;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    padding: 20px;
-    user-select: none;
+    padding: 15px;
+    overflow-x: hidden;
+    transition: background 1s ease, color 0.5s ease;
   }
-  h1 { font-size: 22px; opacity: .8; margin-bottom: 8px; }
-  .score {
-    font-size: 48px;
-    font-weight: 800;
-    margin-bottom: 4px;
-    text-shadow: 0 0 20px #818cf8;
-  }
-  .per-tap { font-size: 14px; opacity: .6; margin-bottom: 30px; }
+  
+  /* --- ЭВОЛЮЦИЯ ФОНА --- */
+  body.bg-1 { background: linear-gradient(160deg, #1e1b4b, #312e81); } /* После авто-клика */
+  body.bg-2 { background: linear-gradient(160deg, #450a0a, #7f1d1d); } /* После турбо-пальца (огненный) */
+  body.bg-3 { background: linear-gradient(160deg, #1f2937, #374151); } /* После конвейера (завод) */
+  body.bg-4 { background: linear-gradient(160deg, #000000, #1e1b4b, #4c1d95); } /* После фабрики (космос) */
+  body.bg-5 { background: linear-gradient(160deg, #fbbf24, #d97706, #78350f); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.5); } /* Божественный фон */
+
+  .header { text-align: center; margin-top: 5px; position: relative; z-index: 10; }
+  h1 { font-size: 18px; opacity: .6; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px;}
+  
+  .score-box { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .score { font-size: 48px; font-weight: 800; text-shadow: 0 0 20px #818cf8; }
+  .coins { font-size: 24px; font-weight: 700; color: #fbbf24; background: rgba(251, 191, 36, 0.2); padding: 5px 12px; border-radius: 20px; border: 1px solid #fbbf24; margin-bottom: 5px;}
+  
+  .per-tap { font-size: 14px; opacity: .7; margin-bottom: 20px; }
+
+  /* --- ЭВОЛЮЦИЯ КНОПКИ --- */
   .tap-btn {
     width: 200px; height: 200px;
     border-radius: 50%;
     border: none;
-    background: radial-gradient(circle at 30% 30%, #a78bfa, #7c3aed);
+    background: radial-gradient(circle at 30% 30%, #a78bfa, #6d28d9);
     color: #fff;
-    font-size: 26px;
-    font-weight: 800;
+    font-size: 24px;
+    font-weight: 900;
     cursor: pointer;
     box-shadow: 0 10px 40px rgba(124,58,237,.6);
-    transition: transform .08s;
+    transition: all 0.5s ease;
+    position: relative;
+    z-index: 10;
+    margin-bottom: 20px;
   }
   .tap-btn:active { transform: scale(.92); }
-  .shop {
-    margin-top: 30px;
-    width: 100%;
-    max-width: 340px;
+  
+  /* Классы для кнопки */
+  .tap-btn.btn-1 { background: radial-gradient(circle at 30% 30%, #60a5fa, #2563eb); box-shadow: 0 10px 40px rgba(37,99,235,.6); } /* Синяя */
+  .tap-btn.btn-2 { background: radial-gradient(circle at 30% 30%, #f87171, #b91c1c); box-shadow: 0 10px 40px rgba(185,28,28,.8); } /* Огненная */
+  .tap-btn.btn-3 { background: radial-gradient(circle at 30% 30%, #fbbf24, #b45309); box-shadow: 0 10px 50px rgba(251,191,36,.8); color: #000; } /* Золотая */
+  .tap-btn.btn-4 { background: radial-gradient(circle at 30% 30%, #fff, #94a3b8); box-shadow: 0 0 60px #fff, 0 0 20px #38bdf8; color: #000; } /* Божественная */
+
+  /* Всплывающие циферки */
+  .float-text {
+    position: absolute;
+    color: #fbbf24;
+    font-weight: 900;
+    font-size: 24px;
+    pointer-events: none;
+    animation: floatUp 0.8s ease-out forwards;
+    z-index: 20;
+    text-shadow: 0 2px 5px rgba(0,0,0,0.5);
   }
-  .upgrade {
-    width: 100%;
-    padding: 16px;
-    border-radius: 14px;
-    border: 2px solid #6366f1;
-    background: rgba(99,102,241,.15);
-    color: #fff;
-    font-size: 15px;
-    font-weight: 600;
-    margin-bottom: 10px;
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-80px) scale(1.5); opacity: 0; }
+  }
+
+  /* Летающая монетка */
+  .flying-coin {
+    position: absolute;
+    font-size: 40px;
     cursor: pointer;
+    z-index: 50;
+    animation: flyAround 2s linear forwards;
+    filter: drop-shadow(0 0 10px #fbbf24);
   }
-  .upgrade:disabled {
-    opacity: .4;
-    border-color: #444;
-    cursor: not-allowed;
+  @keyframes flyAround {
+    0% { transform: translateY(0) scale(0.5); opacity: 0; }
+    20% { transform: translateY(-50px) scale(1.2); opacity: 1; }
+    80% { transform: translateY(-80px) scale(1); opacity: 1; }
+    100% { transform: translateY(-100px) scale(0.8); opacity: 0; }
   }
-  .upgrade:active:not(:disabled) { background: rgba(99,102,241,.35); }
-  .upgrade span { display:block; font-size:12px; font-weight:400; opacity:.7; margin-top:4px; }
+
+  /* Магазин */
+  .shop { width: 100%; max-width: 400px; z-index: 10; padding-bottom: 40px; }
+  .passive-income { font-size: 14px; color: #34d399; font-weight: 600; margin-bottom: 15px; text-align: center; background: rgba(52, 211, 153, 0.1); padding: 8px; border-radius: 10px; }
+  .upgrade { width: 100%; padding: 14px; border-radius: 12px; border: 2px solid #4f46e5; background: rgba(79, 70, 229, 0.15); color: #fff; font-size: 15px; font-weight: 600; margin-bottom: 8px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: background 0.2s; }
+  .upgrade.coin-upg { border-color: #fbbf24; background: rgba(251, 191, 36, 0.1); }
+  .upgrade:disabled { opacity: .4; border-color: #333; cursor: not-allowed; background: rgba(0,0,0,0.3); }
+  .upgrade:active:not(:disabled) { transform: scale(0.98); }
+  .upgrade-info { text-align: left; }
+  .upgrade span { display: block; font-size: 12px; font-weight: 400; opacity: .7; margin-top: 4px; }
+  .upgrade-cost { font-size: 18px; font-weight: 800; color: #fff; }
+  .upgrade.coin-upg .upgrade-cost { color: #fbbf24; }
 </style>
 </head>
 <body>
 
-<h1>Тапалка</h1>
-<div class="score" id="score">0</div>
-<div class="per-tap" id="perTap">+1 за тап</div>
+<div class="header">
+  <h1>Тапалка v4.0</h1>
+  <div class="score-box">
+    <div class="score" id="score">0</div>
+    <div class="coins" id="coins">🪙 0</div>
+  </div>
+  <div class="per-tap" id="perTap">+1 за тап</div>
+</div>
 
 <button class="tap-btn" id="tapBtn">ТАП</button>
 
-<div class="shop" id="shop"></div>
+<div class="shop">
+  <div class="passive-income" id="passiveText" style="display:none;"></div>
+  <div id="shopItems"></div>
+</div>
 
 <script>
+  let audioCtx;
+  function playSound(type) {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    
+    if (type === 'tap') {
+      osc.type = 'sine'; osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.1);
+      gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+    } else if (type === 'coin') {
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+      osc.frequency.setValueAtTime(1200, audioCtx.currentTime + 0.1);
+      gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+    } else if (type === 'buy') {
+      osc.type = 'square'; osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+      osc.frequency.setValueAtTime(800, audioCtx.currentTime + 0.1);
+      gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+    }
+    osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+  }
+
+  // Добавил поле "visual": "bg-X" или "btn-X" для смены стиля
   const upgrades = [
-    { name: "Улучшение 1", desc: "+1 к тапу", cost: 50,  bonus: 1 },
-    { name: "Улучшение 2", desc: "+2 к тапу", cost: 150, bonus: 2 },
-    { name: "Улучшение 3", desc: "+5 к тапу", cost: 500, bonus: 5 },
+    { id: 0, name: "Крепкий палец", desc: "+2 к тапу", cost: 50, bonus: 2, type: "tap", costCoin: false },
+    { id: 1, name: "Авто-клик", desc: "+1 в секунду", cost: 100, bonus: 1, type: "auto", costCoin: false, visual: "bg-1" },
+    { id: 2, name: "Мускулы", desc: "+5 к тапу", cost: 300, bonus: 5, type: "tap", costCoin: false, visual: "btn-1" },
+    { id: 3, name: "Робот-помощник", desc: "+5 в секунду", cost: 750, bonus: 5, type: "auto", costCoin: false },
+    { id: 4, name: "Турбо-палец", desc: "+20 к тапу", cost: 1500, bonus: 20, type: "tap", costCoin: false, visual: "bg-2" },
+    { id: 5, name: "Заводской конвейер", desc: "+25 в секунду", cost: 3000, bonus: 25, type: "auto", costCoin: false, visual: "btn-2" },
+    { id: 6, name: "Титановый палец", desc: "+100 к тапу", cost: 10000, bonus: 100, type: "tap", costCoin: false, visual: "bg-3" },
+    
+    { id: 7, name: "Золотой палец", desc: "+500 к тапу", cost: 5, bonus: 500, type: "tap", costCoin: true, visual: "btn-3" },
+    { id: 8, name: "Фабрика", desc: "+200 в секунду", cost: 10, bonus: 200, type: "auto", costCoin: true, visual: "bg-4" },
+    { id: 9, name: "Клон-машина", desc: "+2000 к тапу", cost: 25, bonus: 2000, type: "tap", costCoin: true },
+    { id: 10, name: "Квантовый сервер", desc: "+1000 в секунду", cost: 50, bonus: 1000, type: "auto", costCoin: true, visual: "btn-4" },
+    { id: 11, name: "Божественный тап", desc: "+10,000 к тапу", cost: 100, bonus: 10000, type: "tap", costCoin: true, visual: "bg-5" },
   ];
 
-  let state = {
-    score: 0,
-    perTap: 1,
-    bought: [false, false, false]
-  };
-
-  // загрузка прогресса
-  const saved = localStorage.getItem("tapgame");
+  let state = { score: 0, coins: 0, perTap: 1, autoIncome: 0, bought: [] };
+  const saved = localStorage.getItem("tapgame_v4");
   if (saved) state = JSON.parse(saved);
 
   const scoreEl = document.getElementById("score");
+  const coinsEl = document.getElementById("coins");
   const perTapEl = document.getElementById("perTap");
-  const shopEl = document.getElementById("shop");
+  const shopEl = document.getElementById("shopItems");
   const tapBtn = document.getElementById("tapBtn");
+  const passiveText = document.getElementById("passiveText");
 
-  function save() {
-    localStorage.setItem("tapgame", JSON.stringify(state));
+  function save() { localStorage.setItem("tapgame_v4", JSON.stringify(state)); }
+  function formatNum(num) {
+    if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+    if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+    return Math.floor(num);
+  }
+
+  // Функция применения визуальных стилей
+  function applyVisuals() {
+    // Очищаем все возможные классы
+    document.body.className = "";
+    tapBtn.className = "tap-btn";
+    
+    // Проходимся по купленным улучшениям и добавляем классы
+    state.bought.forEach(id => {
+      const upg = upgrades.find(u => u.id === id);
+      if (upg && upg.visual) {
+        if (upg.visual.startsWith("bg-")) {
+          document.body.classList.add(upg.visual);
+        } else if (upg.visual.startsWith("btn-")) {
+          tapBtn.classList.add(upg.visual);
+        }
+      }
+    });
   }
 
   function render() {
-    scoreEl.textContent = state.score;
-    perTapEl.textContent = "+" + state.perTap + " за тап";
+    scoreEl.textContent = formatNum(state.score);
+    coinsEl.textContent = "🪙 " + state.coins;
+    perTapEl.textContent = "+" + formatNum(state.perTap) + " за тап";
+    
+    if (state.autoIncome > 0) {
+      passiveText.style.display = "block";
+      passiveText.textContent = "Пассивный доход: +" + formatNum(state.autoIncome) + " очков/сек";
+    } else {
+      passiveText.style.display = "none";
+    }
+
+    applyVisuals(); // Применяем фоны и кнопки
     renderShop();
   }
 
   function renderShop() {
     shopEl.innerHTML = "";
-    upgrades.forEach((u, i) => {
+    upgrades.forEach((u) => {
+      const isBought = state.bought.includes(u.id);
       const btn = document.createElement("button");
-      btn.className = "upgrade";
-      if (state.bought[i]) {
-        btn.textContent = u.name + " ✓";
+      btn.className = "upgrade" + (u.costCoin ? " coin-upg" : "");
+      
+      if (isBought) {
+        btn.innerHTML = `<div class="upgrade-info">${u.name}<span>Куплено ✓</span></div>`;
         btn.disabled = true;
       } else {
-        btn.innerHTML = `${u.name} — ${u.cost} очков<span>${u.desc}</span>`;
-        btn.disabled = state.score < u.cost;
-        btn.onclick = () => buy(i);
+        let canAfford = u.costCoin ? (state.coins >= u.cost) : (state.score >= u.cost);
+        let priceStr = u.costCoin ? "🪙 " + u.cost : formatNum(u.cost);
+        
+        btn.innerHTML = `
+          <div class="upgrade-info">${u.name}<span>${u.desc}</span></div>
+          <div class="upgrade-cost">${priceStr}</div>
+        `;
+        btn.disabled = !canAfford;
+        btn.onclick = () => buy(u.id);
       }
       shopEl.appendChild(btn);
     });
   }
 
-  function buy(i) {
-    const u = upgrades[i];
-    if (state.bought[i] || state.score < u.cost) return;
-    state.score -= u.cost;
-    state.perTap += u.bonus;
-    state.bought[i] = true;
+  function buy(id) {
+    const u = upgrades.find(x => x.id === id);
+    if (state.bought.includes(id)) return;
+    
+    if (u.costCoin) {
+      if (state.coins < u.cost) return;
+      state.coins -= u.cost;
+    } else {
+      if (state.score < u.cost) return;
+      state.score -= u.cost;
+    }
+    
+    if (u.type === "tap") state.perTap += u.bonus;
+    if (u.type === "auto") state.autoIncome += u.bonus;
+    
+    state.bought.push(id);
+    playSound('buy');
     save();
     render();
   }
 
-  tapBtn.addEventListener("click", () => {
+  tapBtn.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
     state.score += state.perTap;
+    playSound('tap');
+    if (navigator.vibrate) navigator.vibrate(10);
+
+    const floatEl = document.createElement("div");
+    floatEl.className = "float-text";
+    floatEl.textContent = "+" + formatNum(state.perTap);
+    
+    const x = e.clientX || (window.innerWidth / 2);
+    const y = e.clientY || (window.innerHeight / 2);
+    floatEl.style.left = (x - 15) + "px";
+    floatEl.style.top = (y - 30) + "px";
+    
+    document.body.appendChild(floatEl);
+    setTimeout(() => floatEl.remove(), 800);
+
+    if (Math.random() < 0.05) spawnCoin(x, y);
     save();
     render();
   });
+
+  function spawnCoin(startX, startY) {
+    const coin = document.createElement("div");
+    coin.className = "flying-coin";
+    coin.textContent = "🪙";
+    
+    const randomX = startX + (Math.random() * 80 - 40);
+    const randomY = startY + (Math.random() * 40 - 20);
+    
+    coin.style.left = randomX + "px";
+    coin.style.top = randomY + "px";
+    document.body.appendChild(coin);
+    
+    coin.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      state.coins += 1;
+      playSound('coin');
+      if (navigator.vibrate) navigator.vibrate([20, 50, 20]);
+      
+      const floatEl = document.createElement("div");
+      floatEl.className = "float-text";
+      floatEl.style.color = "#fbbf24";
+      floatEl.textContent = "+1 🪙";
+      floatEl.style.left = (e.clientX - 20) + "px";
+      floatEl.style.top = (e.clientY - 20) + "px";
+      document.body.appendChild(floatEl);
+      setTimeout(() => floatEl.remove(), 800);
+      
+      coin.remove();
+      save();
+      render();
+    });
+    
+    setTimeout(() => { if (coin.parentNode) coin.remove(); }, 2000);
+  }
+
+  setInterval(() => {
+    if (state.autoIncome > 0) {
+      state.score += state.autoIncome;
+      save();
+      render();
+    }
+  }, 1000);
 
   render();
 </script>
