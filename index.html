@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#1e1b4b">
-<title>Тапалка ULTIMATE</title>
+<title>Тапалка MEGA</title>
 <link rel="manifest" id="manifest-link">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%236d28d9%22/><circle cx=%2250%22 cy=%2250%22 r=%2235%22 fill=%22%23a78bfa%22/><text x=%2250%22 y=%2257%22 font-size=%2220%22 text-anchor=%22middle%22 fill=%22white%22 font-weight=%22bold%22>ТАП</text></svg>">
 <style>
@@ -14,7 +14,7 @@
     background: linear-gradient(160deg, #0f172a, #1e1b4b);
     color: #fff; min-height: 100vh;
     display: flex; flex-direction: column; align-items: center;
-    padding: 10px; overflow-x: hidden;
+    padding: 8px; overflow-x: hidden;
     transition: background 0.8s ease;
   }
   body.theme-neon { background: linear-gradient(160deg, #0a0014, #1a0033, #001a33); }
@@ -24,129 +24,128 @@
   body.theme-gold { background: linear-gradient(160deg, #78350f, #d97706, #fbbf24); }
   body.theme-default { background: linear-gradient(160deg, #0f172a, #1e1b4b); }
 
-  /* --- ЭКРАН ВХОДА --- */
-  #loginScreen {
-    position: fixed; inset: 0; background: #0f172a; z-index: 1000;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
-  }
+  #loginScreen { position: fixed; inset: 0; background: #0f172a; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
   #loginScreen h2 { margin-bottom: 15px; font-size: 22px; }
-  #loginScreen input {
-    width: 100%; max-width: 300px; padding: 14px; border-radius: 12px;
-    border: 2px solid #4f46e5; background: #1e1b4b; color: #fff; font-size: 16px; margin-bottom: 12px;
-  }
-  #loginScreen button {
-    width: 100%; max-width: 300px; padding: 14px; border-radius: 12px; border: none;
-    background: #a78bfa; color: #000; font-weight: 800; font-size: 16px; cursor: pointer;
-  }
+  #loginScreen input { width: 100%; max-width: 300px; padding: 14px; border-radius: 12px; border: 2px solid #4f46e5; background: #1e1b4b; color: #fff; font-size: 16px; margin-bottom: 12px; }
+  #loginScreen button { width: 100%; max-width: 300px; padding: 14px; border-radius: 12px; border: none; background: #a78bfa; color: #000; font-weight: 800; font-size: 16px; cursor: pointer; }
   #loginError { color: #f87171; font-size: 13px; margin-top: 10px; min-height: 18px; }
+  .avatar-picker { display: flex; flex-wrap: wrap; gap: 6px; max-width: 300px; margin-bottom: 12px; justify-content: center; }
+  .avatar-picker button { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #4f46e5; background: #1e1b4b; font-size: 22px; cursor: pointer; padding: 0; }
+  .avatar-picker button.selected { border-color: #fbbf24; background: #312e81; }
 
-  /* --- ШАПКА И УРОВЕНЬ --- */
   .header { text-align: center; width: 100%; max-width: 400px; }
-  .player-name { font-size: 14px; color: #a78bfa; font-weight: 700; margin-bottom: 2px; }
-  .level-bar-wrap { width: 100%; max-width: 300px; height: 10px; background: rgba(255,255,255,.15); border-radius: 6px; margin: 4px auto 8px; overflow: hidden; }
-  .level-bar { height: 100%; background: linear-gradient(90deg, #38bdf8, #818cf8); width: 0%; transition: width .3s; }
-  .level-text { font-size: 12px; opacity: .8; margin-bottom: 4px; }
-
+  .player-line { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 2px; }
+  .player-avatar { font-size: 20px; }
+  .player-name { font-size: 14px; color: #a78bfa; font-weight: 700; }
+  .prestige-badge { font-size: 12px; color: #f472b6; font-weight: 700; }
+  .level-bar-wrap { width: 100%; max-width: 300px; height: 10px; background: rgba(255,255,255,.15); border-radius: 6px; margin: 4px auto 4px; overflow: hidden; }
+  .level-bar { height: 100%; background: linear-gradient(90deg, #38bdf8, #818cf8, #f472b6); width: 0%; transition: width .3s; }
+  .level-text { font-size: 11px; opacity: .8; margin-bottom: 4px; }
   .score-box { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .score { font-size: 38px; font-weight: 800; text-shadow: 0 0 20px #818cf8; }
-  .coins { font-size: 18px; font-weight: 700; color: #fbbf24; background: rgba(251,191,36,.2);
-           padding: 4px 10px; border-radius: 20px; border: 1px solid #fbbf24; }
-  .per-tap { font-size: 12px; opacity: .7; margin: 4px 0 8px; }
-
+  .score { font-size: 36px; font-weight: 800; text-shadow: 0 0 20px #818cf8; }
+  .coins { font-size: 18px; font-weight: 700; color: #fbbf24; background: rgba(251,191,36,.2); padding: 4px 10px; border-radius: 20px; border: 1px solid #fbbf24; }
+  .per-tap { font-size: 12px; opacity: .7; margin: 4px 0 6px; }
   .combo { font-size: 16px; font-weight: 800; color: #f472b6; min-height: 20px; transition: transform .1s; }
   .combo.active { transform: scale(1.2); text-shadow: 0 0 15px #f472b6; }
+  .active-buffs { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px; min-height: 20px; }
+  .buff { font-size: 11px; background: rgba(52,211,153,.2); border: 1px solid #34d399; padding: 2px 8px; border-radius: 12px; color: #34d399; font-weight: 700; }
 
-  .tap-btn {
-    width: 170px; height: 170px; border-radius: 50%; border: none;
-    background: radial-gradient(circle at 30% 30%, #a78bfa, #6d28d9);
-    color: #fff; font-size: 20px; font-weight: 900; cursor: pointer;
-    box-shadow: 0 10px 40px rgba(124,58,237,.6);
-    transition: all 0.4s ease; position: relative; z-index: 10; margin-bottom: 12px;
-  }
+  .tap-btn { width: 160px; height: 160px; border-radius: 50%; border: none; background: radial-gradient(circle at 30% 30%, #a78bfa, #6d28d9); color: #fff; font-size: 20px; font-weight: 900; cursor: pointer; box-shadow: 0 10px 40px rgba(124,58,237,.6); transition: all 0.4s ease; position: relative; z-index: 10; margin-bottom: 10px; }
   .tap-btn:active { transform: scale(.92); }
   .tap-btn.btn-1 { background: radial-gradient(circle at 30% 30%, #60a5fa, #2563eb); }
   .tap-btn.btn-2 { background: radial-gradient(circle at 30% 30%, #f87171, #b91c1c); }
   .tap-btn.btn-3 { background: radial-gradient(circle at 30% 30%, #fbbf24, #b45309); color: #000; }
   .tap-btn.btn-4 { background: radial-gradient(circle at 30% 30%, #fff, #94a3b8); color: #000; box-shadow: 0 0 60px #fff; }
+  .tap-btn.shake { animation: shake .3s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
 
-  .float-text { position: absolute; color: #fbbf24; font-weight: 900; font-size: 20px; pointer-events: none;
-                animation: floatUp .8s ease-out forwards; z-index: 20; text-shadow: 0 2px 5px rgba(0,0,0,.5); }
+  .float-text { position: absolute; color: #fbbf24; font-weight: 900; font-size: 20px; pointer-events: none; animation: floatUp .8s ease-out forwards; z-index: 20; text-shadow: 0 2px 5px rgba(0,0,0,.5); }
   @keyframes floatUp { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-80px) scale(1.5); opacity: 0; } }
 
-  .flying-coin { position: absolute; font-size: 34px; cursor: pointer; z-index: 50;
-                 animation: flyAround 2s linear forwards; filter: drop-shadow(0 0 10px #fbbf24); }
+  .flying-coin, .flying-fish { position: absolute; font-size: 34px; cursor: pointer; z-index: 50; filter: drop-shadow(0 0 10px #fbbf24); }
+  .flying-coin { animation: flyAround 2s linear forwards; }
+  .flying-fish { animation: flyFish 4s ease-in-out forwards; filter: drop-shadow(0 0 15px #f472b6); }
   @keyframes flyAround { 0% { transform: translateY(0) scale(.5); opacity: 0; } 20% { transform: translateY(-50px) scale(1.2); opacity: 1; } 80% { transform: translateY(-80px) scale(1); opacity: 1; } 100% { transform: translateY(-100px) scale(.8); opacity: 0; } }
+  @keyframes flyFish { 0% { transform: translateX(-100vw) scale(.8); opacity: 1; } 100% { transform: translateX(100vw) scale(.8); opacity: 1; } }
 
-  .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px);
-           background: rgba(0,0,0,.85); border: 2px solid #fbbf24; color: #fff;
-           padding: 10px 16px; border-radius: 12px; font-weight: 700; z-index: 100;
-           transition: transform .4s ease; max-width: 90%; text-align: center; }
+  .particle { position: fixed; width: 6px; height: 6px; border-radius: 50%; pointer-events: none; z-index: 15; animation: particleBurst .6s ease-out forwards; }
+  @keyframes particleBurst { 0% { transform: translate(0,0) scale(1); opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; } }
+
+  .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px); background: rgba(0,0,0,.85); border: 2px solid #fbbf24; color: #fff; padding: 10px 16px; border-radius: 12px; font-weight: 700; z-index: 100; transition: transform .4s ease; max-width: 90%; text-align: center; }
   .toast.show { transform: translateX(-50%) translateY(0); }
 
-  .tabs { display: flex; gap: 4px; margin-bottom: 10px; width: 100%; max-width: 400px; }
-  .tab { flex: 1; padding: 9px; background: rgba(79,70,229,.2); border: 2px solid #4f46e5;
-         border-radius: 10px; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .tabs { display: flex; gap: 3px; margin-bottom: 8px; width: 100%; max-width: 400px; }
+  .tab { flex: 1; padding: 8px 4px; background: rgba(79,70,229,.2); border: 2px solid #4f46e5; border-radius: 10px; color: #fff; font-size: 11px; font-weight: 700; cursor: pointer; }
   .tab.active { background: #4f46e5; }
 
   .panel { width: 100%; max-width: 400px; padding-bottom: 40px; }
   .hidden { display: none !important; }
-  .passive-income { font-size: 12px; color: #34d399; font-weight: 600; margin-bottom: 10px;
-                    text-align: center; background: rgba(52,211,153,.1); padding: 6px; border-radius: 10px; }
+  .passive-income { font-size: 12px; color: #34d399; font-weight: 600; margin-bottom: 8px; text-align: center; background: rgba(52,211,153,.1); padding: 6px; border-radius: 10px; }
 
-  .upgrade { width: 100%; padding: 10px; border-radius: 12px; border: 2px solid #4f46e5;
-             background: rgba(79,70,229,.15); color: #fff; font-size: 13px; font-weight: 600;
-             margin-bottom: 6px; cursor: pointer; display: flex; justify-content: space-between;
-             align-items: center; }
+  .upgrade { width: 100%; padding: 10px; border-radius: 12px; border: 2px solid #4f46e5; background: rgba(79,70,229,.15); color: #fff; font-size: 13px; font-weight: 600; margin-bottom: 6px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
   .upgrade.coin-upg { border-color: #fbbf24; background: rgba(251,191,36,.1); }
+  .upgrade.prestige-upg { border-color: #f472b6; background: rgba(244,114,182,.1); }
   .upgrade:disabled { opacity: .4; border-color: #333; cursor: not-allowed; background: rgba(0,0,0,.3); }
   .upgrade-info { text-align: left; flex: 1; }
   .upgrade span { display: block; font-size: 10px; opacity: .7; margin-top: 2px; }
   .upgrade-cost { font-size: 15px; font-weight: 800; }
   .upgrade.coin-upg .upgrade-cost { color: #fbbf24; }
+  .upgrade.prestige-upg .upgrade-cost { color: #f472b6; }
 
-  .ach { padding: 8px 10px; border-radius: 10px; border: 2px solid #334155;
-         background: rgba(30,41,59,.5); margin-bottom: 6px; font-size: 12px; display: flex; gap: 8px; align-items: center; }
+  .ach { padding: 8px 10px; border-radius: 10px; border: 2px solid #334155; background: rgba(30,41,59,.5); margin-bottom: 6px; font-size: 12px; display: flex; gap: 8px; align-items: center; }
   .ach.unlocked { border-color: #fbbf24; background: rgba(251,191,36,.15); }
   .ach-icon { font-size: 20px; }
 
-  .roulette { padding: 14px; border-radius: 14px; border: 2px solid #fbbf24;
-              background: rgba(251,191,36,.1); text-align: center; margin-bottom: 10px; }
-  .roulette button { padding: 10px 20px; border-radius: 10px; border: none;
-                     background: #fbbf24; color: #000; font-weight: 800; font-size: 14px; cursor: pointer; }
+  .roulette { padding: 14px; border-radius: 14px; border: 2px solid #fbbf24; background: rgba(251,191,36,.1); text-align: center; margin-bottom: 10px; }
+  .roulette button { padding: 10px 20px; border-radius: 10px; border: none; background: #fbbf24; color: #000; font-weight: 800; font-size: 14px; cursor: pointer; }
   .roulette button:disabled { opacity: .4; }
   .roulette-result { font-size: 15px; font-weight: 700; min-height: 22px; margin-top: 8px; color: #fbbf24; }
 
-  .stat-row { display: flex; justify-content: space-between; padding: 8px 10px;
-              background: rgba(79,70,229,.15); border-radius: 10px; margin-bottom: 6px; font-size: 13px; }
+  .stat-row { display: flex; justify-content: space-between; padding: 8px 10px; background: rgba(79,70,229,.15); border-radius: 10px; margin-bottom: 6px; font-size: 13px; }
   .stat-row b { color: #fbbf24; }
 
-  /* Друзья */
-  .friend-item { display: flex; justify-content: space-between; align-items: center; padding: 10px;
-                 background: rgba(56,189,248,.1); border-radius: 10px; margin-bottom: 6px; border: 1px solid #38bdf8; font-size: 13px; }
-  .duel input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569;
-                background: #0f172a; color: #fff; margin-bottom: 8px; font-size: 13px; }
-  .duel button { width: 100%; padding: 10px; border-radius: 8px; border: none;
-                 background: #38bdf8; color: #000; font-weight: 800; font-size: 13px; cursor: pointer; margin-bottom: 8px; }
-  .duel .code { font-family: monospace; font-size: 10px; background: #0f172a; padding: 6px;
-                border-radius: 8px; word-break: break-all; border: 1px solid #334155; margin-top: 6px; }
+  .friend-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: rgba(56,189,248,.1); border-radius: 10px; margin-bottom: 6px; border: 1px solid #38bdf8; font-size: 13px; }
+  .duel input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; margin-bottom: 8px; font-size: 13px; }
+  .duel button { width: 100%; padding: 10px; border-radius: 8px; border: none; background: #38bdf8; color: #000; font-weight: 800; font-size: 13px; cursor: pointer; margin-bottom: 8px; }
+  .duel .code { font-family: monospace; font-size: 10px; background: #0f172a; padding: 6px; border-radius: 8px; word-break: break-all; border: 1px solid #334155; margin-top: 6px; }
   .duel .vs { font-size: 15px; font-weight: 800; text-align: center; margin: 8px 0; }
 
-  #installBtn { position: fixed; bottom: 16px; right: 16px; padding: 12px 16px; border-radius: 30px;
-                background: #34d399; color: #000; font-weight: 800; border: none; font-size: 13px;
-                box-shadow: 0 6px 20px rgba(52,211,153,.5); z-index: 90; cursor: pointer; }
+  .quest-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: rgba(56,189,248,.1); border-radius: 10px; margin-bottom: 6px; font-size: 13px; border: 1px solid #38bdf8; }
+  .quest-item.done { border-color: #34d399; background: rgba(52,211,153,.15); }
+
+  .spin-btn { width: 100%; padding: 12px; border-radius: 12px; border: none; background: #f472b6; color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; margin-bottom: 8px; }
+  .spin-btn:disabled { opacity: .4; }
+
+  #installBtn { position: fixed; bottom: 16px; right: 16px; padding: 12px 16px; border-radius: 30px; background: #34d399; color: #000; font-weight: 800; border: none; font-size: 13px; box-shadow: 0 6px 20px rgba(52,211,153,.5); z-index: 90; cursor: pointer; }
 </style>
 </head>
 <body class="theme-default">
 
 <div id="loginScreen">
-  <h2>👋 Введи своё имя</h2>
+  <h2>👋 Введи имя и выбери аватар</h2>
+  <div class="avatar-picker" id="avatarPicker">
+    <button data-avatar="😀" class="selected">😀</button>
+    <button data-avatar="😎">😎</button>
+    <button data-avatar="🥳">🥳</button>
+    <button data-avatar="🤩">🤩</button>
+    <button data-avatar="😺">😺</button>
+    <button data-avatar="🐸">🐸</button>
+    <button data-avatar="🦊">🦊</button>
+    <button data-avatar="🐼">🐼</button>
+    <button data-avatar="🐯">🐯</button>
+    <button data-avatar="👾">👾</button>
+  </div>
   <input type="text" id="nameInput" maxlength="16" placeholder="Например: SuperTap">
   <button id="startBtn">Начать игру</button>
   <div id="loginError"></div>
 </div>
 
 <div class="header">
-  <div class="player-name" id="playerNameEl">Игрок</div>
+  <div class="player-line">
+    <span class="player-avatar" id="playerAvatarEl">😀</span>
+    <span class="player-name" id="playerNameEl">Игрок</span>
+    <span class="prestige-badge" id="prestigeBadge" style="display:none;"></span>
+  </div>
   <div class="level-text" id="levelText">Уровень 1</div>
   <div class="level-bar-wrap"><div class="level-bar" id="levelBar"></div></div>
   <div class="score-box">
@@ -155,15 +154,17 @@
   </div>
   <div class="per-tap" id="perTap">+1 за тап</div>
   <div class="combo" id="combo"></div>
+  <div class="active-buffs" id="activeBuffs"></div>
 </div>
 
 <button class="tap-btn" id="tapBtn">ТАП</button>
 
 <div class="tabs">
-  <button class="tab active" data-tab="shop">Магаз</button>
+  <button class="tab active" data-tab="shop">🛒</button>
+  <button class="tab" data-tab="skills">🌳</button>
+  <button class="tab" data-tab="quests">📋</button>
   <button class="tab" data-tab="ach">🏆</button>
-  <button class="tab" data-tab="roulette">🎰</button>
-  <button class="tab" data-tab="stats">📊</button>
+  <button class="tab" data-tab="more">⚙️</button>
   <button class="tab" data-tab="friends">👥</button>
 </div>
 
@@ -172,16 +173,35 @@
   <div id="shopItems"></div>
 </div>
 
+<div class="panel hidden" id="panel-skills">
+  <div style="padding:10px;border-radius:12px;border:2px solid #f472b6;background:rgba(244,114,182,.1);margin-bottom:10px;text-align:center;">
+    <div style="font-size:13px;">🔮 Очки престижа: <b id="prestigePoints" style="color:#f472b6;">0</b></div>
+    <div style="font-size:11px;opacity:.7;margin-top:4px;">Сделай престиж в ⚙️, чтобы получить очки и купить навыки</div>
+  </div>
+  <div id="skillsList"></div>
+</div>
+
+<div class="panel hidden" id="panel-quests">
+  <h3 style="margin-bottom:8px;font-size:15px;">📋 Ежедневные квесты</h3>
+  <div id="questsList"></div>
+</div>
+
 <div class="panel hidden" id="panel-ach"></div>
-<div class="panel hidden" id="panel-roulette">
+
+<div class="panel hidden" id="panel-more">
   <div class="roulette">
     <h3 style="margin-bottom:8px;">Рулетка 🎰</h3>
-    <p style="font-size:12px; opacity:.7; margin-bottom:10px;">Потрать 3 монеты — выиграй приз!</p>
     <button id="spinBtn">Крутить (🪙 3)</button>
     <div class="roulette-result" id="rouletteResult"></div>
   </div>
+  <div class="roulette" style="border-color:#f472b6; background:rgba(244,114,182,.1);">
+    <h3 style="margin-bottom:8px;">🎡 Бесплатное колесо</h3>
+    <p style="font-size:12px; opacity:.7; margin-bottom:8px;">Раз в 30 минут — крути бесплатно!</p>
+    <button class="spin-btn" id="freeSpinBtn">Крутить бесплатно</button>
+    <div class="roulette-result" id="freeSpinResult"></div>
+  </div>
   <div class="roulette" style="border-color:#a78bfa; background:rgba(167,139,250,.1);">
-    <h3 style="margin-bottom:8px;">Смена темы 🎨</h3>
+    <h3 style="margin-bottom:8px;">🎨 Тема</h3>
     <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center;">
       <button class="tab" onclick="setTheme('default')">Стандарт</button>
       <button class="tab" onclick="setTheme('neon')">Неон</button>
@@ -191,13 +211,19 @@
       <button class="tab" onclick="setTheme('gold')">Золото</button>
     </div>
   </div>
+  <div class="roulette" style="border-color:#fbbf24; background:rgba(251,191,36,.1);">
+    <h3 style="margin-bottom:8px;">✨ Престиж (Rebirth)</h3>
+    <p style="font-size:12px; opacity:.7; margin-bottom:8px;">Сбрось прогресс, получи 🔮 очки престижа и постоянный множитель!</p>
+    <p style="font-size:12px; margin-bottom:8px;">Сейчас: множитель <b id="prestigeMult" style="color:#fbbf24;">x1</b></p>
+    <button class="spin-btn" id="prestigeBtn" style="background:#f472b6;">Сделать престиж</button>
+  </div>
+  <div id="statsContainer"></div>
 </div>
-<div class="panel hidden" id="panel-stats"></div>
 
 <div class="panel hidden" id="panel-friends">
   <div class="duel">
     <h3>👥 Друзья</h3>
-    <p style="font-size:12px; opacity:.7; margin-bottom:8px;">Добавь друга по его коду или имени и следи за его успехами.</p>
+    <p style="font-size:12px; opacity:.7; margin-bottom:8px;">Добавь друга по коду и следи за его успехами.</p>
     <input type="text" id="friendNameInput" placeholder="Имя друга (для списка)">
     <button id="genMyCodeBtn">📤 Мой код для друга</button>
     <div class="code hidden" id="myDuelCode"></div>
@@ -211,35 +237,18 @@
 <button id="installBtn" style="display:none;">📲 Установить</button>
 
 <script>
-  // ================== PWA МАНИФЕСТ ==================
+document.addEventListener("DOMContentLoaded", () => {
   const manifest = {
-    name: "Тапалка ULTIMATE",
-    short_name: "Тапалка",
-    start_url: ".",
-    display: "standalone",
-    background_color: "#0f172a",
-    theme_color: "#1e1b4b",
-    icons: [{
-      src: "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#6d28d9"/><circle cx="50" cy="50" r="35" fill="#a78bfa"/><text x="50" y="57" font-size="20" text-anchor="middle" fill="white" font-weight="bold">ТАП</text></svg>`),
-      sizes: "192x192", type: "image/svg+xml", purpose: "any maskable"
-    }]
+    name: "Тапалка MEGA", short_name: "Тапалка", start_url: ".",
+    display: "standalone", background_color: "#0f172a", theme_color: "#1e1b4b",
+    icons: [{ src: "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#6d28d9"/><circle cx="50" cy="50" r="35" fill="#a78bfa"/><text x="50" y="57" font-size="20" text-anchor="middle" fill="white" font-weight="bold">ТАП</text></svg>`), sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" }]
   };
   const manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
   document.getElementById('manifest-link').href = URL.createObjectURL(manifestBlob);
-
   let deferredPrompt;
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    document.getElementById('installBtn').style.display = 'block';
-  });
-  document.getElementById('installBtn').addEventListener('click', () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    deferredPrompt.userChoice.then(() => { deferredPrompt = null; document.getElementById('installBtn').style.display = 'none'; });
-  });
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; document.getElementById('installBtn').style.display = 'block'; });
+  document.getElementById('installBtn').addEventListener('click', () => { if (!deferredPrompt) return; deferredPrompt.prompt(); deferredPrompt.userChoice.then(() => { deferredPrompt = null; document.getElementById('installBtn').style.display = 'none'; }); });
 
-  // ================== ЗВУК ==================
   let audioCtx;
   function playSound(type) {
     try {
@@ -247,60 +256,21 @@
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      if (type === 'tap') {
-        osc.type = 'sine'; osc.frequency.setValueAtTime(600, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.1);
-        gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
-      } else if (type === 'tap_lvl25') { // Звук на 25 уровне
-        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(800, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.15);
-        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
-      } else if (type === 'tap_lvl50') { // Звук на 50 уровне
-        osc.type = 'square'; osc.frequency.setValueAtTime(1000, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(400, audioCtx.currentTime + 0.2);
-        gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
-      } else if (type === 'tap_lvl75') { // Звук на 75 уровне
-        osc.type = 'triangle'; osc.frequency.setValueAtTime(1400, audioCtx.currentTime);
-        osc.frequency.setValueAtTime(600, audioCtx.currentTime + 0.2);
-        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
-      } else if (type === 'tap_lvl100') { // Звук на 100 уровне
-        osc.type = 'sine'; osc.frequency.setValueAtTime(1800, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(500, audioCtx.currentTime + 0.3);
-        gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
-      } else if (type === 'coin') {
-        osc.type = 'triangle'; osc.frequency.setValueAtTime(800, audioCtx.currentTime);
-        osc.frequency.setValueAtTime(1200, audioCtx.currentTime + 0.1);
-        gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
-      } else if (type === 'buy') {
-        osc.type = 'square'; osc.frequency.setValueAtTime(400, audioCtx.currentTime);
-        osc.frequency.setValueAtTime(800, audioCtx.currentTime + 0.1);
-        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
-      } else if (type === 'ach') {
-        osc.type = 'sine'; osc.frequency.setValueAtTime(500, audioCtx.currentTime);
-        osc.frequency.setValueAtTime(700, audioCtx.currentTime + 0.1);
-        osc.frequency.setValueAtTime(900, audioCtx.currentTime + 0.2);
-        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
-      } else if (type === 'chest') {
-        osc.type = 'sine'; osc.frequency.setValueAtTime(300, audioCtx.currentTime);
-        osc.frequency.setValueAtTime(600, audioCtx.currentTime + 0.15);
-        osc.frequency.setValueAtTime(1000, audioCtx.currentTime + 0.3);
-        gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
-      }
+      const t = audioCtx.currentTime;
+      if (type === 'tap') { osc.type='sine'; osc.frequency.setValueAtTime(600,t); osc.frequency.exponentialRampToValueAtTime(100,t+0.1); gain.gain.setValueAtTime(0.4,t); gain.gain.exponentialRampToValueAtTime(0.01,t+0.1); }
+      else if (type === 'tap_lvl25') { osc.type='sawtooth'; osc.frequency.setValueAtTime(800,t); osc.frequency.exponentialRampToValueAtTime(200,t+0.15); gain.gain.setValueAtTime(0.3,t); gain.gain.exponentialRampToValueAtTime(0.01,t+0.15); }
+      else if (type === 'tap_lvl50') { osc.type='square'; osc.frequency.setValueAtTime(1000,t); osc.frequency.exponentialRampToValueAtTime(400,t+0.2); gain.gain.setValueAtTime(0.25,t); gain.gain.exponentialRampToValueAtTime(0.01,t+0.2); }
+      else if (type === 'tap_lvl75') { osc.type='triangle'; osc.frequency.setValueAtTime(1400,t); osc.frequency.setValueAtTime(600,t+0.2); gain.gain.setValueAtTime(0.3,t); gain.gain.exponentialRampToValueAtTime(0.01,t+0.25); }
+      else if (type === 'tap_lvl100') { osc.type='sine'; osc.frequency.setValueAtTime(1800,t); osc.frequency.exponentialRampToValueAtTime(500,t+0.3); gain.gain.setValueAtTime(0.4,t); gain.gain.exponentialRampToValueAtTime(0.01,t+0.35); }
+      else if (type === 'coin') { osc.type='triangle'; osc.frequency.setValueAtTime(800,t); osc.frequency.setValueAtTime(1200,t+0.1); gain.gain.setValueAtTime(0.4,t); gain.gain.exponentialRampToValueAtTime(0.01,t+0.3); }
+      else if (type === 'buy') { osc.type='square'; osc.frequency.setValueAtTime(400,t); osc.frequency.setValueAtTime(800,t+0.1); gain.gain.setValueAtTime(0.2,t); gain.gain.exponentialRampToValueAtTime(0.01,t+0.2); }
+      else if (type === 'ach') { osc.type='sine'; osc.frequency.setValueAtTime(500,t); osc.frequency.setValueAtTime(700,t+0.1); osc.frequency.setValueAtTime(900,t+0.2); gain.gain.setValueAtTime(0.3,t); gain.gain.exponentialRampToValueAtTime(0.01,t+0.4); }
+      else if (type === 'chest') { osc.type='sine'; osc.frequency.setValueAtTime(300,t); osc.frequency.setValueAtTime(600,t+0.15); osc.frequency.setValueAtTime(1000,t+0.3); gain.gain.setValueAtTime(0.5,t); gain.gain.exponentialRampToValueAtTime(0.01,t+0.5); }
       osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+      osc.start(t); osc.stop(t+0.5);
     } catch(e) {}
   }
 
-  // ================== ДАННЫЕ ==================
   const upgrades = [
     { id: 0, name: "Крепкий палец", desc: "+2 к тапу", cost: 50, bonus: 2, type: "tap", costCoin: false },
     { id: 1, name: "Авто-клик", desc: "+1 в секунду", cost: 100, bonus: 1, type: "auto", costCoin: false },
@@ -316,6 +286,15 @@
     { id: 11, name: "Божественный тап", desc: "+10000 к тапу", cost: 100, bonus: 10000, type: "tap", costCoin: true },
   ];
 
+  const skills = [
+    { id: 0, name: "Сила", desc: "+10% к тапу за уровень", baseCost: 1, maxLevel: 10, effect: lvl => ({ perTapMult: 1 + lvl * 0.1 }) },
+    { id: 1, name: "Скорость", desc: "+10% к автодоходу", baseCost: 1, maxLevel: 10, effect: lvl => ({ autoMult: 1 + lvl * 0.1 }) },
+    { id: 2, name: "Удача", desc: "+5% шанс монеты", baseCost: 2, maxLevel: 5, effect: lvl => ({ coinChance: lvl * 0.05 }) },
+    { id: 3, name: "Комбо", desc: "+10% к длительности комбо", baseCost: 2, maxLevel: 5, effect: lvl => ({ comboTime: 1 + lvl * 0.1 }) },
+    { id: 4, name: "Богатство", desc: "+20% к монетам", baseCost: 3, maxLevel: 5, effect: lvl => ({ coinMult: 1 + lvl * 0.2 }) },
+    { id: 5, name: "Мастерство", desc: "+5% ко всем доходам", baseCost: 5, maxLevel: 10, effect: lvl => ({ globalMult: 1 + lvl * 0.05 }) },
+  ];
+
   const achievements = [
     { id: 0, name: "Первый тап", desc: "Сделать первый тап", icon: "👆", check: s => s.totalTaps >= 1 },
     { id: 1, name: "Сотня", desc: "100 тапов", icon: "💯", check: s => s.totalTaps >= 100 },
@@ -329,9 +308,9 @@
     { id: 9, name: "Миллионер", desc: "Накопить 1M очков", icon: "🏆", check: s => s.score >= 1000000 || s.bestScore >= 1000000 },
     { id: 10, name: "Комбо-мастер", desc: "Достичь комбо x3", icon: "⚡", check: s => s.bestCombo >= 3 },
     { id: 11, name: "Рулеточник", desc: "Прокрутить рулетку", icon: "🎰", check: s => s.spins >= 1 },
+    { id: 12, name: "Престиж", desc: "Сделать первый престиж", icon: "✨", check: s => s.prestigeCount >= 1 },
   ];
 
-  // --- СУНДУКИ ПО УРОВНЯМ ---
   const chestLevels = [25, 50, 75, 100];
   const chestRewards = {
     25: { name: "Мега-тап", desc: "+100 к тапу", apply: s => { s.perTap += 100; } },
@@ -340,20 +319,93 @@
     100: { name: "Божественный счёт", desc: "+10000 к тапу и +1000/сек", apply: s => { s.perTap += 10000; s.autoIncome += 1000; } },
   };
 
-  // ================== СОСТОЯНИЕ ==================
   let state = {
-    name: "",
+    name: "", avatar: "😀",
     score: 0, coins: 0, perTap: 1, autoIncome: 0,
     bought: [], totalTaps: 0, totalCoins: 0, bestScore: 0, bestCombo: 0, spins: 0,
     unlockedAch: [], lastDaily: null, theme: "default",
-    xp: 0, level: 1, claimedChests: [],
-    friends: []
+    xp: 0, level: 1, claimedChests: [], friends: [],
+    prestigePoints: 0, prestigeCount: 0, skillLevels: [0,0,0,0,0,0],
+    quests: [], lastQuestDay: null,
+    lastFreeSpin: null,
+    lastFishSpawn: 0,
+    activeBuffs: []
   };
 
-  const saved = localStorage.getItem("tapgame_v6");
+  const saved = localStorage.getItem("tapgame_v7");
   if (saved) state = Object.assign(state, JSON.parse(saved));
+  if (!state.skillLevels) state.skillLevels = [0,0,0,0,0,0];
+  if (!state.activeBuffs) state.activeBuffs = [];
 
-  // XP функции
+  let combo = 0, lastTapTime = 0, comboTimer = null;
+
+  const scoreEl = document.getElementById("score");
+  const coinsEl = document.getElementById("coins");
+  const perTapEl = document.getElementById("perTap");
+  const comboEl = document.getElementById("combo");
+  const shopEl = document.getElementById("shopItems");
+  const tapBtn = document.getElementById("tapBtn");
+  const passiveText = document.getElementById("passiveText");
+  const toastEl = document.getElementById("toast");
+  const levelText = document.getElementById("levelText");
+  const levelBar = document.getElementById("levelBar");
+  const playerNameEl = document.getElementById("playerNameEl");
+  const playerAvatarEl = document.getElementById("playerAvatarEl");
+  const prestigeBadge = document.getElementById("prestigeBadge");
+  const activeBuffsEl = document.getElementById("activeBuffs");
+
+  function save() { localStorage.setItem("tapgame_v7", JSON.stringify(state)); }
+  function formatNum(num) {
+    if (num >= 1e12) return (num/1e12).toFixed(1)+'T';
+    if (num >= 1e9) return (num/1e9).toFixed(1)+'B';
+    if (num >= 1e6) return (num/1e6).toFixed(1)+'M';
+    if (num >= 1e3) return (num/1e3).toFixed(1)+'K';
+    return Math.floor(num);
+  }
+  function showToast(text, ms=2500) {
+    toastEl.textContent = text;
+    toastEl.classList.add("show");
+    clearTimeout(toastEl._timer);
+    toastEl._timer = setTimeout(() => toastEl.classList.remove("show"), ms);
+  }
+
+  function getSkillBonus() {
+    let b = { perTapMult:1, autoMult:1, coinChance:0, comboTime:1, coinMult:1, globalMult:1 };
+    skills.forEach((sk, i) => {
+      const lvl = state.skillLevels[i] || 0;
+      if (lvl > 0) {
+        const e = sk.effect(lvl);
+        if (e.perTapMult) b.perTapMult *= e.perTapMult;
+        if (e.autoMult) b.autoMult *= e.autoMult;
+        if (e.coinChance) b.coinChance += e.coinChance;
+        if (e.comboTime) b.comboTime *= e.comboTime;
+        if (e.coinMult) b.coinMult *= e.coinMult;
+        if (e.globalMult) b.globalMult *= e.globalMult;
+      }
+    });
+    b.globalMult *= (1 + state.prestigePoints * 0.1);
+    return b;
+  }
+
+  function getEffectivePerTap() {
+    const b = getSkillBonus();
+    let v = state.perTap * b.perTapMult * b.globalMult;
+    state.activeBuffs.forEach(buff => {
+      if (buff.type === 'tap_x2' && buff.until > Date.now()) v *= 2;
+      if (buff.type === 'tap_x5' && buff.until > Date.now()) v *= 5;
+    });
+    return v;
+  }
+
+  function getEffectiveAutoIncome() {
+    const b = getSkillBonus();
+    let v = state.autoIncome * b.autoMult * b.globalMult;
+    state.activeBuffs.forEach(buff => {
+      if (buff.type === 'auto_x2' && buff.until > Date.now()) v *= 2;
+    });
+    return v;
+  }
+
   function xpForLevel(lvl) { return lvl * 100; }
   function addXP(amount) {
     state.xp += amount;
@@ -369,56 +421,29 @@
       const reward = chestRewards[lvl];
       if (reward) {
         reward.apply(state);
+        if (!state.claimedChests.includes(lvl)) state.claimedChests.push(lvl);
         playSound('chest');
         setTimeout(() => showToast(`🎁 Сундук (Lvl ${lvl}): ${reward.name} — ${reward.desc}`, 4000), 1000);
-        if (navigator.vibrate) navigator.vibrate([50, 100, 50, 100, 50]);
+        if (navigator.vibrate) navigator.vibrate([50,100,50,100,50]);
       }
     }
   }
 
-  const scoreEl = document.getElementById("score");
-  const coinsEl = document.getElementById("coins");
-  const perTapEl = document.getElementById("perTap");
-  const comboEl = document.getElementById("combo");
-  const shopEl = document.getElementById("shopItems");
-  const tapBtn = document.getElementById("tapBtn");
-  const passiveText = document.getElementById("passiveText");
-  const toastEl = document.getElementById("toast");
-  const levelText = document.getElementById("levelText");
-  const levelBar = document.getElementById("levelBar");
-  const playerNameEl = document.getElementById("playerNameEl");
-
-  function save() {
-    localStorage.setItem("tapgame_v6", JSON.stringify(state));
-  }
-
-  function formatNum(num) {
-    if (num >= 1000000000) return (num / 1000000000).toFixed(1) + 'B';
-    if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
-    if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
-    return Math.floor(num);
-  }
-
-  function showToast(text, ms = 2500) {
-    toastEl.textContent = text;
-    toastEl.classList.add("show");
-    clearTimeout(toastEl._timer);
-    toastEl._timer = setTimeout(() => toastEl.classList.remove("show"), ms);
-  }
-
-  // ================== ЛОГИН ==================
   function initLogin() {
-    if (state.name) {
-      document.getElementById("loginScreen").classList.add("hidden");
-      return;
-    }
+    if (state.name) { document.getElementById("loginScreen").classList.add("hidden"); return; }
+    document.querySelectorAll("#avatarPicker button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#avatarPicker button").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        state.avatar = btn.dataset.avatar;
+      });
+    });
     document.getElementById("startBtn").addEventListener("click", () => {
       const val = document.getElementById("nameInput").value.trim();
       const err = document.getElementById("loginError");
       if (val.length < 2) { err.textContent = "Слишком короткое имя"; return; }
-      // Проверка занятости (локально)
       const taken = JSON.parse(localStorage.getItem("takenNames") || "[]");
-      if (taken.includes(val)) { err.textContent = "Это имя уже занято! Придумай другое."; return; }
+      if (taken.includes(val)) { err.textContent = "Имя уже занято!"; return; }
       taken.push(val);
       localStorage.setItem("takenNames", JSON.stringify(taken));
       state.name = val;
@@ -428,7 +453,6 @@
     });
   }
 
-  // ================== ВИЗУАЛ ==================
   function applyVisuals() {
     document.body.className = "theme-" + state.theme;
     tapBtn.className = "tap-btn";
@@ -441,21 +465,17 @@
     });
   }
 
-  function setTheme(theme) {
-    state.theme = theme;
-    save();
-    applyVisuals();
-    showToast("🎨 Тема изменена: " + theme);
-  }
+  window.setTheme = function(theme) {
+    state.theme = theme; save(); applyVisuals(); showToast("🎨 Тема: " + theme);
+  };
 
-  // ================== ДОСТИЖЕНИЯ ==================
   function checkAchievements() {
     achievements.forEach(a => {
       if (!state.unlockedAch.includes(a.id) && a.check(state)) {
         state.unlockedAch.push(a.id);
         playSound('ach');
         showToast(`🏆 Достижение: ${a.icon} ${a.name}`, 3000);
-        if (navigator.vibrate) navigator.vibrate([30, 50, 30, 50, 30]);
+        if (navigator.vibrate) navigator.vibrate([30,50,30,50,30]);
       }
     });
     renderAchievements();
@@ -469,50 +489,110 @@
       const div = document.createElement("div");
       div.className = "ach" + (unlocked ? " unlocked" : "");
       div.innerHTML = `<div class="ach-icon">${unlocked ? a.icon : "🔒"}</div>
-                       <div><b>${a.name}</b><br><span style="opacity:.6;font-size:10px">${a.desc}</span></div>`;
+        <div><b>${a.name}</b><br><span style="opacity:.6;font-size:10px">${a.desc}</span></div>`;
       panel.appendChild(div);
     });
   }
 
-  // ================== ЕЖЕДНЕВНЫЙ БОНУС ==================
+  function generateQuests() {
+    const day = Math.floor(Date.now() / 86400000);
+    if (state.lastQuestDay === day && state.quests.length > 0) return;
+    state.lastQuestDay = day;
+    state.quests = [
+      { id: 0, name: "Сделать 200 тапов", target: 200, current: 0, reward: { type: 'coins', amount: 5 }, done: false },
+      { id: 1, name: "Купить улучшение", target: 1, current: 0, reward: { type: 'score', amount: 1000 }, done: false },
+      { id: 2, name: "Собрать 5 монет", target: 5, current: 0, reward: { type: 'score', amount: 2000 }, done: false },
+    ];
+    save();
+  }
+
+  function checkQuests(type, amount = 1) {
+    let changed = false;
+    state.quests.forEach(q => {
+      if (q.done) return;
+      if (type === 'tap' && q.id === 0) { q.current += amount; changed = true; }
+      if (type === 'buy' && q.id === 1) { q.current += amount; changed = true; }
+      if (type === 'coin' && q.id === 2) { q.current += amount; changed = true; }
+      if (q.current >= q.target) {
+        q.done = true;
+        if (q.reward.type === 'coins') state.coins += q.reward.amount;
+        if (q.reward.type === 'score') state.score += q.reward.amount;
+        showToast(`✅ Квест выполнен: ${q.name}`, 3000);
+        playSound('ach');
+        changed = true;
+      }
+    });
+    if (changed) { save(); renderQuests(); }
+  }
+
+  function renderQuests() {
+    const list = document.getElementById("questsList");
+    if (!list) return;
+    list.innerHTML = "";
+    if (state.quests.length === 0) { list.innerHTML = '<p style="text-align:center;opacity:.6;font-size:12px;">Квесты загружаются...</p>'; return; }
+    state.quests.forEach(q => {
+      const div = document.createElement("div");
+      div.className = "quest-item" + (q.done ? " done" : "");
+      div.innerHTML = `<div>${q.name}<br><span style="opacity:.7;font-size:11px">${q.current}/${q.target}</span></div>
+        <div style="font-size:12px;font-weight:700;color:#fbbf24;">${q.done ? "✓" : "+" + q.reward.amount + (q.reward.type === 'coins' ? ' 🪙' : ' ⭐')}</div>`;
+      list.appendChild(div);
+    });
+  }
+
   function checkDaily() {
-    const now = Date.now();
-    const day = 24 * 60 * 60 * 1000;
+    const now = Date.now(), day = 86400000;
     if (!state.lastDaily || (now - state.lastDaily) >= day) {
-      state.lastDaily = now;
-      state.coins += 10;
-      save();
+      state.lastDaily = now; state.coins += 10; save();
       setTimeout(() => showToast("🎁 Ежедневный бонус: +10 🪙", 3500), 500);
     }
   }
 
-  // ================== РЕНДЕР ==================
   function render() {
     playerNameEl.textContent = state.name || "Игрок";
+    playerAvatarEl.textContent = state.avatar || "😀";
+    if (state.prestigeCount > 0) {
+      prestigeBadge.style.display = "inline";
+      prestigeBadge.textContent = `🔮 ${state.prestigeCount}`;
+    } else prestigeBadge.style.display = "none";
+
     scoreEl.textContent = formatNum(state.score);
     coinsEl.textContent = "🪙 " + state.coins;
-    perTapEl.textContent = "+" + formatNum(state.perTap) + " за тап";
+    perTapEl.textContent = "+" + formatNum(getEffectivePerTap()) + " за тап";
     if (state.score > state.bestScore) state.bestScore = state.score;
 
-    // Уровень
     levelText.textContent = `Уровень ${state.level}`;
     const xpNeed = xpForLevel(state.level);
-    const pct = Math.min(100, (state.xp / xpNeed) * 100);
-    levelBar.style.width = pct + "%";
+    levelBar.style.width = Math.min(100, (state.xp / xpNeed) * 100) + "%";
 
-    if (state.autoIncome > 0) {
-      passiveText.style.display = "block";
-      passiveText.textContent = "Пассивный доход: +" + formatNum(state.autoIncome) + " очков/сек";
-    } else {
-      passiveText.style.display = "none";
-    }
+    const effAuto = getEffectiveAutoIncome();
+    if (effAuto > 0) { passiveText.style.display = "block"; passiveText.textContent = "Пассивный доход: +" + formatNum(effAuto) + " очков/сек"; }
+    else passiveText.style.display = "none";
+
+    // Баффы
+    const now = Date.now();
+    state.activeBuffs = state.activeBuffs.filter(b => b.until > now);
+    activeBuffsEl.innerHTML = "";
+    state.activeBuffs.forEach(b => {
+      const s = Math.ceil((b.until - now) / 1000);
+      const el = document.createElement("div");
+      el.className = "buff";
+      el.textContent = `${b.label} ${s}с`;
+      activeBuffsEl.appendChild(el);
+    });
 
     applyVisuals();
     renderShop();
+    renderSkills();
     renderAchievements();
+    renderQuests();
     renderStats();
     updateSpinBtn();
     renderFriends();
+
+    const ppEl = document.getElementById("prestigePoints");
+    if (ppEl) ppEl.textContent = state.prestigePoints;
+    const pmEl = document.getElementById("prestigeMult");
+    if (pmEl) pmEl.textContent = "x" + (1 + state.prestigePoints * 0.1).toFixed(1);
   }
 
   function renderShop() {
@@ -528,7 +608,7 @@
         const canAfford = u.costCoin ? state.coins >= u.cost : state.score >= u.cost;
         const priceStr = u.costCoin ? "🪙 " + u.cost : formatNum(u.cost);
         btn.innerHTML = `<div class="upgrade-info">${u.name}<span>${u.desc}</span></div>
-                         <div class="upgrade-cost">${priceStr}</div>`;
+          <div class="upgrade-cost">${priceStr}</div>`;
         btn.disabled = !canAfford;
         btn.onclick = () => buy(u.id);
       }
@@ -539,118 +619,166 @@
   function buy(id) {
     const u = upgrades.find(x => x.id === id);
     if (state.bought.includes(id)) return;
-    if (u.costCoin) {
-      if (state.coins < u.cost) return;
-      state.coins -= u.cost;
-    } else {
-      if (state.score < u.cost) return;
-      state.score -= u.cost;
-    }
+    if (u.costCoin) { if (state.coins < u.cost) return; state.coins -= u.cost; }
+    else { if (state.score < u.cost) return; state.score -= u.cost; }
     if (u.type === "tap") state.perTap += u.bonus;
     if (u.type === "auto") state.autoIncome += u.bonus;
     state.bought.push(id);
-    addXP(50); // Даем XP за покупку
-    playSound('buy');
-    save();
-    render();
-    checkAchievements();
+    addXP(50);
+    checkQuests('buy', 1);
+    playSound('buy'); save(); render(); checkAchievements();
   }
 
-  // ================== ТАП ==================
-  tapBtn.addEventListener("pointerdown", e => {
-    e.preventDefault();
-    const now = Date.now();
+  function renderSkills() {
+    const list = document.getElementById("skillsList");
+    if (!list) return;
+    list.innerHTML = "";
+    skills.forEach((sk, i) => {
+      const lvl = state.skillLevels[i] || 0;
+      const cost = sk.baseCost * (lvl + 1);
+      const btn = document.createElement("button");
+      btn.className = "upgrade prestige-upg";
+      if (lvl >= sk.maxLevel) {
+        btn.innerHTML = `<div class="upgrade-info">${sk.name} <span>${sk.desc}</span></div><div class="upgrade-cost">MAX</div>`;
+        btn.disabled = true;
+      } else {
+        btn.innerHTML = `<div class="upgrade-info">${sk.name} <b>${lvl}/${sk.maxLevel}</b><span>${sk.desc}</span></div>
+          <div class="upgrade-cost">🔮 ${cost}</div>`;
+        btn.disabled = state.prestigePoints < cost;
+        btn.onclick = () => {
+          if (state.prestigePoints < cost) return;
+          state.prestigePoints -= cost;
+          state.skillLevels[i]++;
+          playSound('buy'); save(); render();
+        };
+      }
+      list.appendChild(btn);
+    });
+  }
 
+  function handleTap(e) {
+    e.preventDefault();
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(err) {} }
+    const now = Date.now();
     if (now - lastTapTime < 500) combo++; else combo = 1;
     lastTapTime = now;
-
     let multiplier = 1;
-    if (combo >= 20) multiplier = 3;
-    else if (combo >= 10) multiplier = 2;
+    if (combo >= 20) multiplier = 3; else if (combo >= 10) multiplier = 2;
     if (multiplier > state.bestCombo) state.bestCombo = multiplier;
 
-    const gained = state.perTap * multiplier;
+    const gained = getEffectivePerTap() * multiplier;
     state.score += gained;
     state.totalTaps++;
-    addXP(1); // +1 XP за тап
 
-    // Выбор звука в зависимости от уровня
     let tapSound = 'tap';
     if (state.level >= 100) tapSound = 'tap_lvl100';
     else if (state.level >= 75) tapSound = 'tap_lvl75';
     else if (state.level >= 50) tapSound = 'tap_lvl50';
     else if (state.level >= 25) tapSound = 'tap_lvl25';
     playSound(tapSound);
-
     if (navigator.vibrate) navigator.vibrate(10);
 
-    if (multiplier > 1) {
-      comboEl.textContent = `⚡ Комбо x${multiplier}`;
-      comboEl.classList.add("active");
-    } else {
-      comboEl.textContent = "";
-      comboEl.classList.remove("active");
-    }
+    if (multiplier > 1) { comboEl.textContent = `⚡ Комбо x${multiplier}`; comboEl.classList.add("active"); }
+    else { comboEl.textContent = ""; comboEl.classList.remove("active"); }
     clearTimeout(comboTimer);
-    comboTimer = setTimeout(() => {
-      combo = 0; comboEl.textContent = ""; comboEl.classList.remove("active");
-    }, 800);
+    comboTimer = setTimeout(() => { combo = 0; comboEl.textContent = ""; comboEl.classList.remove("active"); }, 800);
 
+    const x = (e.clientX && e.clientX !== 0) ? e.clientX : (window.innerWidth/2);
+    const y = (e.clientY && e.clientY !== 0) ? e.clientY : (window.innerHeight/2);
     const floatEl = document.createElement("div");
     floatEl.className = "float-text";
     floatEl.textContent = "+" + formatNum(gained);
     if (multiplier > 1) floatEl.style.color = "#f472b6";
-    const x = e.clientX || (window.innerWidth / 2);
-    const y = e.clientY || (window.innerHeight / 2);
     floatEl.style.left = (x - 15) + "px";
     floatEl.style.top = (y - 30) + "px";
     document.body.appendChild(floatEl);
     setTimeout(() => floatEl.remove(), 800);
 
-    if (Math.random() < 0.05) spawnCoin(x, y);
+    // Частицы
+    for (let i = 0; i < 5; i++) {
+      const p = document.createElement("div");
+      p.className = "particle";
+      const colors = ["#fbbf24", "#f472b6", "#818cf8", "#34d399"];
+      p.style.background = colors[Math.floor(Math.random()*colors.length)];
+      p.style.left = x + "px";
+      p.style.top = y + "px";
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 30 + Math.random() * 50;
+      p.style.setProperty("--tx", Math.cos(angle) * dist + "px");
+      p.style.setProperty("--ty", Math.sin(angle) * dist + "px");
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 600);
+    }
 
-    save();
-    render();
-    checkAchievements();
-  });
+    const b = getSkillBonus();
+    if (Math.random() < 0.05 + b.coinChance) spawnCoin(x, y);
+
+    addXP(1);
+    checkQuests('tap', 1);
+    save(); render(); checkAchievements();
+  }
+
+  tapBtn.addEventListener("pointerdown", handleTap);
+  if (!window.PointerEvent) {
+    tapBtn.addEventListener("touchstart", handleTap, {passive: false});
+    tapBtn.addEventListener("click", handleTap);
+  }
 
   function spawnCoin(startX, startY) {
     const coin = document.createElement("div");
     coin.className = "flying-coin";
     coin.textContent = "🪙";
-    const randomX = startX + (Math.random() * 80 - 40);
-    const randomY = startY + (Math.random() * 40 - 20);
-    coin.style.left = randomX + "px";
-    coin.style.top = randomY + "px";
+    coin.style.left = (startX + Math.random()*80 - 40) + "px";
+    coin.style.top = (startY + Math.random()*40 - 20) + "px";
     document.body.appendChild(coin);
-
     coin.addEventListener("pointerdown", e => {
       e.stopPropagation();
-      state.coins += 1;
-      state.totalCoins += 1;
+      const b = getSkillBonus();
+      const gain = Math.round(1 * b.coinMult);
+      state.coins += gain; state.totalCoins += gain;
       addXP(5);
+      checkQuests('coin', gain);
       playSound('coin');
-      if (navigator.vibrate) navigator.vibrate([20, 50, 20]);
-
+      if (navigator.vibrate) navigator.vibrate([20,50,20]);
       const floatEl = document.createElement("div");
       floatEl.className = "float-text";
       floatEl.style.color = "#fbbf24";
-      floatEl.textContent = "+1 🪙";
+      floatEl.textContent = "+" + gain + " 🪙";
       floatEl.style.left = (e.clientX - 20) + "px";
       floatEl.style.top = (e.clientY - 20) + "px";
       document.body.appendChild(floatEl);
       setTimeout(() => floatEl.remove(), 800);
-
-      coin.remove();
-      save();
-      render();
-      checkAchievements();
+      coin.remove(); save(); render(); checkAchievements();
     });
-
     setTimeout(() => { if (coin.parentNode) coin.remove(); }, 2000);
   }
 
-  // ================== РУЛЕТКА ==================
+  function spawnFish() {
+    const fish = document.createElement("div");
+    fish.className = "flying-fish";
+    fish.textContent = "🐠";
+    const y = 100 + Math.random() * (window.innerHeight - 300);
+    fish.style.left = "0px";
+    fish.style.top = y + "px";
+    document.body.appendChild(fish);
+    fish.addEventListener("pointerdown", e => {
+      e.stopPropagation();
+      state.activeBuffs.push({ type: 'tap_x2', label: 'x2 ТАП', until: Date.now() + 30000 });
+      playSound('chest');
+      showToast("🐠 Золотая рыбка! x2 к тапу на 30 сек!", 3500);
+      if (navigator.vibrate) navigator.vibrate([50,50,50]);
+      fish.remove(); save(); render();
+    });
+    setTimeout(() => { if (fish.parentNode) fish.remove(); }, 4500);
+  }
+
+  setInterval(() => {
+    if (Date.now() - state.lastFishSpawn > 45000 && Math.random() < 0.3) {
+      state.lastFishSpawn = Date.now();
+      spawnFish();
+    }
+  }, 10000);
+
   const prizes = [
     { type: "coins", amount: 10, text: "🪙 +10 монет!" },
     { type: "coins", amount: 5, text: "🪙 +5 монет" },
@@ -665,12 +793,21 @@
   function updateSpinBtn() {
     const btn = document.getElementById("spinBtn");
     if (btn) btn.disabled = state.coins < 3;
+    const fb = document.getElementById("freeSpinBtn");
+    if (fb) {
+      const canFree = !state.lastFreeSpin || (Date.now() - state.lastFreeSpin) >= 1800000;
+      fb.disabled = !canFree;
+      if (canFree) fb.textContent = "Крутить бесплатно";
+      else {
+        const left = Math.ceil((1800000 - (Date.now() - state.lastFreeSpin)) / 60000);
+        fb.textContent = `Через ${left} мин`;
+      }
+    }
   }
 
   document.getElementById("spinBtn").addEventListener("click", () => {
     if (state.coins < 3) return;
-    state.coins -= 3;
-    state.spins++;
+    state.coins -= 3; state.spins++;
     playSound('coin');
     const prize = prizes[Math.floor(Math.random() * prizes.length)];
     const res = document.getElementById("rouletteResult");
@@ -679,17 +816,45 @@
       if (prize.type === "coins") state.coins += prize.amount;
       if (prize.type === "score") state.score += prize.amount;
       res.textContent = prize.text;
-      if (prize.type === "coins") playSound('coin');
-      if (prize.type === "score") playSound('tap');
       save(); render(); checkAchievements();
     }, 800);
   });
 
-  // ================== СТАТИСТИКА ==================
+  document.getElementById("freeSpinBtn").addEventListener("click", () => {
+    const canFree = !state.lastFreeSpin || (Date.now() - state.lastFreeSpin) >= 1800000;
+    if (!canFree) return;
+    state.lastFreeSpin = Date.now();
+    playSound('coin');
+    const prize = prizes[Math.floor(Math.random() * prizes.length)];
+    const res = document.getElementById("freeSpinResult");
+    res.textContent = "Крутим...";
+    setTimeout(() => {
+      if (prize.type === "coins") state.coins += prize.amount;
+      if (prize.type === "score") state.score += prize.amount;
+      res.textContent = prize.text;
+      save(); render(); checkAchievements();
+    }, 800);
+  });
+
+  document.getElementById("prestigeBtn").addEventListener("click", () => {
+    if (state.score < 100000) { showToast("Нужно минимум 100K очков для престижа", 2500); return; }
+    const gained = Math.floor(Math.sqrt(state.score / 10000));
+    if (!confirm(`Сделать престиж? Получишь ${gained} 🔮 очков. Прогресс сбросится, но останутся навыки и множитель.`)) return;
+    state.prestigePoints += gained;
+    state.prestigeCount++;
+    state.score = 0; state.perTap = 1; state.autoIncome = 0;
+    state.bought = []; state.level = 1; state.xp = 0;
+    state.claimedChests = [];
+    playSound('chest');
+    showToast(`✨ Престиж! +${gained} 🔮. Множитель x${(1 + state.prestigePoints*0.1).toFixed(1)}`, 4000);
+    save(); render(); checkAchievements();
+  });
+
   function renderStats() {
-    const panel = document.getElementById("panel-stats");
-    panel.innerHTML = `
-      <div class="stat-row"><span>Имя игрока</span><b>${state.name || "—"}</b></div>
+    const c = document.getElementById("statsContainer");
+    if (!c) return;
+    c.innerHTML = `
+      <div class="stat-row"><span>Имя</span><b>${state.name || "—"}</b></div>
       <div class="stat-row"><span>Уровень</span><b>${state.level}</b></div>
       <div class="stat-row"><span>Всего тапов</span><b>${formatNum(state.totalTaps)}</b></div>
       <div class="stat-row"><span>Всего монет</span><b>${formatNum(state.totalCoins)}</b></div>
@@ -697,41 +862,34 @@
       <div class="stat-row"><span>Лучшее комбо</span><b>x${state.bestCombo}</b></div>
       <div class="stat-row"><span>Улучшений</span><b>${state.bought.length}/${upgrades.length}</b></div>
       <div class="stat-row"><span>Достижений</span><b>${state.unlockedAch.length}/${achievements.length}</b></div>
-      <div class="stat-row"><span>Рулетка</span><b>${state.spins}</b></div>
-      <div class="stat-row"><span>Сундуков открыто</span><b>${state.claimedChests.length}/4</b></div>
+      <div class="stat-row"><span>Престижей</span><b>${state.prestigeCount}</b></div>
     `;
   }
 
-  // ================== ДРУЗЬЯ ==================
   function renderFriends() {
     const list = document.getElementById("friendsList");
     if (!list) return;
     list.innerHTML = "";
-    if (state.friends.length === 0) {
-      list.innerHTML = `<p style="font-size:12px; opacity:.6; text-align:center;">Пока нет друзей. Добавь первого!</p>`;
+    if (!state.friends || state.friends.length === 0) {
+      list.innerHTML = '<p style="font-size:12px;opacity:.6;text-align:center;">Пока нет друзей.</p>';
       return;
     }
     state.friends.forEach((f, idx) => {
       const div = document.createElement("div");
       div.className = "friend-item";
-      div.innerHTML = `<div><b>${f.name}</b><br><span style="opacity:.7; font-size:11px;">Тапов: ${formatNum(f.taps)} • Очков: ${formatNum(f.score)}</span></div>
-                       <button style="background:#f87171; border:none; border-radius:6px; padding:4px 8px; color:#fff; cursor:pointer; font-size:11px;" onclick="removeFriend(${idx})">✕</button>`;
+      div.innerHTML = `<div><b>${f.name}</b><br><span style="opacity:.7;font-size:11px">Тапов: ${formatNum(f.taps)} • Очков: ${formatNum(f.score)}</span></div>
+        <button style="background:#f87171;border:none;border-radius:6px;padding:4px 8px;color:#fff;cursor:pointer;font-size:11px;" onclick="removeFriend(${idx})">✕</button>`;
       list.appendChild(div);
     });
   }
 
-  window.removeFriend = function(idx) {
-    state.friends.splice(idx, 1);
-    save();
-    renderFriends();
-  };
+  window.removeFriend = function(idx) { state.friends.splice(idx, 1); save(); renderFriends(); };
 
   document.getElementById("genMyCodeBtn").addEventListener("click", () => {
     const data = { n: state.name, s: state.score, t: state.totalTaps, d: Date.now() };
     const code = encodeURIComponent(JSON.stringify(data));
     const el = document.getElementById("myDuelCode");
-    el.textContent = code;
-    el.classList.remove("hidden");
+    el.textContent = code; el.classList.remove("hidden");
     showToast("Код создан! Скопируй и отправь другу 📤");
   });
 
@@ -741,23 +899,14 @@
     try {
       const data = JSON.parse(decodeURIComponent(codeInput));
       if (!data.n || !data.s) throw new Error();
-      // Добавляем в список
-      state.friends.push({
-        name: nameInput || data.n,
-        score: data.s,
-        taps: data.t || 0
-      });
-      save();
-      renderFriends();
+      state.friends.push({ name: nameInput || data.n, score: data.s, taps: data.t || 0 });
+      save(); renderFriends();
       document.getElementById("friendCodeInput").value = "";
       document.getElementById("friendNameInput").value = "";
       showToast(`👥 Друг ${data.n} добавлен!`);
-    } catch(e) {
-      showToast("❌ Неверный код");
-    }
+    } catch(e) { showToast("❌ Неверный код"); }
   });
 
-  // ================== ТАБЫ ==================
   document.querySelectorAll(".tab[data-tab]").forEach(tab => {
     tab.addEventListener("click", () => {
       document.querySelectorAll(".tab[data-tab]").forEach(t => t.classList.remove("active"));
@@ -767,23 +916,24 @@
     });
   });
 
-  // ================== АВТО-ДОХОД ==================
   setInterval(() => {
-    if (state.autoIncome > 0) {
-      state.score += state.autoIncome;
+    const effAuto = getEffectiveAutoIncome();
+    if (effAuto > 0) {
+      state.score += effAuto;
       addXP(1);
       if (state.score > state.bestScore) state.bestScore = state.score;
       save(); render(); checkAchievements();
     }
   }, 1000);
 
-  // ================== СТАРТ ==================
   initLogin();
   if (state.name) {
     checkDaily();
+    generateQuests();
     render();
     checkAchievements();
   }
+});
 </script>
 
 </body>
