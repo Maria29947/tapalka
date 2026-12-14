@@ -551,25 +551,7 @@
       checkAchievements();
     }, 800);
   });
-
-  // ================== СТАТИСТИКА ==================
-  function renderStats() {
-    const panel = document.getElementById("panel-stats");
-    panel.innerHTML = `
-      <div class="stat-row"><span>Всего тапов</span><b>${formatNum(state.totalTaps)}</b></div>
-      <div class="stat-row"><span>Всего собрано монет</span><b>${formatNum(state.totalCoins)}</b></div>
-      <div class="stat-row"><span>Лучший счёт</span><b>${formatNum(state.bestScore)}</b></div>
-      <div class="stat-row"><span>Лучшее комбо</span><b>x${state.bestCombo}</b></div>
-      <div class="stat-row"><span>Куплено улучшений</span><b>${state.bought.length}/${upgrades.length}</b></div>
-      <div class="stat-row"><span>Открыто достижений</span><b>${state.unlockedAch.length}/${achievements.length}</b></div>
-      <div class="stat-row"><span>Прокруток рулетки</span><b>${state.spins}</b></div>
-      <div class="stat-row"><span>За тап</span><b>+${formatNum(state.perTap)}</b></div>
-      <div class="stat-row"><span>В секунду</span><b>+${formatNum(state.autoIncome)}</b></div>
-    `;
-  }
-
-  // ================== СОРЕВНОВАНИЕ ==================
-  document.getElementById("genDuelBtn").addEventListener("click", () => {
+ocument.getElementById("genDuelBtn").addEventListener("click", () => {
     const data = { n: "Игрок", s: state.score, t: state.totalTaps, d: Date.now() };
     const code = btoa(JSON.stringify(data));
     const myCode = document.getElementById("myCode");
@@ -591,34 +573,15 @@
     } catch(e) {
       res.textContent = "❌ Неверный код";
     }
-  });
-
-  // ================== ТАБЫ ==================
-  document.querySelectorAll(".tab[data-tab]").forEach(tab => {
-    tab.addEventListener("click", () => {
-      document.querySelectorAll(".tab[data-tab]").forEach(t => t.classList.remove("active"));
-      tab.classList.add("active");
-      document.querySelectorAll(".panel").forEach(p => p.classList.add("hidden"));
-      document.getElementById("panel-" + tab.dataset.tab).classList.remove("hidden");
-    });
-  });
-
-  // ================== АВТО-ДОХОД ==================
-  setInterval(() => {
-    if (state.autoIncome > 0) {
-      state.score += state.autoIncome;
-      if (state.score > state.bestScore) state.bestScore = state.score;
-      save();
-      render();
-      checkAchievements();
-    }
-  }, 1000);
-
-  // ================== СТАРТ ==================
-  checkDaily();
-  render();
-  checkAchievements();
-</script>
-
-</body>
-</html>
+  // ================== СТАТИСТИКА ==================
+  function renderStats() {
+    const panel = document.getElementById("panel-stats");
+    panel.innerHTML = `
+      <div class="stat-row"><span>Всего тапов</span><b>${formatNum(state.totalTaps)}</b></div>
+      <div class="stat-row"><span>Всего собрано монет</span><b>${formatNum(state.totalCoins)}</b></div>
+      <div class="stat-row"><span>Лучший счёт</span><b>${formatNum(state.bestScore)}</b></div>
+      <div class="stat-row"><span>Лучшее комбо</span><b>x${state.bestCombo}</b></div>
+      <div class="stat-row"><span>Куплено улучшений</span><b>${state.bought.length}/${upgrades.length}</b></div>
+      <div class="stat-row"><span>Открыто достижений</span><b>${state.unlockedAch.length}/${achievements.length}</b></div>
+      <div class="stat-row"><span>Прокруток рулетки</span><b>${state.spins}</b></div>
+      <div class="stat-row"><span>За тап</span><b>+${formatNum(sta
