@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тапалка</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family: -apple-system, sans-serif;
+    background: linear-gradient(160deg, #1e1b4b, #312e81);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    user-select: none;
+  }
+  h1 { font-size: 22px; opacity: .8; margin-bottom: 8px; }
+  .score {
+    font-size: 48px;
+    font-weight: 800;
+    margin-bottom: 4px;
+    text-shadow: 0 0 20px #818cf8;
+  }
+  .per-tap { font-size: 14px; opacity: .6; margin-bottom: 30px; }
+  .tap-btn {
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    border: none;
+    background: radial-gradient(circle at 30% 30%, #a78bfa, #7c3aed);
+    color: #fff;
+    font-size: 26px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 10px 40px rgba(124,58,237,.6);
+    transition: transform .08s;
+  }
+  .tap-btn:active { transform: scale(.92); }
+  .shop {
+    margin-top: 30px;
+    width: 100%;
+    max-width: 340px;
+  }
+  .upgrade {
+    width: 100%;
+    padding: 16px;
+    border-radius: 14px;
+    border: 2px solid #6366f1;
+    background: rgba(99,102,241,.15);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    cursor: pointer;
+  }
+  .upgrade:disabled {
+    opacity: .4;
+    border-color: #444;
+    cursor: not-allowed;
+  }
+  .upgrade:active:not(:disabled) { background: rgba(99,102,241,.35); }
+  .upgrade span { display:block; font-size:12px; font-weight:400; opacity:.7; margin-top:4px; }
+</style>
+</head>
+<body>
+
+<h1>Тапалка</h1>
+<div class="score" id="score">0</div>
+<div class="per-tap" id="perTap">+1 за тап</div>
+
+<button class="tap-btn" id="tapBtn">ТАП</button>
+
+<div class="shop" id="shop"></div>
+
+<script>
+  const upgrades = [
+    { name: "Улучшение 1", desc: "+1 к тапу", cost: 50,  bonus: 1 },
+    { name: "Улучшение 2", desc: "+2 к тапу", cost: 150, bonus: 2 },
+    { name: "Улучшение 3", desc: "+5 к тапу", cost: 500, bonus: 5 },
+  ];
+
+  let state = {
+    score: 0,
+    perTap: 1,
+    bought: [false, false, false]
+  };
+
+  // загрузка прогресса
+  const saved = localStorage.getItem("tapgame");
+  if (saved) state = JSON.parse(saved);
+
+  const scoreEl = document.getElementById("score");
+  const perTapEl = document.getElementById("perTap");
+  const shopEl = document.getElementById("shop");
+  const tapBtn = document.getElementById("tapBtn");
+
+  function save() {
+    localStorage.setItem("tapgame", JSON.stringify(state));
+  }
+
+  function render() {
+    scoreEl.textContent = state.score;
+    perTapEl.textContent = "+" + state.perTap + " за тап";
+    renderShop();
+  }
+
+  function renderShop() {
+    shopEl.innerHTML = "";
+    upgrades.forEach((u, i) => {
+      const btn = document.createElement("button");
+      btn.className = "upgrade";
+      if (state.bought[i]) {
+        btn.textContent = u.name + " ✓";
+        btn.disabled = true;
+      } else {
+        btn.innerHTML = `${u.name} — ${u.cost} очков<span>${u.desc}</span>`;
+        btn.disabled = state.score < u.cost;
+        btn.onclick = () => buy(i);
+      }
+      shopEl.appendChild(btn);
+    });
+  }
+
+  function buy(i) {
+    const u = upgrades[i];
+    if (state.bought[i] || state.score < u.cost) return;
+    state.score -= u.cost;
+    state.perTap += u.bonus;
+    state.bought[i] = true;
+    save();
+    render();
+  }
+
+  tapBtn.addEventListener("click", () => {
+    state.score += state.perTap;
+    save();
+    render();
+  });
+
+  render();
+</script>
+
+</body>
+</html>
