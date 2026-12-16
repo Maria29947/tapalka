@@ -3502,13 +3502,7 @@ function restoreAutoTap() {
 // ---------- 9. ОБНОВЛЕНИЕ ПОСЛЕ ЛОГИНА ----------
 // Вызывается из afterAuth (но не дублируем — там уже есть showGameScreen/startGameLoops)
 // Просто добавим refreshUI при показе игры
-const _origShowGameScreen = showGameScreen;
-showGameScreen = function() {
-  _origShowGameScreen();
-  refreshUI();
-  restoreAutoTap();
-  if (state.radio && !radioState.playing) startRadio();
-};
+
 
 // ---------- 10. ЛОГ ПРИ ЗАПУСКЕ ----------
 console.log("🚀 " + getAppVersion() + " загружена");
