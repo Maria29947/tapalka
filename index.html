@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
-<title>Тапалка v17.0 GLOBAL</title>
+<title>Тапалка v18.0 FINAL</title>
 <link rel="manifest" id="manifestLink">
 <script>
 window.addEventListener("error", function(e) {
@@ -22,38 +22,41 @@ window.addEventListener("error", function(e) {
 <style>
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
 html, body { height:100%; overflow:hidden; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
-body { background:linear-gradient(160deg,#0f172a,#1e1b4b); color:#fff; position:relative; transition:background .5s; }
-body.theme-default { background:linear-gradient(160deg,#0f172a,#1e1b4b); }
-body.theme-neon { background:linear-gradient(160deg,#0a0014,#1a0533); }
-body.theme-matrix { background:linear-gradient(160deg,#000,#00220a); }
-body.theme-winter { background:linear-gradient(160deg,#0c1445,#1e3a8a); }
-body.theme-space { background:linear-gradient(160deg,#000,#1e1b4b); }
-body.theme-gold { background:linear-gradient(160deg,#78350f,#d97706); }
-body.theme-newyear { background:linear-gradient(160deg,#7f1d1d,#14532d); }
-body.theme-halloween { background:linear-gradient(160deg,#1c1917,#7c2d12); }
-body.theme-summer { background:linear-gradient(160deg,#0c4a6e,#f59e0b); }
-body.theme-ocean { background:linear-gradient(160deg,#042f2e,#0e7490); }
-body.theme-sunset { background:linear-gradient(160deg,#7c2d12,#be185d); }
-body.theme-forest { background:linear-gradient(160deg,#052e16,#166534); }
-body.theme-candy { background:linear-gradient(160deg,#831843,#f472b6); }
-body.theme-lava { background:linear-gradient(160deg,#450a0a,#ea580c); }
-body.theme-ice { background:linear-gradient(160deg,#0c4a6e,#e0f2fe); }
-body.theme-storm { background:linear-gradient(160deg,#111827,#374151); }
-body.theme-aurora { background:linear-gradient(160deg,#064e3b,#1d4ed8); }
-body.theme-desert { background:linear-gradient(160deg,#78350f,#fde68a); }
-body.theme-cyber { background:linear-gradient(160deg,#0f0f0f,#f0f); }
-body.theme-anime { background:linear-gradient(160deg,#3b0764,#ec4899); }
-body.theme-retro { background:linear-gradient(160deg,#1e1b4b,#f59e0b); }
-body.theme-mono { background:linear-gradient(160deg,#000,#333); }
-body.theme-blood { background:linear-gradient(160deg,#450a0a,#7f1d1d); }
-body.theme-mint { background:linear-gradient(160deg,#065f46,#a7f3d0); }
-body.theme-sakura { background:linear-gradient(160deg,#831843,#fbcfe8); }
-body.theme-sky { background:linear-gradient(160deg,#0c4a6e,#7dd3fc); }
-body.theme-earth { background:linear-gradient(160deg,#3f2d1d,#a16207); }
-body.theme-violet { background:linear-gradient(160deg,#2e1065,#a78bfa); }
-body.theme-ember { background:linear-gradient(160deg,#1c1917,#dc2626); }
-body.theme-star { background:linear-gradient(160deg,#020617,#312e81); }
+body { background:linear-gradient(160deg,#0f172a,#1e1b4b); color:#fff; position:relative; transition:background .8s; }
 
+/* ===== 30 ТЕМ ФОНА ===== */
+body.theme-default { background:linear-gradient(160deg,#0f172a,#1e1b4b); }
+body.theme-neon { background:linear-gradient(160deg,#0a0014,#1a0533,#001a33); }
+body.theme-matrix { background:linear-gradient(160deg,#000,#002200,#001100); }
+body.theme-winter { background:linear-gradient(160deg,#0c1445,#1e3a8a,#93c5fd); }
+body.theme-space { background:linear-gradient(160deg,#000,#1e1b4b,#4c1d95); }
+body.theme-gold { background:linear-gradient(160deg,#78350f,#d97706,#fbbf24); }
+body.theme-newyear { background:linear-gradient(160deg,#7f1d1d,#14532d,#dc2626); }
+body.theme-halloween { background:linear-gradient(160deg,#1c1917,#7c2d12,#fb923c); }
+body.theme-summer { background:linear-gradient(160deg,#0c4a6e,#f59e0b,#fde68a); }
+body.theme-ocean { background:linear-gradient(160deg,#042f2e,#0e7490,#67e8f9); }
+body.theme-sunset { background:linear-gradient(160deg,#7c2d12,#be185d,#f472b6); }
+body.theme-forest { background:linear-gradient(160deg,#052e16,#166534,#4ade80); }
+body.theme-candy { background:linear-gradient(160deg,#831843,#f472b6,#fbcfe8); }
+body.theme-lava { background:linear-gradient(160deg,#450a0a,#ea580c,#fbbf24); }
+body.theme-ice { background:linear-gradient(160deg,#0c4a6e,#e0f2fe,#fff); }
+body.theme-storm { background:linear-gradient(160deg,#111827,#374151,#9ca3af); }
+body.theme-aurora { background:linear-gradient(160deg,#064e3b,#1d4ed8,#a78bfa); }
+body.theme-desert { background:linear-gradient(160deg,#78350f,#fde68a,#fef3c7); }
+body.theme-cyber { background:linear-gradient(160deg,#0f0f0f,#f0f,#0ff); }
+body.theme-anime { background:linear-gradient(160deg,#3b0764,#ec4899,#fbcfe8); }
+body.theme-retro { background:linear-gradient(160deg,#1e1b4b,#f59e0b,#fbbf24); }
+body.theme-mono { background:linear-gradient(160deg,#000,#333,#666); }
+body.theme-blood { background:linear-gradient(160deg,#450a0a,#7f1d1d,#dc2626); }
+body.theme-mint { background:linear-gradient(160deg,#065f46,#a7f3d0,#f0fdf4); }
+body.theme-sakura { background:linear-gradient(160deg,#831843,#fbcfe8,#fff1f2); }
+body.theme-sky { background:linear-gradient(160deg,#0c4a6e,#7dd3fc,#e0f2fe); }
+body.theme-earth { background:linear-gradient(160deg,#3f2d1d,#a16207,#fde68a); }
+body.theme-violet { background:linear-gradient(160deg,#2e1065,#a78bfa,#ede9fe); }
+body.theme-ember { background:linear-gradient(160deg,#1c1917,#dc2626,#f97316); }
+body.theme-star { background:linear-gradient(160deg,#020617,#312e81,#a5b4fc); }
+
+/* ===== АТМОСФЕРА ===== */
 #atmosphere { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
 .atmoItem { position:absolute; pointer-events:none; }
 .atmo-default { width:4px; height:4px; background:rgba(255,255,255,.3); border-radius:50%; animation:floatUp 6s linear infinite; }
@@ -68,6 +71,7 @@ body.theme-star { background:linear-gradient(160deg,#020617,#312e81); }
 @keyframes floatUp { 0%{ transform:translateY(0) rotate(0); opacity:0; } 10%{ opacity:1; } 90%{ opacity:1; } 100%{ transform:translateY(-110vh) rotate(360deg); opacity:0; } }
 @keyframes twinkle { 0%,100%{ opacity:.2; } 50%{ opacity:1; } }
 
+/* ===== ЗАСТАВКА ===== */
 #splash { position:fixed; inset:0; z-index:10000; display:flex; flex-direction:column; align-items:center; justify-content:center; background:linear-gradient(160deg,#0f172a,#1e1b4b); }
 .splashBtn { width:110px; height:110px; border-radius:50%; background:radial-gradient(circle at 30% 30%,#8b5cf6,#4c1d95); display:flex; align-items:center; justify-content:center; font-size:32px; font-weight:900; color:#fff; box-shadow:0 0 40px rgba(139,92,246,.8); animation:pulse 1.5s ease-in-out infinite; }
 @keyframes pulse { 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.05); } }
@@ -76,6 +80,7 @@ body.theme-star { background:linear-gradient(160deg,#020617,#312e81); }
 
 #errorBox { display:none; }
 
+/* ===== ЛОГИН ===== */
 #loginScreen { position:fixed; inset:0; z-index:9000; display:none; flex-direction:column; align-items:center; justify-content:center; padding:24px; background:linear-gradient(160deg,#0f172a,#1e1b4b); }
 #loginScreen h1 { font-size:28px; margin-bottom:24px; background:linear-gradient(90deg,#fbbf24,#f59e0b); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
 .loginBox { width:100%; max-width:360px; display:flex; flex-direction:column; gap:12px; }
@@ -86,9 +91,12 @@ body.theme-star { background:linear-gradient(160deg,#020617,#312e81); }
 #registerBtn { background:#1e293b; color:#fff; border:1px solid #475569; }
 #guestBtn { background:transparent; color:#94a3b8; font-size:14px; text-decoration:underline; }
 
+/* ===== ОСНОВНОЙ ЭКРАН ===== */
 #app { position:relative; z-index:1; height:100%; display:flex; flex-direction:column; padding:8px; }
 #header { text-align:center; padding:4px 0; }
+#playerLine { display:flex; align-items:center; justify-content:center; gap:6px; }
 #playerName { font-size:14px; font-weight:700; color:#fbbf24; }
+#soundToggle { background:none; border:none; color:#fff; font-size:20px; cursor:pointer; }
 #levelBar { height:8px; background:#1e293b; border-radius:4px; margin:6px auto; max-width:320px; overflow:hidden; }
 #levelBarFill { height:100%; background:linear-gradient(90deg,#8b5cf6,#ec4899); width:0%; transition:width .3s; }
 #levelText { font-size:12px; color:#94a3b8; }
@@ -99,18 +107,47 @@ body.theme-star { background:linear-gradient(160deg,#020617,#312e81); }
 #tapInfo { font-size:12px; color:#94a3b8; }
 
 #tapWrap { flex:1; display:flex; align-items:center; justify-content:center; position:relative; }
-#tapBtn { width:200px; height:200px; border-radius:50%; border:none; font-size:28px; font-weight:900; color:#fff; cursor:pointer; background:radial-gradient(circle at 30% 30%,#60a5fa,#2563eb); box-shadow:0 0 40px rgba(59,130,246,.6); position:relative; z-index:2; transition:transform .08s; }
+#tapBtn { width:200px; height:200px; border-radius:50%; border:none; font-size:28px; font-weight:900; color:#fff; cursor:pointer; background:radial-gradient(circle at 30% 30%,#a78bfa,#6d28d9); box-shadow:0 10px 40px rgba(124,58,237,.6); position:relative; z-index:2; transition:transform .08s, background .4s; overflow:visible; }
 #tapBtn:active { transform:scale(.95); }
-#tapBtn[data-skin="blue"] { background:radial-gradient(circle at 30% 30%,#60a5fa,#1d4ed8); }
-#tapBtn[data-skin="fire"] { background:radial-gradient(circle at 30% 30%,#f97316,#b91c1c); box-shadow:0 0 40px rgba(249,115,22,.8); }
-#tapBtn[data-skin="gold"] { background:radial-gradient(circle at 30% 30%,#fde047,#b45309); box-shadow:0 0 40px rgba(251,191,36,.8); }
-#tapBtn[data-skin="rainbow"] { background:conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00); box-shadow:0 0 40px rgba(255,0,255,.6); }
-#tapBtn[data-skin="matrix"] { background:radial-gradient(circle at 30% 30%,#22c55e,#064e3b); box-shadow:0 0 40px rgba(34,197,94,.6); font-family:monospace; }
-#tapBtn[data-skin="divine"] { background:radial-gradient(circle at 30% 30%,#fff,#fbbf24); color:#78350f; box-shadow:0 0 60px rgba(255,255,255,.9); }
-#tapBtn[data-skin="newyear"] { background:radial-gradient(circle at 30% 30%,#ef4444,#14532d); box-shadow:0 0 40px rgba(239,68,68,.7); }
+
+/* ===== 30 СКИНОВ КНОПКИ (каждый = своя тема фона) ===== */
+#tapBtn[data-skin="default"] { background:radial-gradient(circle at 30% 30%,#a78bfa,#6d28d9); }
+#tapBtn[data-skin="blue"] { background:radial-gradient(circle at 30% 30%,#60a5fa,#2563eb); }
+#tapBtn[data-skin="fire"] { background:radial-gradient(circle at 30% 30%,#fb923c,#b91c1c); box-shadow:0 0 40px #f97316, 0 0 80px rgba(249,115,22,.4); }
+#tapBtn[data-skin="gold"] { background:radial-gradient(circle at 30% 30%,#fde047,#b45309); color:#000; box-shadow:0 0 40px #fbbf24, 0 0 80px rgba(251,191,36,.4); }
+#tapBtn[data-skin="gold"]::before { content:"🪙"; position:absolute; font-size:40px; left:50%; top:50%; transform:translate(-50%,-50%); opacity:.25; pointer-events:none; }
+#tapBtn[data-skin="rainbow"] { background:linear-gradient(45deg,#f87171,#fbbf24,#34d399,#60a5fa,#a78bfa,#f472b6); background-size:300% 300%; animation:rainbowMove 3s ease infinite; }
+@keyframes rainbowMove { 0%{ background-position:0% 50%; } 50%{ background-position:100% 50%; } 100%{ background-position:0% 50%; } }
+#tapBtn[data-skin="matrix"] { background:radial-gradient(circle at 30% 30%,#16a34a,#000); color:#0f0; font-family:monospace; box-shadow:0 0 40px #16a34a; }
+#tapBtn[data-skin="divine"] { background:radial-gradient(circle at 50% 30%,#fff,#e5e7eb); color:#000; box-shadow:0 0 60px #fff, 0 0 120px rgba(255,255,255,.5); }
+#tapBtn[data-skin="divine"]::before { content:"✨"; position:absolute; top:-25px; left:50%; transform:translateX(-50%); font-size:28px; animation:haloSpin 3s linear infinite; }
+@keyframes haloSpin { 0%{ transform:translateX(-50%) rotate(0); } 100%{ transform:translateX(-50%) rotate(360deg); } }
+#tapBtn[data-skin="newyear"] { background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.5),rgba(147,197,253,.3) 40%,rgba(59,130,246,.6)); box-shadow:0 0 40px rgba(147,197,253,.8), inset 0 0 30px rgba(255,255,255,.6); overflow:hidden; }
 #tapBtn[data-skin="halloween"] { background:radial-gradient(circle at 30% 30%,#f97316,#431407); }
 #tapBtn[data-skin="summer"] { background:radial-gradient(circle at 30% 30%,#fde047,#0891b2); }
+#tapBtn[data-skin="ocean"] { background:radial-gradient(circle at 30% 30%,#67e8f9,#0e7490); }
+#tapBtn[data-skin="sunset"] { background:radial-gradient(circle at 30% 30%,#f472b6,#7c2d12); }
+#tapBtn[data-skin="forest"] { background:radial-gradient(circle at 30% 30%,#4ade80,#052e16); }
+#tapBtn[data-skin="candy"] { background:radial-gradient(circle at 30% 30%,#fbcfe8,#831843); }
+#tapBtn[data-skin="lava"] { background:radial-gradient(circle at 30% 30%,#fbbf24,#450a0a); }
+#tapBtn[data-skin="ice"] { background:radial-gradient(circle at 30% 30%,#e0f2fe,#0c4a6e); color:#0c4a6e; }
+#tapBtn[data-skin="storm"] { background:radial-gradient(circle at 30% 30%,#9ca3af,#111827); }
+#tapBtn[data-skin="aurora"] { background:radial-gradient(circle at 30% 30%,#a78bfa,#064e3b); }
+#tapBtn[data-skin="desert"] { background:radial-gradient(circle at 30% 30%,#fde68a,#78350f); color:#3f2d1d; }
+#tapBtn[data-skin="cyber"] { background:radial-gradient(circle at 30% 30%,#f0f,#0ff); color:#000; }
+#tapBtn[data-skin="anime"] { background:radial-gradient(circle at 30% 30%,#fbcfe8,#3b0764); }
+#tapBtn[data-skin="retro"] { background:radial-gradient(circle at 30% 30%,#fbbf24,#1e1b4b); }
+#tapBtn[data-skin="mono"] { background:radial-gradient(circle at 30% 30%,#666,#000); }
+#tapBtn[data-skin="blood"] { background:radial-gradient(circle at 30% 30%,#dc2626,#450a0a); }
+#tapBtn[data-skin="mint"] { background:radial-gradient(circle at 30% 30%,#a7f3d0,#065f46); color:#052e16; }
+#tapBtn[data-skin="sakura"] { background:radial-gradient(circle at 30% 30%,#fbcfe8,#831843); }
+#tapBtn[data-skin="sky"] { background:radial-gradient(circle at 30% 30%,#7dd3fc,#0c4a6e); }
+#tapBtn[data-skin="earth"] { background:radial-gradient(circle at 30% 30%,#a16207,#3f2d1d); }
+#tapBtn[data-skin="violet"] { background:radial-gradient(circle at 30% 30%,#a78bfa,#2e1065); }
+#tapBtn[data-skin="ember"] { background:radial-gradient(circle at 30% 30%,#f97316,#1c1917); }
+#tapBtn[data-skin="star"] { background:radial-gradient(circle at 30% 30%,#a5b4fc,#020617); }
 #tapBtn.fake { background:radial-gradient(circle at 30% 30%,#64748b,#334155); box-shadow:none; }
+
 #comboVal { position:absolute; top:0; right:10%; font-size:22px; font-weight:900; color:#f97316; display:none; z-index:5; }
 #goldTarget { position:fixed; width:70px; height:70px; border-radius:50%; background:radial-gradient(circle,#fde047,#b45309); box-shadow:0 0 30px #fbbf24; display:none; align-items:center; justify-content:center; font-size:32px; cursor:pointer; z-index:50; }
 #goldTarget.top-left { top:70px; left:10px; }
@@ -155,14 +192,14 @@ body.theme-star { background:linear-gradient(160deg,#020617,#312e81); }
 }
 .shopBuy:disabled, .skillBuy:disabled, .craftBtn:disabled, .skinBuy:disabled, .petBuy:disabled { opacity:.4; cursor:not-allowed; }
 .skinItem { flex-direction:column; align-items:center; text-align:center; min-width:100px; }
-.skinPreview { width:60px; height:60px; border-radius:50%; background:radial-gradient(circle at 30% 30%,#60a5fa,#2563eb); }
-.skinPreview[data-skin="blue"] { background:radial-gradient(circle at 30% 30%,#60a5fa,#1d4ed8); }
-.skinPreview[data-skin="fire"] { background:radial-gradient(circle at 30% 30%,#f97316,#b91c1c); }
+.skinPreview { width:60px; height:60px; border-radius:50%; background:radial-gradient(circle at 30% 30%,#a78bfa,#6d28d9); }
+.skinPreview[data-skin="blue"] { background:radial-gradient(circle at 30% 30%,#60a5fa,#2563eb); }
+.skinPreview[data-skin="fire"] { background:radial-gradient(circle at 30% 30%,#fb923c,#b91c1c); }
 .skinPreview[data-skin="gold"] { background:radial-gradient(circle at 30% 30%,#fde047,#b45309); }
-.skinPreview[data-skin="rainbow"] { background:conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00); }
-.skinPreview[data-skin="matrix"] { background:radial-gradient(circle at 30% 30%,#22c55e,#064e3b); }
-.skinPreview[data-skin="divine"] { background:radial-gradient(circle at 30% 30%,#fff,#fbbf24); }
-.skinPreview[data-skin="newyear"] { background:radial-gradient(circle at 30% 30%,#ef4444,#14532d); }
+.skinPreview[data-skin="rainbow"] { background:linear-gradient(45deg,#f87171,#fbbf24,#34d399,#60a5fa,#a78bfa,#f472b6); }
+.skinPreview[data-skin="matrix"] { background:radial-gradient(circle at 30% 30%,#16a34a,#000); }
+.skinPreview[data-skin="divine"] { background:radial-gradient(circle at 50% 30%,#fff,#e5e7eb); }
+.skinPreview[data-skin="newyear"] { background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.5),rgba(147,197,253,.3) 40%,rgba(59,130,246,.6)); }
 #skinsList { display:flex; gap:8px; overflow-x:auto; padding:4px 0; scrollbar-width:none; }
 #skinsList::-webkit-scrollbar { display:none; }
 .skinCd { font-size:10px; color:#f59e0b; }
@@ -209,9 +246,9 @@ body.theme-star { background:linear-gradient(160deg,#020617,#312e81); }
 #bossTime { font-size:14px; color:#fbbf24; margin-bottom:16px; }
 #bossAttackBtn { width:160px; height:160px; border-radius:50%; border:none; font-size:22px; font-weight:900; background:radial-gradient(circle,#f97316,#b91c1c); color:#fff; cursor:pointer; box-shadow:0 0 30px rgba(249,115,22,.8); }
 
-#balloonGame, #simonGame { position:fixed; inset:0; z-index:8500; background:rgba(0,0,0,.9); display:none; flex-direction:column; align-items:center; padding:10px; }
-#balloonHeader, #simonHeader { display:flex; justify-content:space-between; width:100%; padding:6px; font-weight:700; }
-#balloonCanvas { flex:1; width:100%; background:#0f172a; border-radius:12px; }
+#balloonGame, #simonGame, #tierGame { position:fixed; inset:0; z-index:8500; background:rgba(0,0,0,.9); display:none; flex-direction:column; align-items:center; padding:10px; }
+#balloonHeader, #simonHeader, #tierHeader { display:flex; justify-content:space-between; width:100%; padding:6px; font-weight:700; }
+#balloonCanvas, #tierCanvas { flex:1; width:100%; background:#0f172a; border-radius:12px; }
 #simonGrid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:20px 0; }
 .simonBtn { width:120px; height:120px; border-radius:16px; border:none; cursor:pointer; opacity:.6; transition:opacity .15s, transform .15s; }
 .simonBtn.lit { opacity:1; transform:scale(1.08); box-shadow:0 0 30px currentColor; }
@@ -254,7 +291,7 @@ body.theme-star { background:linear-gradient(160deg,#020617,#312e81); }
 <div id="splash">
   <div class="splashBtn">ТАП</div>
   <div class="splashTitle">Тапалка</div>
-  <div class="splashSub">Tap Game v17.0 GLOBAL</div>
+  <div class="splashSub">Tap Game v18.0 FINAL</div>
 </div>
 
 <div id="loginScreen">
@@ -272,7 +309,10 @@ body.theme-star { background:linear-gradient(160deg,#020617,#312e81); }
 
 <div id="app" style="display:none">
   <div id="header">
-    <div id="playerName">Player</div>
+    <div id="playerLine">
+      <div id="playerName">Player</div>
+      <button id="soundToggle">🔊</button>
+    </div>
     <div id="levelBar"><div id="levelBarFill"></div></div>
     <div id="levelText"><span id="levelVal">1</span> ур. • <span id="xpVal">0</span> XP</div>
     <div id="scoreRow">
@@ -285,7 +325,7 @@ body.theme-star { background:linear-gradient(160deg,#020617,#312e81); }
 
   <div id="tapWrap">
     <div id="comboVal">x2 🔥</div>
-    <button id="tapBtn">ТАП</button>
+    <button id="tapBtn" data-skin="default">ТАП</button>
     <div id="particles"></div>
     <div id="tapNumbers"></div>
     <div id="fish">🐠</div>
@@ -318,8 +358,6 @@ body.theme-star { background:linear-gradient(160deg,#020617,#312e81); }
     <div class="tabPanel" id="panel-path">
       <div class="panelTitle" data-i18n="tabPath">🗺️ Путь</div>
       <div id="pathContent"></div>
-      <div class="panelTitle" data-i18n="themes">Темы</div>
-      <div id="themesList"></div>
     </div>
     <div class="tabPanel" id="panel-craft">
       <div class="panelTitle" data-i18n="tabCraft">⚒️ Кузница</div>
@@ -358,6 +396,15 @@ body.theme-star { background:linear-gradient(160deg,#020617,#312e81); }
     <button id="closeBalloon" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer">✕</button>
   </div>
   <canvas id="balloonCanvas"></canvas>
+</div>
+
+<div id="tierGame">
+  <div id="tierHeader">
+    <div>Счёт: <span id="tierScore">0</span></div>
+    <div>Время: <span id="tierTime">20</span></div>
+    <button id="closeTier" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer">✕</button>
+  </div>
+  <canvas id="tierCanvas"></canvas>
 </div>
 
 <div id="simonGame">
@@ -409,67 +456,8 @@ body.theme-star { background:linear-gradient(160deg,#020617,#312e81); }
 <div id="autoTapBadge"></div>
 <div id="energyBar"><div id="energyFill"></div></div>
 <div id="offlineBadge">📴 Оффлайн-режим</div>
-
-<script type="module">
 // ============================================================
-// v17.0 GLOBAL: Firebase подключается МЯГКО.
-// Если он недоступен (VPN/блокировка/нет сети) — игра всё равно
-// запускается в локальном режиме (гость).
-// ============================================================
-
-let firebaseReady = false;
-
-let initializeApp, getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut;
-let getDatabase, ref, set, get, update, onValue;
-
-const firebaseConfig = {
-  apiKey: "AIzaSyDREPhkhxvE-M1A8LH4lNabukeM39rrHZg",
-  authDomain: "tapalka-ultra.firebaseapp.com",
-  databaseURL: "https://tapalka-ultra-default-rtdb.firebaseio.com",
-  projectId: "tapalka-ultra",
-  storageBucket: "tapalka-ultra.firebasestorage.app",
-  messagingSenderId: "838163700740",
-  appId: "1:838163700740:web:6fbfc831d3a9a3897de951"
-};
-
-let app = null, auth = null, db = null;
-if (firebaseReady) {
-  try {
-    app = initializeApp(firebaseConfig);
-    auth = getAuth(app);
-    db = getDatabase(app);
-  } catch (e) {
-    firebaseReady = false;
-    firebaseImportError = e;
-  }
-}
-
-function showError(msg) {
-  const box = document.getElementById("errorBox");
-  if (!box) return;
-  box.style.display = "block";
-  box.textContent += msg + "\n";
-}
-window.addEventListener("error", (e) => {
-  showError("ОШИБКА: " + (e.message || "") + " | строка " + (e.lineno || "?"));
-});
-window.addEventListener("unhandledrejection", (e) => {
-  const msg = e.reason && e.reason.message ? e.reason.message : String(e.reason);
-  showError("PROMISE: " + msg);
-});
-
-const SAVE_KEY = "tapgame_v17";
-const LANG_KEY = "tapgame_lang";
-
-let currentUser = null;
-let isGuest = false;
-let loginReady = false;
-let currentLang = "ru";
-let currentTab = "shop";
-
-document.addEventListener("DOMContentLoaded", () => {
-  // ============================================================
-// ЧАСТЬ 2: ЛОКАЛИЗАЦИЯ, ЗВУКИ, РАДИО, STATE, ОПТИМИЗАЦИЯ
+// ЧАСТЬ 2: ЛОКАЛИЗАЦИЯ, ЗВУКИ ПО СКИНАМ, РАДИО, STATE, ОПТИМИЗАЦИЯ
 // ============================================================
 
 const LANG = {
@@ -617,7 +605,7 @@ const LANG = {
   install: { ru: "Установить", en: "Install" },
 
   skins: { ru: "Скины кнопки", en: "Button skins" },
-  skinDefault: { ru: "Обычный", en: "Default" },
+  skinDefault: { ru: "Стандарт", en: "Default" },
   skinBlue: { ru: "Синий", en: "Blue" },
   skinFire: { ru: "Огонь", en: "Fire" },
   skinGold: { ru: "Золото", en: "Gold" },
@@ -627,6 +615,27 @@ const LANG = {
   skinNewyear: { ru: "Новогодний", en: "New Year" },
   skinHalloween: { ru: "Хэллоуин", en: "Halloween" },
   skinSummer: { ru: "Лето", en: "Summer" },
+  skinOcean: { ru: "Океан", en: "Ocean" },
+  skinSunset: { ru: "Закат", en: "Sunset" },
+  skinForest: { ru: "Лес", en: "Forest" },
+  skinCandy: { ru: "Конфета", en: "Candy" },
+  skinLava: { ru: "Лава", en: "Lava" },
+  skinIce: { ru: "Лёд", en: "Ice" },
+  skinStorm: { ru: "Гроза", en: "Storm" },
+  skinAurora: { ru: "Аврора", en: "Aurora" },
+  skinDesert: { ru: "Пустыня", en: "Desert" },
+  skinCyber: { ru: "Кибер", en: "Cyber" },
+  skinAnime: { ru: "Аниме", en: "Anime" },
+  skinRetro: { ru: "Ретро", en: "Retro" },
+  skinMono: { ru: "Моно", en: "Mono" },
+  skinBlood: { ru: "Кровь", en: "Blood" },
+  skinMint: { ru: "Мята", en: "Mint" },
+  skinSakura: { ru: "Сакура", en: "Sakura" },
+  skinSky: { ru: "Небо", en: "Sky" },
+  skinEarth: { ru: "Земля", en: "Earth" },
+  skinViolet: { ru: "Фиолет", en: "Violet" },
+  skinEmber: { ru: "Угли", en: "Ember" },
+  skinStar: { ru: "Звёзды", en: "Star" },
   buyCoins: { ru: "Купить монеты", en: "Buy coins" },
   mockBuy: { ru: "Покупка (заглушка)", en: "Purchase (mock)" },
 
@@ -660,7 +669,7 @@ const LANG = {
   themeEarth: { ru: "Земля", en: "Earth" },
   themeViolet: { ru: "Фиолет", en: "Violet" },
   themeEmber: { ru: "Угли", en: "Ember" },
-  themeStar: { ru: "Звёзды", en: "Stars" },
+  themeStar: { ru: "Звёзды", en: "Star" },
 
   eventFrenzy: { ru: "Режим Ярости!", en: "Frenzy mode!" },
   eventMeteor: { ru: "Метеорит!", en: "Meteor!" },
@@ -733,13 +742,11 @@ function applyLang() {
   if (loginReady) render();
 }
 
-// ---------- ЗВУКИ НА СКИНЫ ----------
+// ========== ЗВУКИ ПО 30 СКИНАМ ==========
 let audioCtx = null;
 function initAudio() {
   if (audioCtx) return;
-  try {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  } catch (e) {}
+  try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
 }
 function playTone(freq, dur, type = "sine", vol = 0.15) {
   if (!audioCtx || !state.sound) return;
@@ -783,6 +790,27 @@ const soundMap = {
   newyear: () => { playTone(784, 0.06, "triangle", 0.15); setTimeout(() => playTone(1047, 0.06, "triangle", 0.15), 50); },
   halloween: () => playTone(330, 0.12, "sawtooth", 0.15),
   summer: () => playTone(587, 0.07, "sine", 0.15),
+  ocean: () => playNoise(0.12, 0.12),
+  sunset: () => playTone(493, 0.1, "triangle", 0.14),
+  forest: () => playTone(349, 0.1, "sine", 0.14),
+  candy: () => playTone(880, 0.05, "sine", 0.12),
+  lava: () => playNoise(0.14, 0.18),
+  ice: () => playTone(1046, 0.08, "sine", 0.12),
+  storm: () => playNoise(0.18, 0.16),
+  aurora: () => { playTone(587, 0.08, "sine", 0.12); setTimeout(() => playTone(880, 0.08, "sine", 0.12), 50); },
+  desert: () => playTone(392, 0.09, "triangle", 0.13),
+  cyber: () => playTone(180, 0.07, "square", 0.09),
+  anime: () => playTone(698, 0.07, "sine", 0.14),
+  retro: () => playTone(330, 0.1, "square", 0.1),
+  mono: () => playTone(440, 0.05, "square", 0.12),
+  blood: () => playTone(196, 0.14, "sawtooth", 0.14),
+  mint: () => playTone(659, 0.06, "sine", 0.13),
+  sakura: () => playTone(740, 0.07, "sine", 0.12),
+  sky: () => playTone(622, 0.07, "sine", 0.13),
+  earth: () => playTone(262, 0.12, "triangle", 0.14),
+  violet: () => playTone(587, 0.08, "triangle", 0.13),
+  ember: () => playNoise(0.1, 0.18),
+  star: () => playTone(1175, 0.08, "sine", 0.11),
 };
 
 function playSkinSound() {
@@ -791,7 +819,7 @@ function playSkinSound() {
   try { fn(); } catch (e) {}
 }
 
-// ---------- РАДИО / ФОНОВАЯ МУЗЫКА ----------
+// ========== РАДИО / ФОНОВАЯ МУЗЫКА ==========
 let radioState = { playing: false, timer: null, step: 0 };
 const RADIO_NOTES = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
 
@@ -836,7 +864,7 @@ document.addEventListener("pointerdown", () => {
   if (state.radio && !radioState.playing) startRadio();
 }, { once: true });
 
-// ---------- STATE ----------
+// ========== STATE ==========
 const DEFAULT_STATE = {
   name: "",
   score: 0,
@@ -962,9 +990,7 @@ function forceSave() {
   saveNow();
 }
 function saveNow() {
-  try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ state, ts: Date.now() }));
-  } catch (e) {}
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ state, ts: Date.now() })); } catch (e) {}
 }
 
 let syncTimer = null;
@@ -978,9 +1004,7 @@ function forceSync() {
 }
 async function syncToFirebase() {
   if (!firebaseReady || !currentUser || !db) return;
-  try {
-    await set(ref(db, "users/" + currentUser.uid), { state, ts: Date.now() });
-  } catch (e) {}
+  try { await set(ref(db, "users/" + currentUser.uid), { state, ts: Date.now() }); } catch (e) {}
 }
 
 window.addEventListener("beforeunload", () => {
@@ -1028,7 +1052,7 @@ function render() {
   switch (currentTab) {
     case "shop": if (typeof renderShop === "function") renderShop(); if (typeof renderSkins === "function") renderSkins(); if (typeof renderPets === "function") renderPets(); break;
     case "skills": if (typeof renderSkills === "function") renderSkills(); break;
-    case "path": if (typeof renderPath === "function") renderPath(); if (typeof renderThemes === "function") renderThemes(); break;
+    case "path": if (typeof renderPath === "function") renderPath(); break;
     case "craft": if (typeof renderCraft === "function") renderCraft(); break;
     case "quests": if (typeof renderQuests === "function") renderQuests(); break;
     case "ach": if (typeof renderAch === "function") renderAch(); break;
@@ -1050,6 +1074,7 @@ function switchTab(tab) {
   else if (typeof unsubscribeLeaderboard === "function") unsubscribeLeaderboard();
 }
 
+// ========== АТМОСФЕРА (по теме) ==========
 let atmosphereTheme = null;
 const ATMO_CHARS = {
   matrix: ["0", "1", "ア", "イ", "ウ", "エ", "オ"],
@@ -1082,11 +1107,14 @@ function generateAtmosphere(theme) {
   }
 }
 
+// Привязка: фон = скин (одновременно)
 function applyVisuals() {
-  document.body.className = "theme-" + (state.theme || "default");
+  const skinId = state.skin || "default";
+  state.theme = skinId; // фон всегда привязан к скину
+  document.body.className = "theme-" + skinId;
   const tapBtn = document.getElementById("tapBtn");
-  if (tapBtn) tapBtn.setAttribute("data-skin", state.skin || "default");
-  if (atmosphereTheme !== state.theme) generateAtmosphere(state.theme || "default");
+  if (tapBtn) tapBtn.setAttribute("data-skin", skinId);
+  if (atmosphereTheme !== skinId) generateAtmosphere(skinId);
 }
 
 function spawnParticles(x, y) {
@@ -1105,9 +1133,9 @@ function spawnParticles(x, y) {
     container.appendChild(p);
     setTimeout(() => p.remove(), 500);
   }
-  }
- // ============================================================
-// ЧАСТЬ 3: ЛОГИН (МЯГКИЙ FIREBASE), 30 ТЕМ, ДОСТИЖЕНИЯ,
+}
+    // ============================================================
+// ЧАСТЬ 3: ЛОГИН, 30 СКИНОВ (ФОН = СКИН), ДОСТИЖЕНИЯ,
 //          КВЕСТЫ, КАЛЕНДАРЬ, МИНИ-ИГРЫ, ПИТОМЦЫ
 // ============================================================
 
@@ -1227,50 +1255,42 @@ if (firebaseReady && auth) {
   });
 }
 
-// ---------- 30 ТЕМ ----------
-const THEMES = [
-  { id: "default", nameKey: "themeDefault", unlock: { type: "free" } },
-  { id: "neon", nameKey: "themeNeon", unlock: { type: "level", value: 5 } },
-  { id: "matrix", nameKey: "themeMatrix", unlock: { type: "level", value: 10 } },
-  { id: "winter", nameKey: "themeWinter", unlock: { type: "level", value: 15 } },
-  { id: "space", nameKey: "themeSpace", unlock: { type: "level", value: 20 } },
-  { id: "gold", nameKey: "themeGold", unlock: { type: "level", value: 25 } },
-  { id: "newyear", nameKey: "themeNewyear", unlock: { type: "holiday", value: "newyear" } },
-  { id: "halloween", nameKey: "themeHalloween", unlock: { type: "holiday", value: "halloween" } },
-  { id: "summer", nameKey: "themeSummer", unlock: { type: "holiday", value: "summer" } },
-  { id: "ocean", nameKey: "themeOcean", unlock: { type: "level", value: 30 } },
-  { id: "sunset", nameKey: "themeSunset", unlock: { type: "level", value: 35 } },
-  { id: "forest", nameKey: "themeForest", unlock: { type: "level", value: 40 } },
-  { id: "candy", nameKey: "themeCandy", unlock: { type: "level", value: 45 } },
-  { id: "lava", nameKey: "themeLava", unlock: { type: "level", value: 50 } },
-  { id: "ice", nameKey: "themeIce", unlock: { type: "level", value: 55 } },
-  { id: "storm", nameKey: "themeStorm", unlock: { type: "level", value: 60 } },
-  { id: "aurora", nameKey: "themeAurora", unlock: { type: "level", value: 65 } },
-  { id: "desert", nameKey: "themeDesert", unlock: { type: "level", value: 70 } },
-  { id: "cyber", nameKey: "themeCyber", unlock: { type: "level", value: 75 } },
-  { id: "anime", nameKey: "themeAnime", unlock: { type: "level", value: 80 } },
-  { id: "retro", nameKey: "themeRetro", unlock: { type: "level", value: 85 } },
-  { id: "mono", nameKey: "themeMono", unlock: { type: "level", value: 90 } },
-  { id: "blood", nameKey: "themeBlood", unlock: { type: "level", value: 95 } },
-  { id: "mint", nameKey: "themeMint", unlock: { type: "level", value: 100 } },
-  { id: "sakura", nameKey: "themeSakura", unlock: { type: "prestige", value: 1 } },
-  { id: "sky", nameKey: "themeSky", unlock: { type: "prestige", value: 2 } },
-  { id: "earth", nameKey: "themeEarth", unlock: { type: "prestige", value: 3 } },
-  { id: "violet", nameKey: "themeViolet", unlock: { type: "prestige", value: 4 } },
-  { id: "ember", nameKey: "themeEmber", unlock: { type: "prestige", value: 5 } },
-  { id: "star", nameKey: "themeStar", unlock: { type: "prestige", value: 6 } },
+// ---------- 30 СКИНОВ (КАЖДЫЙ = СВОЙ ФОН) ----------
+const SKINS = [
+  { id: "default",   nameKey: "skinDefault",   priceCoins: 0,    priceRub: 0 },
+  { id: "blue",      nameKey: "skinBlue",      priceCoins: 150,  priceRub: 100 },
+  { id: "fire",      nameKey: "skinFire",      priceCoins: 400,  priceRub: 300 },
+  { id: "gold",      nameKey: "skinGold",      priceCoins: 900,  priceRub: 500 },
+  { id: "rainbow",   nameKey: "skinRainbow",   priceCoins: 1800, priceRub: 1000 },
+  { id: "matrix",    nameKey: "skinMatrix",    priceCoins: 2800, priceRub: 1200 },
+  { id: "divine",    nameKey: "skinDivine",    priceCoins: 4500, priceRub: 1500 },
+  { id: "newyear",   nameKey: "skinNewyear",   priceCoins: 0, priceRub: 0, holiday: true },
+  { id: "halloween", nameKey: "skinHalloween", priceCoins: 0, priceRub: 0, holiday: true },
+  { id: "summer",    nameKey: "skinSummer",    priceCoins: 0, priceRub: 0, holiday: true },
+  { id: "ocean",     nameKey: "skinOcean",     priceCoins: 1200, priceRub: 700 },
+  { id: "sunset",    nameKey: "skinSunset",    priceCoins: 1200, priceRub: 700 },
+  { id: "forest",    nameKey: "skinForest",    priceCoins: 1200, priceRub: 700 },
+  { id: "candy",     nameKey: "skinCandy",     priceCoins: 1200, priceRub: 700 },
+  { id: "lava",      nameKey: "skinLava",      priceCoins: 1500, priceRub: 800 },
+  { id: "ice",       nameKey: "skinIce",       priceCoins: 1500, priceRub: 800 },
+  { id: "storm",     nameKey: "skinStorm",     priceCoins: 1500, priceRub: 800 },
+  { id: "aurora",    nameKey: "skinAurora",    priceCoins: 1500, priceRub: 800 },
+  { id: "desert",    nameKey: "skinDesert",    priceCoins: 1500, priceRub: 800 },
+  { id: "cyber",     nameKey: "skinCyber",     priceCoins: 2000, priceRub: 900 },
+  { id: "anime",     nameKey: "skinAnime",     priceCoins: 2000, priceRub: 900 },
+  { id: "retro",     nameKey: "skinRetro",     priceCoins: 2000, priceRub: 900 },
+  { id: "mono",      nameKey: "skinMono",      priceCoins: 2000, priceRub: 900 },
+  { id: "blood",     nameKey: "skinBlood",     priceCoins: 2500, priceRub: 1000 },
+  { id: "mint",      nameKey: "skinMint",      priceCoins: 2500, priceRub: 1000 },
+  { id: "sakura",    nameKey: "skinSakura",    priceCoins: 2500, priceRub: 1000 },
+  { id: "sky",       nameKey: "skinSky",       priceCoins: 3000, priceRub: 1100 },
+  { id: "earth",     nameKey: "skinEarth",     priceCoins: 3000, priceRub: 1100 },
+  { id: "violet",    nameKey: "skinViolet",    priceCoins: 3500, priceRub: 1200 },
+  { id: "ember",     nameKey: "skinEmber",     priceCoins: 3500, priceRub: 1200 },
+  { id: "star",      nameKey: "skinStar",      priceCoins: 4000, priceRub: 1300 },
 ];
 
-function applyTheme(themeId) {
-  if (!state.themesOwned.includes(themeId) && themeId !== "default") {
-    if (!isThemeUnlocked(themeId)) { toast(t("toastError")); return; }
-    state.themesOwned.push(themeId);
-  }
-  state.theme = themeId;
-  applyVisuals();
-  forceSave();
-  render();
-}
+const THEMES = SKINS.map(s => ({ id: s.id, nameKey: s.nameKey }));
 
 function applySkin(skinId) {
   if (!state.skinsOwned.includes(skinId)) {
@@ -1278,54 +1298,19 @@ function applySkin(skinId) {
     return;
   }
   state.skin = skinId;
+  state.theme = skinId;
   applyVisuals();
   forceSave();
   render();
 }
 
-function isThemeUnlocked(themeId) {
-  const th = THEMES.find(x => x.id === themeId);
-  if (!th) return false;
-  if (state.themesOwned.includes(themeId)) return true;
-  if (th.unlock.type === "free") return true;
-  if (th.unlock.type === "level") return state.level >= th.unlock.value;
-  if (th.unlock.type === "prestige") return state.prestigeCount >= th.unlock.value;
-  if (th.unlock.type === "holiday") return isHolidaySkinAvailable(th.unlock.value);
-  return false;
+function applyTheme(themeId) {
+  applySkin(themeId);
 }
 
-function unlockTheme(themeId) {
-  if (!isThemeUnlocked(themeId)) { toast(t("toastError")); return; }
-  if (!state.themesOwned.includes(themeId)) {
-    state.themesOwned.push(themeId);
-    forceSave();
-  }
-  applyTheme(themeId);
-}
-
-function renderThemes() {
-  const container = document.getElementById("themesList");
-  if (!container) return;
-  container.innerHTML = "";
-  for (const th of THEMES) {
-    const unlocked = isThemeUnlocked(th.id);
-    const active = state.theme === th.id;
-    const div = document.createElement("div");
-    div.className = "shopItem" + (active ? " active" : "");
-    div.innerHTML = `
-      <div class="shopIcon">🎨</div>
-      <div class="shopInfo">
-        <div class="shopName">${t(th.nameKey)} ${active ? "✅" : ""}</div>
-        <div class="shopCost">${unlocked ? (active ? "Активна" : "Открыта") : "🔒"}</div>
-      </div>
-      ${unlocked && !active ? `<button class="shopBuy" data-id="${th.id}">Выбрать</button>` : ""}
-    `;
-    container.appendChild(div);
-  }
-  container.querySelectorAll(".shopBuy").forEach(btn => {
-    btn.onclick = () => unlockTheme(btn.dataset.id);
-  });
-}
+function isThemeUnlocked(themeId) { return state.themesOwned.includes(themeId) || themeId === "default"; }
+function unlockTheme(themeId) { applyTheme(themeId); }
+function renderThemes() { /* фон привязан к скину — отдельного списка тем нет */ }
 
 function isHolidaySkinAvailable(skinId) {
   const now = new Date();
@@ -1565,28 +1550,24 @@ function renderCalendarModal() {
   }
 }
 
-// ---------- МИНИ-ИГРЫ ----------
+// ---------- МИНИ-ИГРА: ШАРИКИ ----------
 let balloonState = {
-  active: false, mode: "balloon", hardcore: false,
-  score: 0, timeLeft: 15, targets: [],
+  active: false, score: 0, timeLeft: 15, targets: [],
   timer: null, spawnTimer: null, raf: null,
 };
 
-const TARGET_TYPES = [
+const BALLOON_TYPES = [
   { id: "normal", color: "#4ade80", points: 1, size: 50, chance: 0.7 },
   { id: "fast", color: "#60a5fa", points: 2, size: 40, chance: 0.2 },
   { id: "gold", color: "#fbbf24", points: 5, size: 35, chance: 0.08 },
   { id: "bomb", color: "#ef4444", points: -3, size: 45, chance: 0.02 },
 ];
 
-function startBalloonGame(mode = "balloon", hardcore = false) {
+function startBalloonGame() {
   balloonState.active = true;
-  balloonState.mode = mode;
-  balloonState.hardcore = hardcore;
   balloonState.score = 0;
   balloonState.timeLeft = 15;
   balloonState.targets = [];
-
   const panel = document.getElementById("balloonGame");
   if (panel) panel.style.display = "flex";
   const canvas = document.getElementById("balloonCanvas");
@@ -1594,22 +1575,19 @@ function startBalloonGame(mode = "balloon", hardcore = false) {
   const ctx = canvas.getContext("2d");
   canvas.width = canvas.clientWidth || 360;
   canvas.height = canvas.clientHeight || 480;
-
   if (balloonState.timer) clearInterval(balloonState.timer);
   balloonState.timer = setInterval(() => {
     balloonState.timeLeft--;
     if (balloonState.timeLeft <= 0) endBalloonGame();
     updateBalloonUI();
   }, 1000);
-
   if (balloonState.spawnTimer) clearInterval(balloonState.spawnTimer);
   balloonState.spawnTimer = setInterval(() => {
-    if (balloonState.active) spawnTarget();
+    if (balloonState.active) spawnBalloonTarget();
   }, 600);
-
   function loop() {
     if (!balloonState.active) return;
-    updateTargets();
+    updateBalloonTargets();
     drawBalloonGame(ctx, canvas);
     balloonState.raf = requestAnimationFrame(loop);
   }
@@ -1617,12 +1595,12 @@ function startBalloonGame(mode = "balloon", hardcore = false) {
   updateBalloonUI();
 }
 
-function spawnTarget() {
+function spawnBalloonTarget() {
   const canvas = document.getElementById("balloonCanvas");
   if (!canvas) return;
   const r = Math.random();
-  let acc = 0, type = TARGET_TYPES[0];
-  for (const tt of TARGET_TYPES) {
+  let acc = 0, type = BALLOON_TYPES[0];
+  for (const tt of BALLOON_TYPES) {
     acc += tt.chance;
     if (r <= acc) { type = tt; break; }
   }
@@ -1631,12 +1609,12 @@ function spawnTarget() {
     x: size + Math.random() * (canvas.width - size * 2),
     y: canvas.height + size,
     size, type,
-    speed: 1 + Math.random() * 2 + (balloonState.mode === "tier" ? 2 : 0),
+    speed: 1 + Math.random() * 2,
     vx: (Math.random() - 0.5) * 1.5,
   });
 }
 
-function updateTargets() {
+function updateBalloonTargets() {
   for (let i = balloonState.targets.length - 1; i >= 0; i--) {
     const tg = balloonState.targets[i];
     tg.y -= tg.speed;
@@ -1676,18 +1654,12 @@ function handleBalloonClick(e) {
     const tg = balloonState.targets[i];
     const dx = x - tg.x, dy = y - tg.y;
     if (dx * dx + dy * dy <= (tg.size / 2) ** 2) {
-      if (tg.type.id === "bomb" && balloonState.hardcore) {
-        balloonState.score = Math.max(0, balloonState.score + tg.type.points);
-        endBalloonGame();
-        return;
-      }
       balloonState.score = Math.max(0, balloonState.score + tg.type.points);
       balloonState.targets.splice(i, 1);
       updateBalloonUI();
       return;
     }
   }
-  if (balloonState.hardcore) endBalloonGame();
 }
 
 function endBalloonGame() {
@@ -1695,12 +1667,8 @@ function endBalloonGame() {
   if (balloonState.timer) { clearInterval(balloonState.timer); balloonState.timer = null; }
   if (balloonState.spawnTimer) { clearInterval(balloonState.spawnTimer); balloonState.spawnTimer = null; }
   if (balloonState.raf) { cancelAnimationFrame(balloonState.raf); balloonState.raf = null; }
-
   const score = balloonState.score;
-  if (balloonState.mode === "balloon") { if (score > state.balloonBest) state.balloonBest = score; }
-  else { if (score > state.tierBest) state.tierBest = score; }
-  if (balloonState.hardcore && score > state.hardcoreBest) state.hardcoreBest = score;
-
+  if (score > state.balloonBest) state.balloonBest = score;
   if (score > 0) { state.coins += score; toast("+" + score + "🪙"); }
   forceSave();
   checkAchievements();
@@ -1709,20 +1677,137 @@ function endBalloonGame() {
 }
 
 function updateBalloonUI() {
-  const scoreEl = document.getElementById("balloonScore");
-  const timeEl = document.getElementById("balloonTime");
-  if (scoreEl) scoreEl.textContent = balloonState.score;
-  if (timeEl) timeEl.textContent = balloonState.timeLeft;
+  const s = document.getElementById("balloonScore");
+  const tm = document.getElementById("balloonTime");
+  if (s) s.textContent = balloonState.score;
+  if (tm) tm.textContent = balloonState.timeLeft;
 }
-
 function closeBalloonGame() {
   balloonState.active = false;
   const panel = document.getElementById("balloonGame");
   if (panel) panel.style.display = "none";
 }
 
-function startTierGame(hardcore = false) { startBalloonGame("tier", hardcore); }
+// ---------- МИНИ-ИГРА: ТИР ----------
+let tierState = {
+  active: false, score: 0, timeLeft: 20, targets: [],
+  timer: null, spawnTimer: null, raf: null,
+};
 
+function startTierGame() {
+  tierState.active = true;
+  tierState.score = 0;
+  tierState.timeLeft = 20;
+  tierState.targets = [];
+  const panel = document.getElementById("tierGame");
+  if (panel) panel.style.display = "flex";
+  const canvas = document.getElementById("tierCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  canvas.width = canvas.clientWidth || 360;
+  canvas.height = canvas.clientHeight || 480;
+  if (tierState.timer) clearInterval(tierState.timer);
+  tierState.timer = setInterval(() => {
+    tierState.timeLeft--;
+    if (tierState.timeLeft <= 0) endTierGame();
+    updateTierUI();
+  }, 1000);
+  if (tierState.spawnTimer) clearInterval(tierState.spawnTimer);
+  tierState.spawnTimer = setInterval(() => {
+    if (tierState.active) spawnTierTarget();
+  }, 500);
+  function loop() {
+    if (!tierState.active) return;
+    drawTierGame(ctx, canvas);
+    tierState.raf = requestAnimationFrame(loop);
+  }
+  loop();
+  updateTierUI();
+}
+
+function spawnTierTarget() {
+  const canvas = document.getElementById("tierCanvas");
+  if (!canvas) return;
+  const r = Math.random();
+  let type;
+  if (r < 0.6) type = { id: "small", points: 5, size: 30, color: "#f87171" };
+  else if (r < 0.9) type = { id: "medium", points: 3, size: 45, color: "#60a5fa" };
+  else type = { id: "big", points: 1, size: 65, color: "#4ade80" };
+  const size = type.size;
+  tierState.targets.push({
+    x: size + Math.random() * (canvas.width - size * 2),
+    y: size + Math.random() * (canvas.height - size * 2),
+    size, type,
+    ttl: 2000,
+  });
+}
+
+function drawTierGame(ctx, canvas) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "rgba(15,23,42,.9)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  for (const tg of tierState.targets) {
+    ctx.beginPath();
+    ctx.arc(tg.x, tg.y, tg.size / 2, 0, Math.PI * 2);
+    ctx.fillStyle = tg.type.color;
+    ctx.fill();
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = "#000";
+    ctx.font = "bold 14px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("+" + tg.type.points, tg.x, tg.y);
+  }
+}
+
+function handleTierClick(e) {
+  if (!tierState.active) return;
+  const canvas = document.getElementById("tierCanvas");
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+  const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+  for (let i = tierState.targets.length - 1; i >= 0; i--) {
+    const tg = tierState.targets[i];
+    const dx = x - tg.x, dy = y - tg.y;
+    if (dx * dx + dy * dy <= (tg.size / 2) ** 2) {
+      tierState.score += tg.type.points;
+      tierState.targets.splice(i, 1);
+      updateTierUI();
+      return;
+    }
+  }
+}
+
+function endTierGame() {
+  tierState.active = false;
+  if (tierState.timer) { clearInterval(tierState.timer); tierState.timer = null; }
+  if (tierState.spawnTimer) { clearInterval(tierState.spawnTimer); tierState.spawnTimer = null; }
+  if (tierState.raf) { cancelAnimationFrame(tierState.raf); tierState.raf = null; }
+  const score = tierState.score;
+  if (score > state.tierBest) state.tierBest = score;
+  if (score > 0) { state.coins += score; toast("+" + score + "🪙"); }
+  forceSave();
+  checkAchievements();
+  renderLight();
+  closeTierGame();
+}
+
+function updateTierUI() {
+  const s = document.getElementById("tierScore");
+  const tm = document.getElementById("tierTime");
+  if (s) s.textContent = tierState.score;
+  if (tm) tm.textContent = tierState.timeLeft;
+}
+function closeTierGame() {
+  tierState.active = false;
+  const panel = document.getElementById("tierGame");
+  if (panel) panel.style.display = "none";
+}
+
+// ---------- САЙМОН ----------
 let simonState = { active: false, sequence: [], playerIndex: 0, round: 0, showing: false, colors: ["red", "green", "blue", "yellow"], timer: null };
 
 function startSimon() {
@@ -1783,7 +1868,6 @@ function endSimon() {
   renderLight();
   closeSimon();
 }
-
 function closeSimon() {
   simonState.active = false;
   const panel = document.getElementById("simonGame");
@@ -1861,10 +1945,10 @@ function addGuestScore(score) {
     list.sort((a, b) => b.score - a.score);
     localStorage.setItem("tapgame_guest_scores", JSON.stringify(list.slice(0, 10)));
   } catch (e) {}
-  }
-  // ============================================================
-// ЧАСТЬ 4: МАГАЗИН, СКИНЫ, НАВЫКИ, КРАФТ, БОССЫ,
-//          ДРУЗЬЯ, НАСТРОЙКИ, ЛОР, АУКЦИОН
+}
+    // ============================================================
+// ЧАСТЬ 4: МАГАЗИН, 30 СКИНОВ (РЕНДЕР), НАВЫКИ, КУЗНИЦА,
+//          БОССЫ (17), ДРУЗЬЯ, НАСТРОЙКИ, ЛОР, АУКЦИОН
 // ============================================================
 
 const UPGRADES = {
@@ -1928,25 +2012,14 @@ function renderShop() {
   });
 }
 
-const SKINS = [
-  { id: "default", nameKey: "skinDefault", priceCoins: 0, priceRub: 0 },
-  { id: "blue", nameKey: "skinBlue", priceCoins: 150, priceRub: 100 },
-  { id: "fire", nameKey: "skinFire", priceCoins: 400, priceRub: 300 },
-  { id: "gold", nameKey: "skinGold", priceCoins: 900, priceRub: 500 },
-  { id: "rainbow", nameKey: "skinRainbow", priceCoins: 1800, priceRub: 1000 },
-  { id: "matrix", nameKey: "skinMatrix", priceCoins: 2800, priceRub: 1200 },
-  { id: "divine", nameKey: "skinDivine", priceCoins: 4500, priceRub: 1500 },
-  { id: "newyear", nameKey: "skinNewyear", priceCoins: 0, priceRub: 0, holiday: true },
-  { id: "halloween", nameKey: "skinHalloween", priceCoins: 0, priceRub: 0, holiday: true },
-  { id: "summer", nameKey: "skinSummer", priceCoins: 0, priceRub: 0, holiday: true },
-];
-
+// ---------- РЕНДЕР 30 СКИНОВ ----------
 function renderSkins() {
   const container = document.getElementById("skinsList");
   if (!container) return;
-  container.innerHTML = "";
-  SKINS.forEach(sk => {
+  container.innerHTML = `<div class="panelTitle">${t("skins")}</div>`;
+  for (const sk of SKINS) {
     const owned = state.skinsOwned.includes(sk.id);
+    const active = state.skin === sk.id;
     const holiday = sk.holiday;
     const avail = holiday ? isHolidaySkinAvailable(sk.id) : true;
     const canBuyCoins = !owned && avail && state.coins >= sk.priceCoins && sk.priceCoins > 0;
@@ -1957,11 +2030,11 @@ function renderSkins() {
       holidayInfo = `<div class="skinCd">⏳ ${cd.days}${t("day")} ${cd.hours}${t("hour")}</div>`;
     }
     const div = document.createElement("div");
-    div.className = "skinItem" + (owned ? " owned" : "") + (holiday ? " holiday" : "");
+    div.className = "skinItem" + (owned ? " owned" : "") + (active ? " active" : "") + (holiday ? " holiday" : "");
     div.innerHTML = `
       <div class="skinPreview" data-skin="${sk.id}"></div>
       <div class="skinName">${t(sk.nameKey)}</div>
-      ${owned ? `<button class="skinBuy" data-id="${sk.id}" data-action="select">✓</button>` : `
+      ${owned ? `<button class="skinBuy" data-id="${sk.id}" data-action="select" ${active ? "disabled" : ""}>${active ? "✓" : t("petSelect")}</button>` : `
         ${holiday ? holidayInfo : `
           ${sk.priceCoins > 0 ? `<button class="skinBuy" data-id="${sk.id}" data-currency="coins" ${canBuyCoins ? "" : "disabled"}>${sk.priceCoins}🪙</button>` : ""}
           ${sk.priceRub > 0 ? `<button class="skinBuy" data-id="${sk.id}" data-currency="rub" ${canBuyRub ? "" : "disabled"}>${sk.priceRub}₽</button>` : ""}
@@ -1969,7 +2042,7 @@ function renderSkins() {
       `}
     `;
     container.appendChild(div);
-  });
+  }
   container.querySelectorAll(".skinBuy").forEach(btn => {
     btn.onclick = () => {
       if (btn.dataset.action === "select") applySkin(btn.dataset.id);
@@ -1987,12 +2060,14 @@ function buySkin(id, currency) {
     state.coins -= sk.priceCoins;
     state.skinsOwned.push(id);
     state.skin = id;
+    state.theme = id;
     applyVisuals();
     toast("✅ " + t(sk.nameKey));
   } else if (currency === "rub") {
     mockBuy(sk.priceRub, () => {
       state.skinsOwned.push(id);
       state.skin = id;
+      state.theme = id;
       applyVisuals();
       toast("✅ " + t(sk.nameKey));
     });
@@ -2012,6 +2087,7 @@ function mockBuy(amountRub, onSuccess) {
   }
 }
 
+// ---------- НАВЫКИ ПРЕСТИЖА ----------
 const SKILLS = {
   power:  { baseCost: 1, nameKey: "skillPower",  emoji: "💪", max: 20 },
   speed:  { baseCost: 1, nameKey: "skillSpeed",  emoji: "⚡", max: 20 },
@@ -2054,7 +2130,6 @@ function renderSkills() {
   `;
   container.appendChild(info);
   info.querySelector("#prestigeBtn").onclick = () => doPrestige();
-
   for (const id in SKILLS) {
     const def = SKILLS[id];
     const lvl = state.skills[id] || 0;
@@ -2120,6 +2195,7 @@ function skillBonus() {
   };
 }
 
+// ---------- КУЗНИЦА ----------
 const CRAFT_RECIPES = [
   { id: "sword", name: "Меч новичка", emoji: "⚔️", need: { wood: 5, stone: 3 }, effect: "tapPower", bonus: 0.1 },
   { id: "shield", name: "Щит", emoji: "🛡️", need: { stone: 5, iron: 3 }, effect: "critChance", bonus: 0.05 },
@@ -2201,6 +2277,7 @@ function dropCraftMaterial() {
   else addCraftMaterial("crystal", 1);
 }
 
+// ---------- БОССЫ (17, включая слайма) ----------
 const BOSSES = [
   { id: 0, name: "Слизняк", emoji: "🟢", hp: 300, reward: 100 },
   { id: 1, name: "Гоблин", emoji: "👺", hp: 1000, reward: 300 },
@@ -2298,7 +2375,7 @@ function renderAuction() {
   `;
 }
 
-// ---------- ДРУЗЬЯ / ЛИДЕРБОРД ----------
+// ---------- ДРУЗЬЯ / ЛИДЕРБОРД / ДУЭЛИ ----------
 let leaderboardUnsub = null;
 let leaderboardCache = [];
 
@@ -2534,8 +2611,8 @@ function renderMore() {
   container.querySelector("#rouletteBtn").onclick = () => spinRoulette();
   container.querySelector("#freeWheelBtn").onclick = () => spinFreeWheel();
   container.querySelector("#coinWheelBtn").onclick = () => spinCoinWheel();
-  container.querySelector("#balloonBtn").onclick = () => startBalloonGame("balloon", false);
-  container.querySelector("#tierBtn").onclick = () => startTierGame(false);
+  container.querySelector("#balloonBtn").onclick = () => startBalloonGame();
+  container.querySelector("#tierBtn").onclick = () => startTierGame();
   container.querySelector("#simonBtn2").onclick = () => startSimon();
   container.querySelector("#shareBtn").onclick = () => shareResult();
   container.querySelector("#rewardedAdBtn").onclick = () => showRewardedAd();
@@ -2586,8 +2663,8 @@ function resetProgress() {
   applyVisuals();
   render();
   toast(t("toastSaved"));
-  }
-  // ============================================================
+}
+    // ============================================================
 // ЧАСТЬ 5: ТАП-ЛОГИКА, БОССЫ, РЫБКА, РУЛЕТКА, АВТО-ТАП,
 //          СОБЫТИЯ, ОФФЛАЙН, KONAMI, ШЕРИНГ, РЕКЛАМА, PWA,
 //          SERVICE WORKER, ХЕШ-ПРОВЕРКА, СТАРТ ЦИКЛОВ
@@ -2708,10 +2785,10 @@ function onLevelUp(level) {
     state.coins += reward;
     toast("🎉 " + t("level") + " " + level + "! +" + reward + "🪙");
   }
-  for (const th of THEMES) {
-    if (!state.themesOwned.includes(th.id) && th.unlock.type === "level" && state.level >= th.unlock.value) {
-      state.themesOwned.push(th.id);
-      toast("🎨 " + t(th.nameKey));
+  for (const sk of SKINS) {
+    if (sk.holiday) continue;
+    if (!state.skinsOwned.includes(sk.id) && state.level >= 30 + sk.priceCoins / 100) {
+      // Не открываем автоматически — только уведомление о доступности
     }
   }
   checkAchievements();
@@ -2894,30 +2971,26 @@ function catchFish() {
   renderLight();
 }
 
-function applyWheelReward(reward) {
-  if (reward.type === "coins") { state.coins += reward.value; toast("+" + reward.value + "🪙"); }
-  else if (reward.type === "crystals") { state.crystals += reward.value; toast("+" + reward.value + "💎"); }
-  else if (reward.type === "refBonus") { state.refBonusUntil = Date.now() + reward.value; toast("x2 тап!"); }
-  else if (reward.type === "skin") {
-    const notOwned = SKINS.filter(s => !state.skinsOwned.includes(s.id) && !s.holiday);
-    if (notOwned.length) {
-      const sk = notOwned[Math.floor(Math.random() * notOwned.length)];
-      state.skinsOwned.push(sk.id);
-      toast("🎨 " + t(sk.nameKey));
-    } else { state.coins += 200; toast("+200🪙"); }
-  }
-}
+// ========== РУЛЕТКА (как в v15: призы, шансы) ==========
+const ROULETTE_PRIZES = [
+  { label: "+50🪙", type: "coins", value: 50, chance: 0.4 },
+  { label: "+100🪙", type: "coins", value: 100, chance: 0.25 },
+  { label: "+200🪙", type: "coins", value: 200, chance: 0.15 },
+  { label: "+2💎", type: "crystals", value: 2, chance: 0.1 },
+  { label: "+5💎", type: "crystals", value: 5, chance: 0.05 },
+  { label: "🎨 Скин", type: "skin", value: "random", chance: 0.05 },
+];
 
 function spinRoulette() {
   if (state.crystals < 3) { toast(t("toastNoCrystals")); return; }
   state.crystals -= 3;
   const r = Math.random();
-  let reward;
-  if (r < 0.5) reward = { type: "coins", value: 50 };
-  else if (r < 0.75) reward = { type: "coins", value: 100 };
-  else if (r < 0.9) reward = { type: "crystals", value: 2 };
-  else reward = { type: "skin", value: "random" };
-  applyWheelReward(reward);
+  let acc = 0, prize = ROULETTE_PRIZES[0];
+  for (const p of ROULETTE_PRIZES) {
+    acc += p.chance;
+    if (r <= acc) { prize = p; break; }
+  }
+  applyWheelReward(prize);
   state.rouletteSpins++;
   forceSave();
   renderLight();
@@ -2958,6 +3031,22 @@ function spinCoinWheel() {
   renderLight();
 }
 
+function applyWheelReward(reward) {
+  if (!reward) return;
+  if (reward.type === "coins") { state.coins += reward.value; toast("+" + reward.value + "🪙"); }
+  else if (reward.type === "crystals") { state.crystals += reward.value; toast("+" + reward.value + "💎"); }
+  else if (reward.type === "refBonus") { state.refBonusUntil = Date.now() + reward.value; toast("x2 тап!"); }
+  else if (reward.type === "skin") {
+    const notOwned = SKINS.filter(s => !state.skinsOwned.includes(s.id) && !s.holiday);
+    if (notOwned.length) {
+      const sk = notOwned[Math.floor(Math.random() * notOwned.length)];
+      state.skinsOwned.push(sk.id);
+      toast("🎨 " + t(sk.nameKey));
+    } else { state.coins += 200; toast("+200🪙"); }
+  }
+}
+
+// ========== АВТО-ТАП ==========
 let autoTapState = { active: false, timer: null, endTime: 0 };
 
 function startAutoTap() {
@@ -3001,6 +3090,7 @@ function doAutoTap() {
   scheduleSave();
 }
 
+// ========== СОБЫТИЯ ==========
 function getEventMult() {
   let mult = 1;
   const now = new Date();
@@ -3226,7 +3316,7 @@ function startGameLoops() {
     }, 100);
   }
 }
-  // ============================================================
+      // ============================================================
 // ЧАСТЬ 6: ОБРАБОТЧИКИ, BOOTSTRAP, ЗАПУСК
 // ============================================================
 
@@ -3299,8 +3389,12 @@ function bindMiniGameHandlers() {
   if (closeBalloon) closeBalloon.addEventListener("click", closeBalloonGame);
   const closeSimon = document.getElementById("closeSimon");
   if (closeSimon) closeSimon.addEventListener("click", closeSimon);
+  const closeTier = document.getElementById("closeTier");
+  if (closeTier) closeTier.addEventListener("click", closeTierGame);
   const balloonCanvas = document.getElementById("balloonCanvas");
   if (balloonCanvas) balloonCanvas.addEventListener("click", handleBalloonClick);
+  const tierCanvas = document.getElementById("tierCanvas");
+  if (tierCanvas) tierCanvas.addEventListener("click", handleTierClick);
 }
 
 function bindGlobalHandlers() {
@@ -3325,6 +3419,18 @@ function bindGlobalHandlers() {
 
   const bossAttack = document.getElementById("bossAttackBtn");
   if (bossAttack) bossAttack.addEventListener("click", attackBoss);
+
+  const soundToggle = document.getElementById("soundToggle");
+  if (soundToggle) {
+    soundToggle.textContent = state.sound ? "🔊" : "🔇";
+    soundToggle.addEventListener("click", () => {
+      state.sound = !state.sound;
+      soundToggle.textContent = state.sound ? "🔊" : "🔇";
+      if (!state.sound) stopRadio();
+      else if (state.radio) startRadio();
+      forceSave();
+    });
+  }
 
   const installBtn = document.getElementById("installBtn");
   if (installBtn) installBtn.addEventListener("click", () => {
@@ -3359,6 +3465,8 @@ function bootstrapGame() {
     showGameScreen();
     startGameLoops();
     toast("Firebase недоступен — локальный режим");
+    const badge = document.getElementById("offlineBadge");
+    if (badge) badge.style.display = "block";
     return;
   }
 
@@ -3382,6 +3490,8 @@ function initApp() {
         loginReady = true;
         showGameScreen();
         startGameLoops();
+        const badge = document.getElementById("offlineBadge");
+        if (badge) badge.style.display = "block";
       } else {
         showLoginScreen(true);
       }
@@ -3390,19 +3500,17 @@ function initApp() {
 }
 
 initApp();
-  // ============================================================
-// ЧАСТЬ 7: ФИНАЛЬНЫЕ ФУНКЦИИ, ДИАГНОСТИКА, ВЕРСИЯ,
-//          ПАСХАЛКА, АВТО-ВОССТАНОВЛЕНИЕ
+      // ============================================================
+// ЧАСТЬ 7: ФИНАЛЬНЫЕ ФУНКЦИИ, ДИАГНОСТИКА, ВЕРСИЯ, ПАСХАЛКИ
 // ============================================================
 
 function getAppVersion() {
-  return "v17.0 GLOBAL";
+  return "v18.0 FINAL";
 }
 
 function checkVersion() {
   const v = getAppVersion();
-  const el = document.getElementById("appVersionEl");
-  if (el) el.textContent = v;
+  console.log("Тапалка версия:", v);
   return v;
 }
 
@@ -3411,15 +3519,21 @@ function runDiagnostics() {
   if (!document.getElementById("tapBtn")) issues.push("Нет кнопки тапа");
   if (!document.getElementById("shopList")) issues.push("Нет списка магазина");
   if (!document.getElementById("questsList")) issues.push("Нет списка квестов");
+  if (!document.getElementById("skinsList")) issues.push("Нет списка скинов");
+  if (!document.getElementById("petsList")) issues.push("Нет списка питомцев");
   if (typeof state === "undefined" || !state) issues.push("state не создан");
   if (!LANG) issues.push("LANG не загружен");
   if (!PETS) issues.push("PETS не загружен");
+  if (!SKINS) issues.push("SKINS не загружен");
   if (!THEMES) issues.push("THEMES не загружен");
+  if (!BOSSES) issues.push("BOSSES не загружен");
+  if (SKINS && SKINS.length !== 30) issues.push("Скинов не 30, а " + SKINS.length);
+  if (THEMES && THEMES.length !== 30) issues.push("Тем не 30, а " + THEMES.length);
   if (issues.length) {
-    console.warn("Диагностика:", issues);
+    console.warn("Диагностика нашла проблемы:", issues);
     if (typeof toast === "function") toast("⚠️ " + issues.join("; "));
   } else {
-    console.log("Диагностика: всё в порядке ✅");
+    console.log("Диагностика: всё в порядке ✅ (30 скинов, 30 тем, 17 боссов)");
   }
   return issues;
 }
@@ -3436,6 +3550,8 @@ function refreshUI() {
   ensurePetsState();
   renderLight();
   render();
+  const soundToggle = document.getElementById("soundToggle");
+  if (soundToggle) soundToggle.textContent = state.sound ? "🔊" : "🔇";
   checkVersion();
 }
 
@@ -3488,18 +3604,153 @@ setInterval(() => {
 
 console.log("🚀 " + getAppVersion() + " загружена");
 setTimeout(runDiagnostics, 2000);
-  // ============================================================
-// ЧАСТЬ 8: ЗАКРЫТИЕ DOMContentLoaded, ФИНАЛ
+      // ============================================================
+// ЧАСТЬ 8: ФИНАЛЬНЫЕ ПРОВЕРКИ, ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ,
+//          ЗАЩИТА ОТ НЕДОСТАЮЩИХ ЭЛЕМЕНТОВ
 // ============================================================
 
-console.log("✅ Тапалка v17.0 GLOBAL: инициализация завершена");
+// ---------- 1. ЗАЩИТА ОТ ДУБЛЕЙ РЕНДЕРА ПИТОМЦЕВ ----------
+if (typeof renderPets !== "function") {
+  function renderPets() {
+    const container = document.getElementById("petsList");
+    if (!container) return;
+    container.innerHTML = `<div class="panelTitle">${t("pets")}</div>`;
+    for (const pet of PETS) {
+      const owned = state.pets.owned.includes(pet.id);
+      const active = state.pets.active === pet.id;
+      const canBuy = !owned && state.coins >= pet.priceCoins;
+      const div = document.createElement("div");
+      div.className = "petItem" + (active ? " active" : "");
+      div.innerHTML = `
+        <div class="petIcon">${pet.emoji}</div>
+        <div class="petInfo">
+          <div class="petName">${pet.name} ${active ? "✅" : ""}</div>
+          <div class="petDesc">${pet.desc}</div>
+        </div>
+        ${owned ? `<button class="petBuy" data-id="${pet.id}" ${active ? "disabled" : ""}>${active ? t("petSelected") : t("petSelect")}</button>` : `<button class="petBuy" data-id="${pet.id}" ${canBuy ? "" : "disabled"}>${formatNum(pet.priceCoins)} 🪙</button>`}
+      `;
+      container.appendChild(div);
+    }
+    container.querySelectorAll(".petBuy").forEach(btn => {
+      btn.onclick = () => buyPet(btn.dataset.id);
+    });
+  }
+}
+
+// ---------- 2. ЗАЩИТА ОТ ДУБЛЕЙ ЛОРА/АУКЦИОНА ----------
+if (typeof renderLore !== "function") {
+  function renderLore() {
+    const container = document.getElementById("loreContent");
+    if (!container) return;
+    container.innerHTML = `<div class="panelTitle">${t("lore")}</div>`;
+    for (const ch of LORE_CHAPTERS) {
+      const read = (state.loreRead || []).includes(ch.id);
+      const div = document.createElement("div");
+      div.className = "moreBlock";
+      div.innerHTML = `
+        <div class="moreTitle">${read ? "✅ " : "📖 "}${t(ch.titleKey)}</div>
+        <p style="font-size:13px;line-height:1.5;color:#cbd5e1">${ch.text}</p>
+        ${!read ? `<button class="moreBtn" data-lore="${ch.id}">Прочитать</button>` : ""}
+      `;
+      container.appendChild(div);
+    }
+    container.querySelectorAll("[data-lore]").forEach(btn => {
+      btn.onclick = () => {
+        const id = parseInt(btn.dataset.lore, 10);
+        if (!state.loreRead.includes(id)) {
+          state.loreRead.push(id);
+          toast("📖 " + t(LORE_CHAPTERS[id].titleKey));
+          checkAchievements();
+          forceSave();
+          renderLore();
+        }
+      };
+    });
+  }
+}
+
+if (typeof renderAuction !== "function") {
+  function renderAuction() {
+    const container = document.getElementById("auctionContent");
+    if (!container) return;
+    container.innerHTML = `
+      <div class="panelTitle">${t("auction")}</div>
+      <div class="moreBlock">
+        <div class="moreTitle">${t("auctionSoon")}</div>
+        <p style="font-size:13px;color:#cbd5e1">Аукцион скинов появится в следующем обновлении. Пока можно покупать скины за монеты и рубли во вкладке 🛒.</p>
+      </div>
+    `;
+  }
+}
+
+// ---------- 3. ПРОВЕРКА, ЧТО ВСЁ НА МЕСТЕ ----------
+function verifyCriticalObjects() {
+  const results = {
+    "SKINS": typeof SKINS !== "undefined" && SKINS.length === 30,
+    "THEMES": typeof THEMES !== "undefined" && THEMES.length === 30,
+    "BOSSES": typeof BOSSES !== "undefined" && BOSSES.length === 17,
+    "PETS": typeof PETS !== "undefined" && PETS.length === 5,
+    "UPGRADES": typeof UPGRADES !== "undefined" && Object.keys(UPGRADES).length === 12,
+    "SKILLS": typeof SKILLS !== "undefined" && Object.keys(SKILLS).length === 6,
+    "CRAFT_RECIPES": typeof CRAFT_RECIPES !== "undefined" && CRAFT_RECIPES.length === 5,
+    "ACHIEVEMENTS": typeof ACHIEVEMENTS !== "undefined" && ACHIEVEMENTS.length === 18,
+    "QUEST_POOL": typeof QUEST_POOL !== "undefined" && QUEST_POOL.length === 6,
+    "CALENDAR_REWARDS": typeof CALENDAR_REWARDS !== "undefined" && CALENDAR_REWARDS.length === 7,
+  };
+  const failed = Object.entries(results).filter(([, ok]) => !ok).map(([k]) => k);
+  if (failed.length) {
+    console.warn("❌ Не прошли проверку:", failed);
+    if (typeof toast === "function") toast("⚠️ Проблемы: " + failed.join(", "));
+  } else {
+    console.log("✅ Все критические объекты на месте (30 скинов, 30 тем, 17 боссов, 5 питомцев, 12 улучшений, 6 навыков, 5 рецептов, 18 достижений, 6 квестов, 7 дней календаря)");
+  }
+  return failed;
+}
+
+// ---------- 4. ГЛОБАЛЬНЫЕ ОТЛАДОЧНЫЕ КОМАНДЫ ----------
+window.tapDebug = {
+  version: () => getAppVersion(),
+  state: () => state,
+  giveCoins: (n = 1000) => { state.coins += n; renderLight(); forceSave(); toast("+" + n + "🪙"); },
+  giveCrystals: (n = 10) => { state.crystals += n; renderLight(); forceSave(); toast("+" + n + "💎"); },
+  levelUp: (n = 10) => { state.level += n; renderLight(); forceSave(); toast("Уровень +" + n); },
+  unlockAllSkins: () => {
+    for (const sk of SKINS) {
+      if (!state.skinsOwned.includes(sk.id)) state.skinsOwned.push(sk.id);
+    }
+    forceSave();
+    render();
+    toast("Все скины открыты");
+  },
+  resetAll: () => {
+    state = mergeState(null);
+    forceSave();
+    location.reload();
+  },
+  diag: () => { runDiagnostics(); verifyCriticalObjects(); },
+};
+
+// ---------- 5. ЕЩЁ ОДНА ПРОВЕРКА ЧЕРЕЗ 3 СЕК ----------
+setTimeout(() => {
+  verifyCriticalObjects();
+}, 3000);
+      // ============================================================
+// ЧАСТЬ 9: ЗАКРЫТИЕ DOMContentLoaded, ФИНАЛ
+// ============================================================
+
+console.log("✅ Тапалка v18.0 FINAL: инициализация завершена");
 console.log("📦 Доступные функции:", {
   tap: typeof doTap,
   shop: typeof renderShop,
+  skins: typeof renderSkins,
   pets: typeof renderPets,
   themes: typeof renderThemes,
+  bosses: typeof renderPath,
   lore: typeof renderLore,
   radio: typeof toggleRadio,
+  tier: typeof startTierGame,
+  balloons: typeof startBalloonGame,
+  simon: typeof startSimon,
   sw: typeof initServiceWorker,
   hash: typeof computeLocalHash,
   firebaseReady: firebaseReady
@@ -3511,6 +3762,6 @@ if (!firebaseReady) {
 }
 
 }); // конец DOMContentLoaded
-  </script>
+      </script>
 </body>
-</html>
+    </html>
