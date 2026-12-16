@@ -418,29 +418,9 @@ body.theme-star { background:linear-gradient(160deg,#020617,#312e81); }
 // ============================================================
 
 let firebaseReady = false;
-let firebaseImportError = null;
 
-// Пытаемся импортировать Firebase динамически, чтобы ошибка импорта не убила весь модуль
 let initializeApp, getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut;
 let getDatabase, ref, set, get, update, onValue;
-
-try {
-  const appMod = await import("https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js");
-  const authMod = await import("https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js");
-  const dbMod = await import("https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js");
-  initializeApp = appMod.initializeApp;
-  getAuth = authMod.getAuth;
-  onAuthStateChanged = authMod.onAuthStateChanged;
-  signInWithEmailAndPassword = authMod.signInWithEmailAndPassword;
-  createUserWithEmailAndPassword = authMod.createUserWithEmailAndPassword;
-  signOut = authMod.signOut;
-  getDatabase = dbMod.getDatabase;
-  ref = dbMod.ref; set = dbMod.set; get = dbMod.get; update = dbMod.update; onValue = dbMod.onValue;
-  firebaseReady = true;
-} catch (e) {
-  firebaseImportError = e;
-  console.warn("Firebase недоступен, играем локально:", e);
-}
 
 const firebaseConfig = {
   apiKey: "AIzaSyDREPhkhxvE-M1A8LH4lNabukeM39rrHZg",
