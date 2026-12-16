@@ -19,7 +19,6 @@ body.theme-newyear { background:linear-gradient(160deg,#7f1d1d,#14532d); }
 body.theme-halloween { background:linear-gradient(160deg,#1c1917,#7c2d12); }
 body.theme-summer { background:linear-gradient(160deg,#0c4a6e,#f59e0b); }
 
-/* Атмосфера */
 #atmosphere { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
 .atmoItem { position:absolute; pointer-events:none; }
 .atmo-default { width:4px; height:4px; background:rgba(255,255,255,.3); border-radius:50%; animation:floatUp 6s linear infinite; }
@@ -34,17 +33,14 @@ body.theme-summer { background:linear-gradient(160deg,#0c4a6e,#f59e0b); }
 @keyframes floatUp { 0%{ transform:translateY(0) rotate(0); opacity:0; } 10%{ opacity:1; } 90%{ opacity:1; } 100%{ transform:translateY(-110vh) rotate(360deg); opacity:0; } }
 @keyframes twinkle { 0%,100%{ opacity:.2; } 50%{ opacity:1; } }
 
-/* Splash */
 #splash { position:fixed; inset:0; z-index:10000; display:flex; flex-direction:column; align-items:center; justify-content:center; background:linear-gradient(160deg,#0f172a,#1e1b4b); }
 .splashBtn { width:110px; height:110px; border-radius:50%; background:radial-gradient(circle at 30% 30%,#8b5cf6,#4c1d95); display:flex; align-items:center; justify-content:center; font-size:32px; font-weight:900; color:#fff; box-shadow:0 0 40px rgba(139,92,246,.8); animation:pulse 1.5s ease-in-out infinite; }
 @keyframes pulse { 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.05); } }
 .splashTitle { margin-top:24px; font-size:28px; font-weight:900; background:linear-gradient(90deg,#fbbf24,#f59e0b); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
 .splashSub { margin-top:8px; font-size:14px; color:#94a3b8; }
 
-/* Ошибка на экране */
 #errorBox { position:fixed; top:0; left:0; right:0; z-index:999999; background:#b91c1c; color:#fff; font:13px monospace; padding:12px; white-space:pre-wrap; max-height:50vh; overflow:auto; display:none; }
 
-/* Экран логина */
 #loginScreen { position:fixed; inset:0; z-index:9000; display:none; flex-direction:column; align-items:center; justify-content:center; padding:24px; background:linear-gradient(160deg,#0f172a,#1e1b4b); }
 #loginScreen h1 { font-size:28px; margin-bottom:24px; background:linear-gradient(90deg,#fbbf24,#f59e0b); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
 .loginBox { width:100%; max-width:360px; display:flex; flex-direction:column; gap:12px; }
@@ -55,7 +51,6 @@ body.theme-summer { background:linear-gradient(160deg,#0c4a6e,#f59e0b); }
 #registerBtn { background:#1e293b; color:#fff; border:1px solid #475569; }
 #guestBtn { background:transparent; color:#94a3b8; font-size:14px; text-decoration:underline; }
 
-/* Основной экран */
 #app { position:relative; z-index:1; height:100%; display:flex; flex-direction:column; padding:8px; }
 #header { text-align:center; padding:4px 0; }
 #playerName { font-size:14px; font-weight:700; color:#fbbf24; }
@@ -68,7 +63,6 @@ body.theme-summer { background:linear-gradient(160deg,#0c4a6e,#f59e0b); }
 #buyCoinsBtn { width:30px; height:30px; border-radius:50%; background:#fbbf24; border:none; font-weight:900; cursor:pointer; }
 #tapInfo { font-size:12px; color:#94a3b8; }
 
-/* Тап-кнопка */
 #tapWrap { flex:1; display:flex; align-items:center; justify-content:center; position:relative; }
 #tapBtn { width:200px; height:200px; border-radius:50%; border:none; font-size:28px; font-weight:900; color:#fff; cursor:pointer; background:radial-gradient(circle at 30% 30%,#60a5fa,#2563eb); box-shadow:0 0 40px rgba(59,130,246,.6); position:relative; z-index:2; transition:transform .08s; }
 #tapBtn:active { transform:scale(.95); }
@@ -82,8 +76,6 @@ body.theme-summer { background:linear-gradient(160deg,#0c4a6e,#f59e0b); }
 #tapBtn[data-skin="halloween"] { background:radial-gradient(circle at 30% 30%,#f97316,#431407); }
 #tapBtn[data-skin="summer"] { background:radial-gradient(circle at 30% 30%,#fde047,#0891b2); }
 #tapBtn.fake { background:radial-gradient(circle at 30% 30%,#64748b,#334155); box-shadow:none; }
-#tapBtn.reactFlash { animation:reactFlash .5s; }
-@keyframes reactFlash { 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.15); box-shadow:0 0 60px #fbbf24; } }
 #comboVal { position:absolute; top:0; right:10%; font-size:22px; font-weight:900; color:#f97316; display:none; z-index:5; }
 #goldTarget { position:fixed; width:70px; height:70px; border-radius:50%; background:radial-gradient(circle,#fde047,#b45309); box-shadow:0 0 30px #fbbf24; display:none; align-items:center; justify-content:center; font-size:32px; cursor:pointer; z-index:50; }
 #goldTarget.top-left { top:70px; left:10px; }
@@ -93,7 +85,6 @@ body.theme-summer { background:linear-gradient(160deg,#0c4a6e,#f59e0b); }
 #fish { position:absolute; font-size:32px; display:none; cursor:pointer; z-index:40; animation:fishBob 1s ease-in-out infinite; }
 @keyframes fishBob { 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-8px); } }
 
-/* Частицы и цифры */
 #particles, #tapNumbers { position:absolute; inset:0; pointer-events:none; z-index:3; overflow:hidden; }
 .particle { position:absolute; width:6px; height:6px; border-radius:50%; background:#fbbf24; animation:particleFly .5s ease-out forwards; }
 @keyframes particleFly { 0%{ transform:translate(0,0) scale(1); opacity:1; } 100%{ transform:translate(var(--dx),var(--dy)) scale(0); opacity:0; } }
@@ -101,23 +92,19 @@ body.theme-summer { background:linear-gradient(160deg,#0c4a6e,#f59e0b); }
 .tapNum.crit { color:#fbbf24; font-size:26px; }
 @keyframes tapNumUp { 0%{ transform:translate(-50%,-50%) scale(1); opacity:1; } 100%{ transform:translate(-50%,-120px) scale(1.3); opacity:0; } }
 
-/* Тряска */
 .shake { animation:shake .2s; }
 @keyframes shake { 0%,100%{ transform:translate(0,0); } 25%{ transform:translate(-6px,4px); } 50%{ transform:translate(5px,-4px); } 75%{ transform:translate(-4px,-3px); } }
 
-/* Вкладки */
 #tabs { display:flex; gap:4px; overflow-x:auto; padding:6px 0; scrollbar-width:none; }
 #tabs::-webkit-scrollbar { display:none; }
 .tabBtn { flex:0 0 auto; width:44px; height:44px; border-radius:12px; border:1px solid #334155; background:#1e293b; font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
 .tabBtn.active { background:linear-gradient(135deg,#8b5cf6,#6366f1); border-color:#8b5cf6; box-shadow:0 0 12px rgba(139,92,246,.6); }
 
-/* Панели вкладок */
 #panelWrap { flex:0 0 auto; max-height:38vh; overflow-y:auto; padding:4px 0; }
 .tabPanel { display:none; }
 .tabPanel.active { display:block; }
 .panelTitle { font-size:16px; font-weight:700; margin:6px 0; color:#fbbf24; }
 
-/* Улучшения / скиллы / скины / квесты / ачивки / крафт / боссы */
 .shopItem, .skillItem, .questItem, .achItem, .craftItem, .skinItem, .bossItem, .lbItem {
   display:flex; align-items:center; gap:10px; padding:10px; margin:6px 0; border-radius:12px;
   background:rgba(30,41,59,.7); border:1px solid #334155;
@@ -158,19 +145,16 @@ body.theme-summer { background:linear-gradient(160deg,#0c4a6e,#f59e0b); }
 .lbList { max-height:40vh; overflow-y:auto; }
 .lbEmpty { text-align:center; color:#64748b; padding:20px; }
 
-/* Крафт */
 .craftMats { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
 .craftMat { padding:6px 10px; background:#1e293b; border-radius:8px; font-size:13px; }
 .craftRecipes { display:flex; flex-direction:column; gap:6px; }
 
-/* Друзья */
 .friendsBlock { background:rgba(30,41,59,.7); border-radius:12px; padding:10px; margin:8px 0; }
 .friendsTitle { font-weight:700; color:#fbbf24; margin-bottom:8px; }
 .friendsCode { font-size:20px; font-weight:900; letter-spacing:2px; text-align:center; padding:10px; background:#0f172a; border-radius:8px; margin-bottom:8px; font-family:monospace; }
 .duelRow { display:flex; gap:6px; margin:6px 0; flex-wrap:wrap; }
 .duelRow .friendsBtn { flex:1; min-width:100px; }
 
-/* Настройки / Ещё */
 .moreBlock { background:rgba(30,41,59,.7); border-radius:12px; padding:10px; margin:8px 0; }
 .moreTitle { font-weight:700; color:#fbbf24; margin-bottom:8px; }
 .moreRow { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #334155; font-size:14px; }
@@ -180,19 +164,16 @@ body.theme-summer { background:linear-gradient(160deg,#0c4a6e,#f59e0b); }
 .moreBtn { display:block; width:100%; margin:6px 0; }
 .moreBtn.danger { background:linear-gradient(90deg,#dc2626,#b91c1c); }
 
-/* Престиж */
 .prestigeInfo { background:rgba(139,92,246,.15); border:1px solid #8b5cf6; border-radius:12px; padding:10px; margin:8px 0; }
 .prestigeHint { font-size:12px; color:#94a3b8; margin:4px 0; }
 .prestigeBtn { width:100%; background:linear-gradient(90deg,#ec4899,#db2777); }
 
-/* Босс */
 #bossFight { position:fixed; inset:0; z-index:8000; background:rgba(0,0,0,.85); display:none; flex-direction:column; align-items:center; justify-content:center; padding:20px; }
 #bossName { font-size:22px; font-weight:900; margin-bottom:8px; }
 #bossHp { font-size:16px; color:#f87171; margin-bottom:4px; }
 #bossTime { font-size:14px; color:#fbbf24; margin-bottom:16px; }
 #bossAttackBtn { width:160px; height:160px; border-radius:50%; border:none; font-size:22px; font-weight:900; background:radial-gradient(circle,#f97316,#b91c1c); color:#fff; cursor:pointer; box-shadow:0 0 30px rgba(249,115,22,.8); }
 
-/* Мини-игры */
 #balloonGame, #simonGame { position:fixed; inset:0; z-index:8500; background:rgba(0,0,0,.9); display:none; flex-direction:column; align-items:center; padding:10px; }
 #balloonHeader, #simonHeader { display:flex; justify-content:space-between; width:100%; padding:6px; font-weight:700; }
 #balloonCanvas { flex:1; width:100%; background:#0f172a; border-radius:12px; }
@@ -204,7 +185,6 @@ body.theme-summer { background:linear-gradient(160deg,#0c4a6e,#f59e0b); }
 .simonBtn[data-color="blue"] { background:#3b82f6; color:#3b82f6; }
 .simonBtn[data-color="yellow"] { background:#facc15; color:#facc15; }
 
-/* Модалки */
 .modal { position:fixed; inset:0; z-index:9500; background:rgba(0,0,0,.85); display:none; align-items:center; justify-content:center; padding:20px; }
 .modalContent { background:#1e293b; border-radius:16px; padding:20px; max-width:400px; width:100%; max-height:85vh; overflow-y:auto; position:relative; }
 .modalClose { position:absolute; top:10px; right:10px; width:32px; height:32px; border-radius:50%; background:#334155; border:none; color:#fff; font-size:18px; cursor:pointer; }
@@ -217,44 +197,30 @@ body.theme-summer { background:linear-gradient(160deg,#0c4a6e,#f59e0b); }
 .calNum { font-weight:700; margin-bottom:4px; }
 .calReward { font-size:10px; color:#94a3b8; }
 
-/* Экран «Спасибо» */
 #thankYouScreen { position:fixed; inset:0; z-index:9700; background:rgba(0,0,0,.9); display:none; align-items:center; justify-content:center; flex-direction:column; }
 #thankYouScreen h2 { font-size:28px; color:#fbbf24; margin-bottom:16px; }
 
-/* Тост */
 #toast { position:fixed; bottom:100px; left:50%; transform:translateX(-50%) translateY(20px); background:#1e293b; border:1px solid #8b5cf6; padding:10px 20px; border-radius:20px; font-size:14px; font-weight:700; opacity:0; transition:opacity .3s, transform .3s; z-index:9999; pointer-events:none; }
 #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
 
-/* Кнопка установки */
 #installBtn { position:fixed; bottom:10px; right:10px; padding:10px 16px; border-radius:20px; background:#8b5cf6; color:#fff; border:none; font-weight:700; font-size:13px; cursor:pointer; display:none; z-index:9998; }
-
-/* Счётчик событий */
 #eventBadge { position:fixed; top:10px; right:10px; padding:6px 12px; border-radius:20px; background:#f97316; color:#fff; font-weight:700; font-size:13px; z-index:9997; display:none; }
-
-/* Авто-тап таймер */
 #autoTapBadge { position:fixed; top:10px; left:10px; padding:6px 12px; border-radius:20px; background:#22c55e; color:#fff; font-weight:700; font-size:13px; z-index:9997; display:none; }
-
-/* Энергия */
 #energyBar { position:fixed; bottom:10px; left:50%; transform:translateX(-50%); width:200px; height:10px; background:#1e293b; border-radius:5px; overflow:hidden; z-index:9997; display:none; }
 #energyFill { height:100%; background:linear-gradient(90deg,#22c55e,#fbbf24); width:100%; transition:width .3s; }
 </style>
 </head>
 <body class="theme-default">
 
-<!-- Ошибка на экране -->
 <div id="errorBox"></div>
-
-<!-- Атмосфера -->
 <div id="atmosphere"></div>
 
-<!-- Splash -->
 <div id="splash">
   <div class="splashBtn">ТАП</div>
   <div class="splashTitle">Тапалка</div>
   <div class="splashSub">Tap Game v16</div>
 </div>
 
-<!-- Экран логина -->
 <div id="loginScreen">
   <h1>Тапалка</h1>
   <div class="loginBox">
@@ -268,7 +234,6 @@ body.theme-summer { background:linear-gradient(160deg,#0c4a6e,#f59e0b); }
   </div>
 </div>
 
-<!-- Основной экран -->
 <div id="app" style="display:none">
   <div id="header">
     <div id="playerName">Player</div>
@@ -290,10 +255,8 @@ body.theme-summer { background:linear-gradient(160deg,#0c4a6e,#f59e0b); }
     <div id="fish">🐠</div>
   </div>
 
-  <!-- Золотая мишень -->
   <div id="goldTarget">⭐</div>
 
-  <!-- Вкладки -->
   <div id="tabs">
     <button class="tabBtn active" id="tab-shop" data-tab="shop">🛒</button>
     <button class="tabBtn" id="tab-skills" data-tab="skills">⭐</button>
@@ -305,7 +268,6 @@ body.theme-summer { background:linear-gradient(160deg,#0c4a6e,#f59e0b); }
     <button class="tabBtn" id="tab-friends" data-tab="friends">👥</button>
   </div>
 
-  <!-- Панели -->
   <div id="panelWrap">
     <div class="tabPanel active" id="panel-shop">
       <div class="panelTitle" data-i18n="tabShop">🛒 Магазин</div>
@@ -343,7 +305,6 @@ body.theme-summer { background:linear-gradient(160deg,#0c4a6e,#f59e0b); }
   </div>
 </div>
 
-<!-- Бой с боссом -->
 <div id="bossFight">
   <div id="bossName">Босс</div>
   <div id="bossHp">0/0</div>
@@ -351,7 +312,6 @@ body.theme-summer { background:linear-gradient(160deg,#0c4a6e,#f59e0b); }
   <button id="bossAttackBtn">Атака</button>
 </div>
 
-<!-- Мини-игра: шарики -->
 <div id="balloonGame">
   <div id="balloonHeader">
     <div>Счёт: <span id="balloonScore">0</span></div>
@@ -361,7 +321,6 @@ body.theme-summer { background:linear-gradient(160deg,#0c4a6e,#f59e0b); }
   <canvas id="balloonCanvas"></canvas>
 </div>
 
-<!-- Мини-игра: Саймон -->
 <div id="simonGame">
   <div id="simonHeader">
     <div>Раунд: <span id="simonRound">0</span></div>
@@ -375,7 +334,6 @@ body.theme-summer { background:linear-gradient(160deg,#0c4a6e,#f59e0b); }
   </div>
 </div>
 
-<!-- Модалка: покупка монет -->
 <div class="modal" id="buyCoinsModal">
   <div class="modalContent">
     <button class="modalClose">✕</button>
@@ -386,7 +344,6 @@ body.theme-summer { background:linear-gradient(160deg,#0c4a6e,#f59e0b); }
   </div>
 </div>
 
-<!-- Модалка: политика -->
 <div class="modal" id="privacyModal">
   <div class="modalContent">
     <button class="modalClose">✕</button>
@@ -395,7 +352,6 @@ body.theme-summer { background:linear-gradient(160deg,#0c4a6e,#f59e0b); }
   </div>
 </div>
 
-<!-- Модалка: календарь -->
 <div class="modal" id="calendarModal">
   <div class="modalContent">
     <button class="modalClose">✕</button>
@@ -404,31 +360,23 @@ body.theme-summer { background:linear-gradient(160deg,#0c4a6e,#f59e0b); }
   </div>
 </div>
 
-<!-- Экран «Спасибо» -->
 <div id="thankYouScreen">
   <h2>Спасибо за покупку!</h2>
 </div>
 
-<!-- Тост -->
 <div id="toast"></div>
-
-<!-- Кнопка установки -->
 <button id="installBtn" data-i18n="install">Установить</button>
-
-<!-- Бейджи событий -->
 <div id="eventBadge"></div>
 <div id="autoTapBadge"></div>
 <div id="energyBar"><div id="energyFill"></div></div>
 
-<!-- ============ JAVASCRIPT (type="module") ============ -->
 <script type="module">
-// ---------- Firebase ----------
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
-import { getDatabase, ref, set, get, update, onValue, off } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
+import { getDatabase, ref, set, get, update, onValue } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
 
 const firebaseConfig = {
-  AIzaSyDREPhkhxvE-M1A8LH4lNabukeM39rrHZg,
+  apiKey: "AIzaSyDREPhkhxvE-M1A8LH4lNabukeM39rrHZg",
   authDomain: "tapalka-ultra.firebaseapp.com",
   databaseURL: "https://tapalka-ultra-default-rtdb.firebaseio.com",
   projectId: "tapalka-ultra",
@@ -441,7 +389,6 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
 
-// ---------- Глобальный показ ошибок на экране ----------
 function showError(msg) {
   const box = document.getElementById("errorBox");
   if (!box) return;
@@ -456,23 +403,19 @@ window.addEventListener("unhandledrejection", (e) => {
   showError("PROMISE: " + msg);
 });
 
-// ---------- Константы ----------
 const SAVE_KEY = "tapgame_v16";
 const LANG_KEY = "tapgame_lang";
 
-// ---------- Глобальные переменные (объявляем ОДИН раз) ----------
 let currentUser = null;
 let isGuest = false;
 let loginReady = false;
 let currentLang = "ru";
 let currentTab = "shop";
 
-// ---------- Открытие DOMContentLoaded ----------
 document.addEventListener("DOMContentLoaded", () => {// ============================================================
 // ЧАСТЬ 2: ЛОКАЛИЗАЦИЯ, ЗВУКИ, STATE, ОПТИМИЗАЦИЯ
 // ============================================================
 
-// ---------- 1. ЛОКАЛИЗАЦИЯ RU/EN ----------
 const LANG = {
   appName: { ru: "Тапалка", en: "Tap Game" },
   loading: { ru: "Загрузка...", en: "Loading..." },
@@ -663,7 +606,6 @@ const LANG = {
   easterEgg: { ru: "Пасхалка найдена!", en: "Easter egg found!" },
 };
 
-// Загрузка языка
 try {
   const savedLang = localStorage.getItem(LANG_KEY);
   if (savedLang === "ru" || savedLang === "en") currentLang = savedLang;
@@ -691,7 +633,6 @@ function applyLang() {
   if (loginReady) render();
 }
 
-// ---------- 2. ЗВУКИ НА СКИНЫ (Web Audio API) ----------
 let audioCtx = null;
 function initAudio() {
   if (audioCtx) return;
@@ -754,7 +695,6 @@ document.addEventListener("pointerdown", () => {
   if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
 }, { once: true });
 
-// ---------- 3. STATE ----------
 const DEFAULT_STATE = {
   name: "",
   score: 0,
@@ -852,7 +792,6 @@ function loadSave() {
 
 let state = mergeState(loadSave());
 
-// ---------- 4. TOAST (определяем ДО использования) ----------
 let toastTimer = null;
 function toast(msg) {
   const el = document.getElementById("toast");
@@ -863,7 +802,6 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
 }
 
-// ---------- 5. ОПТИМИЗИРОВАННОЕ СОХРАНЕНИЕ ----------
 let saveTimer = null;
 function scheduleSave() {
   if (saveTimer) return;
@@ -879,7 +817,6 @@ function saveNow() {
   } catch (e) {}
 }
 
-// ---------- 6. ОПТИМИЗИРОВАННЫЙ SYNC С FIREBASE ----------
 let syncTimer = null;
 function scheduleSync() {
   if (syncTimer) return;
@@ -909,7 +846,6 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
-// ---------- 7. ФОРМАТИРОВАНИЕ ЧИСЕЛ И XP ----------
 function formatNum(n) {
   n = Math.floor(n);
   if (n < 1000) return n.toString();
@@ -920,7 +856,6 @@ function formatNum(n) {
 }
 function xpNeed(level) { return 120 * level; }
 
-// ---------- 8. RENDER LIGHT / RENDER / TABS ----------
 function renderLight() {
   const scoreEl = document.getElementById("scoreVal");
   const coinsEl = document.getElementById("coinsVal");
@@ -963,7 +898,6 @@ function switchTab(tab) {
   else if (typeof unsubscribeLeaderboard === "function") unsubscribeLeaderboard();
 }
 
-// ---------- 9. АТМОСФЕРА (только при смене темы) ----------
 let atmosphereTheme = null;
 const ATMO_CHARS = {
   matrix: ["0", "1", "ア", "イ", "ウ", "エ", "オ"],
@@ -1003,7 +937,6 @@ function applyVisuals() {
   if (atmosphereTheme !== state.theme) generateAtmosphere(state.theme || "default");
 }
 
-// ---------- 10. ЧАСТИЦЫ (3 на тап) ----------
 function spawnParticles(x, y) {
   if (!state.animations) return;
   const container = document.getElementById("particles");
@@ -1020,11 +953,10 @@ function spawnParticles(x, y) {
     container.appendChild(p);
     setTimeout(() => p.remove(), 500);
   }
-   }// ============================================================
+               }// ============================================================
 // ЧАСТЬ 3: ЛОГИН, ДОСТИЖЕНИЯ, КВЕСТЫ, КАЛЕНДАРЬ, МИНИ-ИГРЫ
 // ============================================================
 
-// ---------- 1. ЛОГИН / АВТОРИЗАЦИЯ ----------
 function showLoginScreen(show) {
   const el = document.getElementById("loginScreen");
   if (el) el.style.display = show ? "flex" : "none";
@@ -1091,7 +1023,6 @@ async function loadProgressFromFirebase() {
       const data = snap.val();
       if (data && data.state) {
         const cloud = mergeState(data.state);
-        // Берём облако, если там больше очков (защита от потери)
         if ((cloud.score || 0) >= (state.score || 0)) state = cloud;
       }
     }
@@ -1130,7 +1061,6 @@ onAuthStateChanged(auth, (user) => {
   }
 });
 
-// ---------- 2. ВИЗУАЛ: ТЕМЫ И СКИНЫ ----------
 function applyTheme(themeId) {
   if (!state.themesOwned.includes(themeId) && themeId !== "default") {
     if (!isThemeUnlocked(themeId)) { toast(t("toastError")); return; }
@@ -1186,7 +1116,6 @@ function holidayCountdown(skinId) {
   };
 }
 
-// ---------- 3. ДОСТИЖЕНИЯ ----------
 const ACHIEVEMENTS = [
   { id: "firstTap", check: s => s.taps >= 1, reward: 5, nameKey: "achFirstTap" },
   { id: "taps100", check: s => s.taps >= 100, reward: 10, nameKey: "ach100Taps" },
@@ -1240,7 +1169,6 @@ function renderAch() {
   }
 }
 
-// ---------- 4. КВЕСТЫ ----------
 const QUEST_POOL = [
   { id: "tap100", type: "taps", target: 100, reward: { coins: 50, crystals: 1 }, nameKey: "questTap" },
   { id: "coins50", type: "coins", target: 50, reward: { coins: 30, crystals: 1 }, nameKey: "questCoins" },
@@ -1318,7 +1246,6 @@ function renderQuests() {
   });
 }
 
-// ---------- 5. КАЛЕНДАРЬ ----------
 const CALENDAR_REWARDS = [
   { coins: 50, crystals: 0 }, { coins: 100, crystals: 0 },
   { coins: 150, crystals: 1 }, { coins: 200, crystals: 1 },
@@ -1387,7 +1314,6 @@ function renderCalendarModal() {
   }
 }
 
-// ---------- 6. МИНИ-ИГРЫ (ШАРИКИ / ТИР / САЙМОН) ----------
 let balloonState = {
   active: false, mode: "balloon", hardcore: false,
   score: 0, timeLeft: 15, targets: [],
@@ -1545,7 +1471,6 @@ function closeBalloonGame() {
 
 function startTierGame(hardcore = false) { startBalloonGame("tier", hardcore); }
 
-// Саймон
 let simonState = { active: false, sequence: [], playerIndex: 0, round: 0, showing: false, colors: ["red", "green", "blue", "yellow"], timer: null };
 
 function startSimon() {
@@ -1613,7 +1538,6 @@ function closeSimon() {
   if (panel) panel.style.display = "none";
 }
 
-// Гостевой рекорд
 function addGuestScore(score) {
   try {
     const raw = localStorage.getItem("tapgame_guest_scores");
@@ -1622,12 +1546,11 @@ function addGuestScore(score) {
     list.sort((a, b) => b.score - a.score);
     localStorage.setItem("tapgame_guest_scores", JSON.stringify(list.slice(0, 10)));
   } catch (e) {}
-       }// ============================================================
-// ЧАСТЬ 4: МАГАЗИН, НАВЫКИ, ДРУЗЬЯ, КРАФТ, СКИНЫ, ТЕМЫ,
-//          БОССЫ, НАСТРОЙКИ, ЭКСПОРТ/ИМПОРТ
+    }// ============================================================
+// ЧАСТЬ 4: МАГАЗИН, СКИНЫ, НАВЫКИ, КРАФТ, ТЕМЫ, БОССЫ,
+//          ДРУЗЬЯ, НАСТРОЙКИ
 // ============================================================
 
-// ---------- 1. УЛУЧШЕНИЯ (МАГАЗИН) ----------
 const UPGRADES = {
   tapPower:    { baseCost: 10,   nameKey: "upTapPower",    emoji: "👊", max: 100 },
   critChance:  { baseCost: 50,   nameKey: "upCritChance",  emoji: "🎯", max: 50 },
@@ -1689,7 +1612,6 @@ function renderShop() {
   });
 }
 
-// ---------- 2. СКИНЫ (ПОКУПКА) ----------
 const SKINS = [
   { id: "default", nameKey: "skinDefault", priceCoins: 0, priceRub: 0 },
   { id: "blue", nameKey: "skinBlue", priceCoins: 150, priceRub: 100 },
@@ -1774,7 +1696,6 @@ function mockBuy(amountRub, onSuccess) {
   }
 }
 
-// ---------- 3. НАВЫКИ ПРЕСТИЖА ----------
 const SKILLS = {
   power:  { baseCost: 1, nameKey: "skillPower",  emoji: "💪", max: 20 },
   speed:  { baseCost: 1, nameKey: "skillSpeed",  emoji: "⚡", max: 20 },
@@ -1882,7 +1803,6 @@ function skillBonus() {
   };
 }
 
-// ---------- 4. КУЗНИЦА (КРАФТ) ----------
 const CRAFT_RECIPES = [
   { id: "sword", name: "Меч новичка", emoji: "⚔️", need: { wood: 5, stone: 3 }, effect: "tapPower", bonus: 0.1 },
   { id: "shield", name: "Щит", emoji: "🛡️", need: { stone: 5, iron: 3 }, effect: "critChance", bonus: 0.05 },
@@ -1964,7 +1884,6 @@ function dropCraftMaterial() {
   else addCraftMaterial("crystal", 1);
 }
 
-// ---------- 5. ТЕМЫ ----------
 const THEMES = [
   { id: "default", nameKey: "themeDefault", unlock: { type: "free" } },
   { id: "neon", nameKey: "themeNeon", unlock: { type: "level", value: 5 } },
@@ -1997,7 +1916,6 @@ function unlockTheme(themeId) {
   applyTheme(themeId);
 }
 
-// ---------- 6. БОССЫ (17) ----------
 const BOSSES = [
   { id: 0, name: "Слизняк", emoji: "🟢", hp: 300, reward: 100 },
   { id: 1, name: "Гоблин", emoji: "👺", hp: 1000, reward: 300 },
@@ -2046,7 +1964,6 @@ function renderPath() {
   });
 }
 
-// ---------- 7. ДРУЗЬЯ / ЛИДЕРБОРД / ДУЭЛИ ----------
 let leaderboardUnsub = null;
 let leaderboardCache = [];
 
@@ -2219,7 +2136,6 @@ async function joinDuel(code) {
   } catch (e) { toast(t("toastError")); }
 }
 
-// ---------- 8. НАСТРОЙКИ / ЕЩЁ ----------
 function renderMore() {
   const container = document.getElementById("moreContent");
   if (!container) return;
@@ -2237,6 +2153,18 @@ function renderMore() {
           <option value="en" ${currentLang === "en" ? "selected" : ""}>EN</option>
         </select>
       </label>
+    </div>
+    <div class="moreBlock">
+      <div class="moreTitle">🎮 Быстрые действия</div>
+      <button class="moreBtn" id="autoTapBtn">${t("autoTap")}</button>
+      <button class="moreBtn" id="rouletteBtn">${t("roulette")} (3💎)</button>
+      <button class="moreBtn" id="freeWheelBtn">${t("wheelFree")}</button>
+      <button class="moreBtn" id="coinWheelBtn">${t("wheelCoins")}</button>
+      <button class="moreBtn" id="balloonBtn">${t("gameBalloon")}</button>
+      <button class="moreBtn" id="tierBtn">${t("gameTier")}</button>
+      <button class="moreBtn" id="simonBtn2">${t("gameSimon")}</button>
+      <button class="moreBtn" id="shareBtn">📤 Поделиться</button>
+      <button class="moreBtn" id="rewardedAdBtn">📺 Реклама +50🪙</button>
     </div>
     <div class="moreBlock">
       <button class="moreBtn" id="exportBtn">${t("exportSave")}</button>
@@ -2257,6 +2185,15 @@ function renderMore() {
   bind("setEnergy", "energyEnabled");
   const langSel = container.querySelector("#setLang");
   if (langSel) langSel.onchange = () => { currentLang = langSel.value; applyLang(); };
+  container.querySelector("#autoTapBtn").onclick = () => startAutoTap();
+  container.querySelector("#rouletteBtn").onclick = () => spinRoulette();
+  container.querySelector("#freeWheelBtn").onclick = () => spinFreeWheel();
+  container.querySelector("#coinWheelBtn").onclick = () => spinCoinWheel();
+  container.querySelector("#balloonBtn").onclick = () => startBalloonGame("balloon", false);
+  container.querySelector("#tierBtn").onclick = () => startTierGame(false);
+  container.querySelector("#simonBtn2").onclick = () => startSimon();
+  container.querySelector("#shareBtn").onclick = () => shareResult();
+  container.querySelector("#rewardedAdBtn").onclick = () => showRewardedAd();
   container.querySelector("#exportBtn").onclick = () => exportSave();
   container.querySelector("#importBtn").onclick = () => importSave();
   container.querySelector("#privacyBtn").onclick = () => {
@@ -2302,12 +2239,11 @@ function resetProgress() {
   applyVisuals();
   render();
   toast(t("toastSaved"));
- }// ============================================================
+}// ============================================================
 // ЧАСТЬ 5: ТАП-ЛОГИКА, БОССЫ, РЫБКА, РУЛЕТКА, АВТО-ТАП,
-//          СОБЫТИЯ, ОФФЛАЙН, KONAMI, ШЕРИНГ
+//          СОБЫТИЯ, ОФФЛАЙН, KONAMI, ШЕРИНГ, PWA
 // ============================================================
 
-// ---------- 1. ТАП-ЛОГИКА ----------
 function getTapParams() {
   const up = state.upgrades;
   const sk = skillBonus();
@@ -2425,7 +2361,6 @@ function openChest() {
   renderLight();
 }
 
-// Эхо-тап / фейковая кнопка
 let fakeTapState = { until: 0 };
 let echoTapUntil = 0;
 
@@ -2435,7 +2370,6 @@ function doTap(x, y) {
     toast(t("toastError") + ": " + t("energy"));
     return;
   }
-  // Фейковая кнопка (У4: −50 очков)
   const tapBtn = document.getElementById("tapBtn");
   if (tapBtn && tapBtn.classList.contains("fake")) {
     state.score = Math.max(0, state.score - 50);
@@ -2493,7 +2427,6 @@ function doTap(x, y) {
   checkAchievements();
 }
 
-// ---------- 2. БОССЫ ----------
 let bossState = { active: false, boss: null, hp: 0, maxHp: 0, timer: null, timeLeft: 30 };
 
 function startBossFight(boss) {
@@ -2554,7 +2487,6 @@ function endBossFight(win) {
   } else toast(t("bossLose"));
 }
 
-// ---------- 3. РЫБКА (интервал 30 сек) ----------
 let fishState = { active: false, timer: null, spawnTimer: null };
 
 function startFishLoop() {
@@ -2593,7 +2525,6 @@ function catchFish() {
   renderLight();
 }
 
-// ---------- 4. РУЛЕТКА / КОЛЁСА ----------
 function applyWheelReward(reward) {
   if (reward.type === "coins") { state.coins += reward.value; toast("+" + reward.value + "🪙"); }
   else if (reward.type === "crystals") { state.crystals += reward.value; toast("+" + reward.value + "💎"); }
@@ -2658,7 +2589,6 @@ function spinCoinWheel() {
   renderLight();
 }
 
-// ---------- 5. АВТО-ТАП (1 ч/день) ----------
 let autoTapState = { active: false, timer: null, endTime: 0 };
 
 function startAutoTap() {
@@ -2702,7 +2632,6 @@ function doAutoTap() {
   scheduleSave();
 }
 
-// ---------- 6. СОБЫТИЯ ----------
 function getEventMult() {
   let mult = 1;
   const now = new Date();
@@ -2776,7 +2705,6 @@ function startGoldTarget() {
   };
 }
 
-// ---------- 7. ЭНЕРГИЯ ----------
 function regenEnergy() {
   if (!state.energyEnabled) return;
   if (state.energy < state.energyMax) {
@@ -2786,7 +2714,6 @@ function regenEnergy() {
   }
 }
 
-// ---------- 8. ОФФЛАЙН-ДОХОД (2 ч) ----------
 function applyOfflineIncome() {
   const last = state.lastActive || Date.now();
   const now = Date.now();
@@ -2802,7 +2729,6 @@ function applyOfflineIncome() {
   }
 }
 
-// ---------- 9. ПОДКОЛЫ ----------
 let tauntTimer = null;
 function startTauntLoop() {
   if (tauntTimer) return;
@@ -2815,7 +2741,6 @@ function startTauntLoop() {
   }, 45000);
 }
 
-// ---------- 10. KONAMI (10 быстрых тапов) ----------
 let konamiState = { count: 0, lastTap: 0 };
 function checkKonami() {
   const now = Date.now();
@@ -2833,7 +2758,6 @@ function checkKonami() {
   konamiState.lastTap = now;
 }
 
-// ---------- 11. ШЕРИНГ ----------
 function shareResult() {
   const text = "Я набрал " + formatNum(state.score) + " очков в Тапалке! 🎮";
   if (navigator.share) {
@@ -2843,10 +2767,19 @@ function shareResult() {
   }
 }
 
-// ---------- 12. АДАПТИВНАЯ СЛОЖНОСТЬ (заглушка) ----------
-function adaptiveDifficulty() { return 1; }
+function showRewardedAd() {
+  const today = todayStr();
+  if (state.adDay !== today) { state.adDay = today; state.adCount = 0; }
+  if (state.adCount >= 5) { toast(t("toastAdLimit")); return; }
+  if (confirm("📺 Реклама (заглушка). +50🪙?")) {
+    state.adCount++;
+    state.coins += 50;
+    toast("+50🪙");
+    forceSave();
+    renderLight();
+  }
+}
 
-// ---------- 13. PWA ----------
 function initPWA() {
   try {
     const manifest = {
@@ -2870,7 +2803,6 @@ window.addEventListener("beforeinstallprompt", (e) => {
   if (btn) btn.style.display = "block";
 });
 
-// ---------- 14. СТАРТ ЦИКЛОВ ----------
 function startGameLoops() {
   startFishLoop();
   startEventLoop();
@@ -2881,13 +2813,11 @@ function startGameLoops() {
   applyOfflineIncome();
   ensureQuests();
   setInterval(() => { scheduleSave(); scheduleSync(); }, 30000);
-  // Проверка праздничного скина
   if (!state.skinsOwned.includes("newyear") && isHolidaySkinAvailable("newyear")) {
     state.skinsOwned.push("newyear");
     toast("🎁 " + t("skinNewyear"));
     forceSave();
   }
-  // Авто-тап, если активен
   if (state.autoTapUntil > Date.now()) {
     autoTapState.active = true;
     autoTapState.endTime = state.autoTapUntil;
@@ -2904,7 +2834,6 @@ function startGameLoops() {
 // ЧАСТЬ 6: ОБРАБОТЧИКИ, BOOTSTRAP, ЗАПУСК
 // ============================================================
 
-// ---------- 1. ОБРАБОТЧИКИ ФОРМЫ ЛОГИНА ----------
 function bindLoginForm() {
   const loginBtn = document.getElementById("loginBtn");
   const registerBtn = document.getElementById("registerBtn");
@@ -2931,7 +2860,6 @@ function bindLoginForm() {
   if (guestBtn) guestBtn.addEventListener("click", () => doGuest());
 }
 
-// ---------- 2. ОБРАБОТЧИКИ МОДАЛОК ----------
 function bindModalHandlers() {
   document.querySelectorAll(".modalClose").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -2965,15 +2893,8 @@ function bindModalHandlers() {
       if (modal) modal.style.display = "none";
     });
   });
-
-  const thanksClose = document.getElementById("thankYouClose");
-  if (thanksClose) thanksClose.addEventListener("click", () => {
-    const thanks = document.getElementById("thankYouScreen");
-    if (thanks) thanks.style.display = "none";
-  });
 }
 
-// ---------- 3. ОБРАБОТЧИКИ МИНИ-ИГР ----------
 function bindMiniGameHandlers() {
   document.querySelectorAll(".simonBtn").forEach(btn => {
     btn.addEventListener("click", () => simonClick(btn.dataset.color));
@@ -2986,7 +2907,6 @@ function bindMiniGameHandlers() {
   if (balloonCanvas) balloonCanvas.addEventListener("click", handleBalloonClick);
 }
 
-// ---------- 4. ОБРАБОТЧИКИ ВКЛАДОК И ТАПА ----------
 function bindGlobalHandlers() {
   const tapBtn = document.getElementById("tapBtn");
   if (tapBtn) {
@@ -3022,69 +2942,11 @@ function bindGlobalHandlers() {
   });
 }
 
-// ---------- 5. ОБРАБОТЧИКИ КНОПОК ВНУТРИ ВКЛАДОК ----------
-// Кнопки «Шеринг», «Авто-тап», «Рулетка», «Реклама» — рендерятся динамически
-// в renderMore/renderShop, но мы добавим кнопки в renderMore (часть 4) — нет,
-// поэтому добавим их в renderMore здесь через хук.
-// Проще: расширим renderMore в части 6 (переопределим).
-
-const _origRenderMore = renderMore;
-function renderMoreExtended() {
-  _origRenderMore();
-  const container = document.getElementById("moreContent");
-  if (!container) return;
-  // Дополнительный блок с кнопками
-  const extra = document.createElement("div");
-  extra.className = "moreBlock";
-  extra.innerHTML = `
-    <div class="moreTitle">🎮 Быстрые действия</div>
-    <button class="moreBtn" id="autoTapBtn">${t("autoTap")}</button>
-    <button class="moreBtn" id="rouletteBtn">${t("roulette")} (3💎)</button>
-    <button class="moreBtn" id="freeWheelBtn">${t("wheelFree")}</button>
-    <button class="moreBtn" id="coinWheelBtn">${t("wheelCoins")}</button>
-    <button class="moreBtn" id="balloonBtn">${t("gameBalloon")}</button>
-    <button class="moreBtn" id="tierBtn">${t("gameTier")}</button>
-    <button class="moreBtn" id="simonBtn2">${t("gameSimon")}</button>
-    <button class="moreBtn" id="shareBtn">📤 Поделиться</button>
-    <button class="moreBtn" id="rewardedAdBtn">📺 Реклама +50🪙</button>
-  `;
-  container.appendChild(extra);
-
-  container.querySelector("#autoTapBtn").onclick = () => startAutoTap();
-  container.querySelector("#rouletteBtn").onclick = () => spinRoulette();
-  container.querySelector("#freeWheelBtn").onclick = () => spinFreeWheel();
-  container.querySelector("#coinWheelBtn").onclick = () => spinCoinWheel();
-  container.querySelector("#balloonBtn").onclick = () => startBalloonGame("balloon", false);
-  container.querySelector("#tierBtn").onclick = () => startTierGame(false);
-  container.querySelector("#simonBtn2").onclick = () => startSimon();
-  container.querySelector("#shareBtn").onclick = () => shareResult();
-  container.querySelector("#rewardedAdBtn").onclick = () => showRewardedAd();
-}
-
-// Переопределяем renderMore, чтобы он вызывал расширенную версию
-renderMore = function() { renderMoreExtended(); };
-
-// ---------- 6. РЕКЛАМА (заглушки) ----------
-function showRewardedAd() {
-  const today = todayStr();
-  if (state.adDay !== today) { state.adDay = today; state.adCount = 0; }
-  if (state.adCount >= 5) { toast(t("toastAdLimit")); return; }
-  if (confirm("📺 Реклама (заглушка). +50🪙?")) {
-    state.adCount++;
-    state.coins += 50;
-    toast("+50🪙");
-    forceSave();
-    renderLight();
-  }
-}
-
-// ---------- 7. BOOTSTRAP ----------
 function bootstrapGame() {
   applyLang();
   applyVisuals();
   renderLight();
 
-  // Если есть сохранение с именем или гость — сразу в игру
   if (state.name || isGuest) {
     loginReady = true;
     showGameScreen();
@@ -3094,7 +2956,6 @@ function bootstrapGame() {
   }
 }
 
-// ---------- 8. ИНИЦИАЛИЗАЦИЯ ----------
 function initApp() {
   initPWA();
   bindLoginForm();
@@ -3103,7 +2964,6 @@ function initApp() {
   bindGlobalHandlers();
   bootstrapGame();
 
-  // Через 1.5 сек, если всё ещё splash и не залогинен — показать логин
   setTimeout(() => {
     const splash = document.getElementById("splash");
     if (splash && splash.style.display !== "none" && !loginReady) {
@@ -3112,8 +2972,6 @@ function initApp() {
   }, 1500);
 }
 
-// Запуск
 initApp();
 
-// ---------- 9. ЗАКРЫТИЕ DOMContentLoaded ----------
 }); // конец DOMContentLoaded
