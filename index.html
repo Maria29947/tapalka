@@ -39,7 +39,7 @@
   .splash-title { margin-top:20px; font-size:24px; font-weight:800; color:#fbbf24; }
   .splash-sub { margin-top:8px; font-size:13px; opacity:.7; }
 
-  #loginScreen { position:fixed; inset:0; background:#0f172a; z-index:1000; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; overflow-y:auto; }
+  #loginScreen { position:fixed; inset:0; background:#0f172a; z-index:1000; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding:24px 20px 40px; overflow-y:auto; -webkit-overflow-scrolling:touch; }
   #loginScreen h2 { margin-bottom:14px; font-size:21px; }
   #loginScreen input { width:100%; max-width:300px; padding:13px; border-radius:12px; border:2px solid #4f46e5; background:#1e1b4b; color:#fff; font-size:15px; margin-bottom:10px; }
   #loginScreen button { width:100%; max-width:300px; padding:13px; border-radius:12px; border:none; background:#a78bfa; color:#000; font-weight:800; font-size:15px; cursor:pointer; margin-bottom:8px; }
@@ -49,7 +49,7 @@
   #loginInfo { color:#34d399; font-size:13px; margin-top:6px; min-height:18px; text-align:center; }
   .avatar-label { font-size:12px; opacity:.7; margin-bottom:6px; }
   .avatar-picker { display:flex; flex-wrap:wrap; gap:6px; max-width:300px; margin-bottom:12px; justify-content:center; }
-  .avatar-picker button { width:42px; height:42px; border-radius:50%; border:2px solid #4f46e5; background:#1e1b4b; font-size:20px; cursor:pointer; padding:0; position:relative; transition:all .2s; margin-bottom:0; }
+  #loginScreen .avatar-picker button { width:42px; height:42px; border-radius:50%; border:2px solid #4f46e5; background:#1e1b4b; font-size:20px; cursor:pointer; padding:0; position:relative; transition:all .2s; margin-bottom:0; }
   .avatar-picker button.selected { border-color:#fbbf24; background:#312e81; box-shadow:0 0 15px #fbbf24, inset 0 0 10px rgba(251,191,36,.3); transform:scale(1.15); }
   .avatar-picker button.selected::after { content:"✓"; position:absolute; bottom:-2px; right:-2px; background:#fbbf24; color:#000; border-radius:50%; width:16px; height:16px; font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 5px rgba(0,0,0,.5); }
   .login-ref { font-size:11px; color:#a78bfa; margin-top:6px; text-align:center; line-height:1.4; max-width:300px; }
@@ -142,9 +142,10 @@
   .toast { position:fixed; top:20px; left:50%; transform:translateX(-50%) translateY(-100px); background:rgba(0,0,0,.9); border:2px solid #fbbf24; color:#fff; padding:10px 16px; border-radius:12px; font-weight:700; z-index:100; transition:transform .4s; max-width:90%; text-align:center; }
   .toast.show { transform:translateX(-50%) translateY(0); }
   .tabs { display:flex; gap:2px; margin-bottom:8px; width:100%; max-width:400px; }
-  .tab { flex:1; padding:8px 1px; background:rgba(79,70,229,.2); border:2px solid #4f46e5; border-radius:10px; color:#fff; font-size:9px; font-weight:700; cursor:pointer; }
+  .tab { flex:1; padding:10px 1px; min-height:46px; background:rgba(79,70,229,.2); border:2px solid #4f46e5; border-radius:10px; color:#fff; font-size:19px; font-weight:700; cursor:pointer; }
   .tab.active { background:#4f46e5; }
-  .panel { width:100%; max-width:400px; padding-bottom:40px; }
+  .panel { width:100%; max-width:400px; padding-bottom:40px; display:none; }
+  .panel.active { display:block; }
   .hidden { display:none !important; }
   .passive-income { font-size:12px; color:#34d399; font-weight:600; margin-bottom:8px; text-align:center; background:rgba(52,211,153,.1); padding:6px; border-radius:10px; }
   .upgrade { width:100%; padding:10px; border-radius:12px; border:2px solid #4f46e5; background:rgba(79,70,229,.15); color:#fff; font-size:13px; font-weight:600; margin-bottom:6px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; }
@@ -233,6 +234,7 @@
   <input type="text" id="refInput" maxlength="20" placeholder="Код друга (необязательно)">
   <button id="loginBtn">Войти</button>
   <button id="registerBtn" class="btn-secondary">Зарегистрироваться</button>
+  <button id="btnGuest" class="btn-secondary" style="background:#334155;" data-i18n="btnGuest">Играть без аккаунта</button>
   <button id="resetPassBtn" class="btn-link">Забыли пароль?</button>
   <div class="login-ref" id="loginRefText">При регистрации придумай уникальный ник.<br>Прогресс сохраняется в аккаунте и доступен с любого устройства!</div>
   <div id="loginError"></div>
@@ -495,7 +497,187 @@
   const auth = getAuth(fbApp);
   const db = getDatabase(fbApp);
 
-document.addEventListener("DOMContentLoaded", () => {  /* ==========================================================================
+document.addEventListener("DOMContentLoaded", () => {
+  /* ==========================================================================
+     СЛОЙ СОВМЕСТИМОСТИ v16.0a — «мост» между HTML и кодом частей 2–6
+     --------------------------------------------------------------------------
+     HTML в проекте остался от v15, и там ДРУГИЕ id элементов.
+     Здесь мы, ничего не меняя в логике игры:
+       1) даём коду псевдонимы старых id (scoreVal → score и т.д.);
+       2) помечаем панели data-panel и снимаем с них класс hidden;
+       3) убираем старый (v15) контент панелей — части 2–6 рисуют свой;
+       4) достраиваем контейнеры, которых в HTML нет.
+     ========================================================================== */
+
+  const ID_ALIASES = {
+    scoreVal: 'score',
+    coinsVal: 'coins',
+    levelVal: 'levelText',
+    xpBar: 'levelBar',
+    playerName: 'playerNameEl',
+    loginEmail: 'emailInput',
+    loginPass: 'passInput',
+    loginName: 'nameInput',
+    loginRef: 'refInput',
+    btnLogin: 'loginBtn',
+    btnRegister: 'registerBtn',
+    questList: 'questsList',
+    lbList: 'leaderboardList',
+    lbSearch: 'searchInput',
+    calendarClaimBtn: 'calClaimBtn',
+    arcadeScore: 'balloonScore',
+    arcadeTime: 'balloonTimer'
+  };
+
+  // Создать элемент, если его нет
+  function bridgeEnsure(id, parentSelector, html, cls) {
+    let el = document.getElementById(id);
+    if (el) return el;
+    el = document.createElement('div');
+    el.id = id;
+    if (cls) el.className = cls;
+    if (html) el.innerHTML = html;
+    const host = document.querySelector(parentSelector);
+    (host || document.body).appendChild(el);
+    return el;
+  }
+
+  function bridgeDom() {
+    // 1) старые панели получают data-panel и теряют класс hidden
+    const panels = document.querySelectorAll('.panel[id^="panel-"]');
+    for (let i = 0; i < panels.length; i++) {
+      panels[i].dataset.panel = panels[i].id.replace('panel-', '');
+      // В старом HTML панели помечены классом hidden, а у него display:none !important —
+      // он перебивал бы .panel.active. Снимаем.
+      panels[i].classList.remove('hidden');
+    }
+
+    // 2) чистим старый контент панелей — v16 рисует свои блоки
+    const tabs = ['shop', 'skills', 'path', 'craft', 'more', 'ach', 'quests', 'friends'];
+    for (let i = 0; i < tabs.length; i++) {
+      const p = document.querySelector('[data-panel="' + tabs[i] + '"]');
+      if (p) p.innerHTML = '';
+    }
+
+    // 3) кристаллы в шапке (в HTML их вообще не было)
+    if (!document.getElementById('crystalsVal')) {
+      const coinsEl = document.getElementById('coins');
+      if (coinsEl && coinsEl.parentNode) {
+        const box = document.createElement('div');
+        box.className = 'crystals-box';
+        box.innerHTML = '\uD83D\uDC8E <span id="crystalsVal">0</span>';
+        coinsEl.parentNode.insertBefore(box, coinsEl.nextSibling);
+      }
+    }
+
+    // 4) контейнеры, которые код ищет по id
+    bridgeEnsure('particleLayer', 'body', '', 'particle-layer');
+    bridgeEnsure('achList', '[data-panel="ach"]', '', 'bridge-box');
+    bridgeEnsure('questsList', '[data-panel="quests"]', '', 'bridge-box');
+    bridgeEnsure('myCode', '[data-panel="friends"]', 'TAP-GUEST', 'my-code');
+    bridgeEnsure('leaderboardList', '[data-panel="friends"]', '', 'bridge-box');
+
+    // 5) Саймон + аркада + календарь — во вкладку «Ещё»
+    const more = document.querySelector('[data-panel="more"]');
+    if (more && !document.getElementById('simonBoard')) {
+      const extras = document.createElement('div');
+      extras.id = 'bridgeExtras';
+      extras.innerHTML =
+        '<div class="bridge-card">' +
+          '<h3>\uD83E\uDDE0 \u0421\u0430\u0439\u043c\u043e\u043d</h3>' +
+          '<div class="bridge-row"><span>\u0420\u0430\u0443\u043d\u0434: <b id="simonRound">0</b></span><span id="simonStatus"></span></div>' +
+          '<div id="simonBoard" class="simon-board"></div>' +
+          '<button id="simonStartBtn" class="bridge-btn">\u25B6\uFE0F \u041d\u0430\u0447\u0430\u0442\u044c</button>' +
+        '</div>' +
+        '<div class="bridge-card">' +
+          '<h3>\uD83C\uDFAF \u0410\u0440\u043a\u0430\u0434\u0430</h3>' +
+          '<div class="bridge-row"><span id="arcadeHint">\u041b\u043e\u043f\u0430\u0439 \u0448\u0430\u0440\u0438\u043a\u0438</span><span>\u0420\u0435\u043a\u043e\u0440\u0434: <b id="arcadeBest">0</b></span></div>' +
+          '<button id="arcadeStartBtn" class="bridge-btn">\u25B6\uFE0F \u0418\u0433\u0440\u0430\u0442\u044c</button>' +
+        '</div>' +
+        '<div class="bridge-card">' +
+          '<h3>\uD83C\uDF81 \u041a\u0430\u043b\u0435\u043d\u0434\u0430\u0440\u044c</h3>' +
+          '<button id="calendarBtn" class="bridge-btn">\uD83D\uDCC5 \u041e\u0442\u043a\u0440\u044b\u0442\u044c \u043a\u0430\u043b\u0435\u043d\u0434\u0430\u0440\u044c</button>' +
+        '</div>';
+      more.appendChild(extras);
+    }
+
+    // 6) стили слоя совместимости
+    if (!document.getElementById('bridge-style')) {
+      const st = document.createElement('style');
+      st.id = 'bridge-style';
+      st.textContent =
+        '.particle-layer{position:fixed;inset:0;pointer-events:none;z-index:900;overflow:hidden}' +
+        '.crystals-box{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:800;color:#a78bfa;margin-left:10px}' +
+        '.bridge-box{display:block}' +
+        '.my-code{font-family:monospace;font-size:16px;font-weight:900;color:#fbbf24;text-align:center;padding:10px;border:2px dashed #fbbf24;border-radius:12px;margin-bottom:10px;letter-spacing:1px}' +
+        '.bridge-card{border:2px solid #4f46e5;border-radius:14px;padding:12px;margin-bottom:12px;background:rgba(79,70,229,.10)}' +
+        '.bridge-card h3{font-size:14px;margin-bottom:8px;color:#a78bfa}' +
+        '.bridge-row{display:flex;justify-content:space-between;font-size:12px;color:#cbd5e1;margin-bottom:8px}' +
+        '.bridge-btn{width:100%;padding:11px;border-radius:10px;border:none;background:#a78bfa;color:#000;font-weight:800;font-size:14px;cursor:pointer;margin-top:6px}' +
+        '#simonStatus{color:#fbbf24;font-weight:800}';
+      document.head.appendChild(st);
+    }
+  }
+
+  // Вызываем сразу: DOM уже готов (мы внутри DOMContentLoaded)
+  bridgeDom();
+
+  /* --------------------------------------------------------------------------
+     Привязки «моста»: кнопки старой шапки + глобальные функции для inline onclick
+     Вызывается в самом конце, когда все части уже инициализированы.
+     -------------------------------------------------------------------------- */
+  function bridgeBindings() {
+    // Звук в шапке
+    const sound = document.getElementById('soundToggle');
+    if (sound) {
+      sound.textContent = state.settings.sound ? '\uD83D\uDD0A' : '\uD83D\uDD07';
+      sound.addEventListener('click', function () {
+        if (typeof toggleSetting === 'function') toggleSetting('sound');
+        sound.textContent = state.settings.sound ? '\uD83D\uDD0A' : '\uD83D\uDD07';
+      });
+    }
+
+    // «+» в шапке → магазин
+    const plus = document.getElementById('buyCoinsHeader');
+    if (plus) plus.addEventListener('click', function () {
+      if (typeof switchTab === 'function') switchTab('shop');
+    });
+
+    // Кнопка календаря
+    const calBtn = document.getElementById('calendarBtn');
+    if (calBtn) calBtn.addEventListener('click', function () {
+      const m = document.getElementById('calendarModal');
+      if (m) m.classList.remove('hidden');
+    });
+
+    // Функции для inline onclick из старого HTML (в модуле их нет в window)
+    window.closeModal = function (id) {
+      const m = document.getElementById(id);
+      if (m) m.classList.add('hidden');
+    };
+    window.closeThankYou = function () {
+      const s = document.getElementById('thankYouScreen');
+      if (s) s.classList.add('hidden');
+    };
+    window.mockBuy = function () {
+      if (typeof showToast === 'function') {
+        showToast('\uD83D\uDC8E \u041f\u043e\u043a\u0443\u043f\u043a\u0430 \u043c\u043e\u043d\u0435\u0442 \u043f\u043e\u044f\u0432\u0438\u0442\u0441\u044f \u043f\u043e\u0441\u043b\u0435 \u0432\u044b\u0445\u043e\u0434\u0430 \u0432 Google Play');
+      }
+    };
+
+    // Панели: в старом CSS не было правила .active — включаем принудительно
+    document.querySelectorAll('[data-panel]').forEach(function (p) {
+      p.classList.toggle('active', p.dataset.panel === currentTab);
+    });
+    document.querySelectorAll('[data-tab]').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.tab === currentTab);
+    });
+
+    const ver = document.getElementById('appVersionEl');
+    if (ver) ver.textContent = 'v16.0a OPTIMIZED';
+  }
+
+  /* ==========================================================================
      ЧАСТЬ 2 из 6 — v16.0a OPTIMIZED
      Содержание:
        2.0  Мелкие хелперы ($, setText, fmt, clamp)
@@ -517,7 +699,9 @@ document.addEventListener("DOMContentLoaded", () => {  /* ======================
      2.0 МЕЛКИЕ ХЕЛПЕРЫ
      setText/setHTML не падают, если элемента нет — это защита от опечаток в id.
      -------------------------------------------------------------------------- */
-  const $ = (id) => document.getElementById(id);
+  const $ = (id) => document.getElementById(id)
+    || (ID_ALIASES[id] ? document.getElementById(ID_ALIASES[id]) : null)
+    || (id === 'game' ? document.body : null);
 
   function setText(id, value) {
     const el = $(id);
@@ -2139,6 +2323,10 @@ document.addEventListener("DOMContentLoaded", () => {  /* ======================
   function showLogin() {
     const screen = $('loginScreen');
     if (screen) screen.classList.remove('hidden');
+    // ВАЖНО: убираем заставку, иначе она (z-index 2000) навсегда закрывает
+    // экран входа (z-index 1000). Из-за этого была видна только заставка.
+    const splash = $('splash');
+    if (splash) splash.classList.add('hidden');
   }
 
   // Удаление данных «заброшенного» аккаунта (30 дней без входа)
@@ -6182,11 +6370,12 @@ body.theme-aurora{background:linear-gradient(160deg,#06121e,#0c2436 60%,#040c14)
     // Приветствие
     initFirstRun();
 
-    // Прячем стартовый экран, если игрок уже играл
+    // Прячем стартовый экран ВСЕГДА: игра уже загрузилась.
+    // Если игрок не авторизован — поверх покажется экран входа (showLogin).
     setTimeout(() => {
       const splash = $('splash');
-      if (splash && state.taps > 0) splash.classList.add('hidden');
-    }, 1500);
+      if (splash) splash.classList.add('hidden');
+    }, 1200);
 
     console.log('🎮 Тапалка v16.0a OPTIMIZED — запущена полностью');
     console.log('   Скины:', Object.keys(SKINS).length,
@@ -6197,6 +6386,9 @@ body.theme-aurora{background:linear-gradient(160deg,#06121e,#0c2436 60%,#040c14)
 
   // Запускаем финальную часть
   initPart6();
+
+  // Привязки слоя совместимости
+  bridgeBindings();
 
 
 });   // ← конец document.addEventListener("DOMContentLoaded", () => {
