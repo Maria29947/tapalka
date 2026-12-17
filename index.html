@@ -3136,49 +3136,6 @@ themes.push(
   { id:'pink', name:'Розовая', grad:'linear-gradient(135deg,#500724,#831843,#be185d)', atmo:'#f472b6' },
   { id:'halloween', name:'Хэллоуин', grad:'linear-gradient(135deg,#1c1917,#7c2d12,#ea580c)', atmo:'#fb923c', holiday:'10-31' }
 );
-
-// --- 3. Скин меняет фон автоматически ---
-window.setSkin = function(id) {
-  if (!state.skinsOwned.includes(id)) return;
-  state.skin = id;
-  const sk = skins.find(s => s.id === id);
-  if (sk) {
-    state.selectedSound = sk.sound || 'default';
-    // автоматически ставим тему, привязанную к скину
-    if (sk.theme && state.themesOwned.includes(sk.theme)) {
-      state.theme = sk.theme;
-    } else if (sk.theme) {
-      // если тема ещё не открыта — открываем её автоматически
-      state.themesOwned.push(sk.theme);
-      state.theme = sk.theme;
-    }
-  }
-  applyVisuals();
-  scheduleSave();
-  showToast('Скин: ' + (sk ? sk.name : id));
-  vibrate(10);
-  render();
-};
-
-// --- 4. renderSkinsList: показываем все 30 ---
-window.renderSkinsList = function() {
-  let html = '<div class="card-list">';
-  skins.forEach(s => {
-    const owned = state.skinsOwned.includes(s.id);
-    const active = state.skin === s.id;
-    html += `
-      <div class="card ${!owned ? 'locked' : ''}">
-        <span class="card-ico">${s.ico}</span>
-        <div class="card-info">
-          <div class="card-name">${s.name} ${active ? '✅' : ''}</div>
-          <div class="card-desc">${owned ? s.desc : s.price + ' 🪙'}</div>
-        </div>
-        <button class="card-btn ${owned ? (active ? 'disabled' : '') : 'buy'}" data-skin="${s.id}">${owned ? (active ? 'Выбран' : 'Выбрать') : 'Купить'}</button>
-      </div>`;
-  });
-  html += '</div>';
-  return html;
-};
 </script>
 </body>
 </html>
