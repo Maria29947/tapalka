@@ -2574,6 +2574,7 @@ function setupMore() {
     else if (kind === 'leaderboard') { openModal('modalLeaderboard'); subscribeLeaderboard(); }
     else if (kind === 'stats') { openModal('modalStats'); renderStats(); }
     else if (kind === 'pets') { openModal('modalPets'); renderPets(); }
+    else if (kind === 'boss') { closeAllModals(); (window.startBossFight || startBossFight)(); }
     else if (kind === 'prestige') { openModal('modalPrestige'); renderPrestigeModal(); }
     else if (kind === 'newyear') { openModal('modalNewYear'); openNewYearModal(); }
   });
