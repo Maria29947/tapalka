@@ -227,6 +227,13 @@ body {
 </div>
 
 <script type="module">
+  // ВРЕМЕННО: показываем ошибки на экране
+window.addEventListener('error', (e) => {
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#b00;color:#fff;padding:12px;font:14px monospace;white-space:pre-wrap;';
+  box.textContent = 'ОШИБКА: ' + e.message + '\nстрока: ' + e.lineno + '\nфайл: ' + (e.filename || '').split('/').pop();
+  document.body.appendChild(box);
+});
 // ⚠️ НЕ ЗАКРЫВАЙ ЭТОТ <script> — он закроется только в Части 8.
 // Сюда пойдут Части 2–8, всё подряд.
   // ============================================================
