@@ -2047,3 +2047,409 @@ function applyOfflineIncome() {
     showToast('💤 Оффлайн-доход: +' + fmt(income));
   }
     }
+  // ============================================================
+// ЧАСТЬ 8: Боссы, квесты, достижения, календарь,
+// подарок 31 дек, мини-игры (шарики/тир/Саймон)
+// ============================================================
+
+// --- БОССЫ ---
+let bossActive = false;
+let bossCurrent = null;
+let bossHp = 0;
+let bossTimer = null;
+let bossTimeLeft = 0;
+
+function startBossFight() {
+  if (bossActive) return;
+  const b = bosses[state.bossLevel || 0];
+  if (!b) { showToast('Все боссы побеждены!'); return; }
+  bossActive = true;
+  bossCurrent = b;
+  bossHp = b.hp;
+  bossTimeLeft = b.time;
+  const panel = document.getElementById('bossPanel');
+  const nameEl = document.getElementById('bossName');
+  const fillEl = document.getElementById('bossHpFill');
+  const timerEl = document.getElementById('bossTimer');
+  if (panel) panel.classList.add('show');
+  if (nameEl) nameEl.textContent = b.ico + ' ' + b.name;
+  if (fillEl) fillEl.style.width = '100%';
+  if (timerEl) timerEl.textContent = '⏱ ' + bossTimeLeft + 'с';
+
+  clearInterval(bossTimer);
+  bossTimer = setInterval(() => {
+    if (!bossActive) return;
+    bossTimeLeft--;
+    if (timerEl) timerEl.textContent = '⏱ ' + Math.max(0, bossTimeLeft) + 'с';
+    if (bossTimeLeft <= 0) endBossFight(false);
+  }, 1000);
+}
+function damageBoss(amount) {
+  if (!bossActive) return;
+  bossHp -= amount;
+  const fillEl = document.getElementById('bossHpFill');
+  if (fillEl) fillEl.style.width = Math.max(0, (bossHp / bossCurrent.hp) * 100) + '%';
+  if (bossHp <= 0) endBossFight(true);
+}
+function endBossFight(win) {
+  bossActive = false;
+  clearInterval(bossTimer);
+  const panel = document.getElementById('bossPanel');
+  if (panel) panel.classList.remove('show');
+  if (win && bossCurrent) {
+    state.coins += bossCurrent.reward;
+    state.totalCoins += bossCurrent.reward;
+    state.bossDefeated = (state.bossDefeated || 0) + 1;
+    state.bossLevel = (state.bossLevel || 0) + 1;
+    showToast('🏆 ' + t('bossWin') + ' +' + fmt(bossCurrent.reward));
+    playSound(880, 0.2, 'triangle', 0.25);
+    vibrate(40);
+  } else {
+    showToast('😢 ' + t('bossLose'));
+  }
+  scheduleSave();
+  renderLight();
+  checkAchievements();
+}
+
+// ============================================================
+// КВЕСТЫ
+// ============================================================
+function generateQuests() {
+  const today = todayStr();
+  if (state.questsDate === today && state.quests.length) return;
+  state.questsDate = today;
+  state.quests = questTemplates.map(q => ({ ...q, progress: 0, claimed: false }));
+  scheduleSave();
+  renderQuests();
+}
+function checkQuests(type, amount) {
+  if (!state.quests || !state.quests.length) return;
+  let changed = false;
+  state.quests.forEach(q => {
+    if (q.claimed) return;
+    if (q.type === type) {
+      q.progress = (q.progress || 0) + amount;
+      changed = true;
+    }
+  });
+  if (changed) scheduleSave();
+  renderQuests();
+}
+function claimQuest(id) {
+  const q = state.quests.find(x => x.id === id);
+  if (!q || q.claimed) return;
+  if ((q.progress || 0) < q.target) return;
+  q.claimed = true;
+  state.gems += q.reward;
+  showToast('📜 Квест выполнен: +' + q.reward + ' 💎');
+  playSound(800, 0.15, 'triangle', 0.2);
+  vibrate(15);
+  scheduleSave();
+  renderQuests();
+  renderLight();
+}
+function renderQuests() {
+  const box = document.getElementById('questsContent');
+  if (!box) return;
+  if (!state.quests || !state.quests.length) {
+    box.innerHTML = '<div class="card-desc">Квесты появятся позже.</div>';
+    return;
+  }
+  let html = '<div class="card-list">';
+  state.quests.forEach(q => {
+    const done = (q.progress || 0) >= q.target;
+    const pct = Math.min(100, ((q.progress || 0) / q.target) * 100);
+    html += `
+      <div class="card">
+        <span class="card-ico">📜</span>
+        <div class="card-info">
+          <div class="card-name">${q.desc}</div>
+          <div class="card-desc">${q.progress || 0} / ${q.target} • Награда: ${q.reward} 💎</div>
+          <div style="height:6px;background:rgba(255,255,255,.1);border-radius:3px;margin-top:4px;overflow:hidden">
+            <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#a78bfa,#60a5fa)"></div>
+          </div>
+        </div>
+        <button class="card-btn ${q.claimed ? 'disabled' : (done ? 'buy' : 'disabled')}" data-quest="${q.id}">${q.claimed ? 'Забрано' : (done ? 'Забрать' : 'В процессе')}</button>
+      </div>`;
+  });
+  html += '</div>';
+  box.innerHTML = html;
+}
+
+// ============================================================
+// ДОСТИЖЕНИЯ
+// ============================================================
+function checkAchievements() {
+  if (!state.achievements) state.achievements = {};
+  let unlocked = false;
+  achievements.forEach(a => {
+    if (state.achievements[a.id]) return;
+    let val = 0;
+    if (['ach1','ach2','ach3','ach4','ach5'].includes(a.id)) val = state.taps;
+    else if (['ach6','ach7','ach8','ach9'].includes(a.id)) val = state.level;
+    else if (a.id === 'ach10' || a.id === 'ach11') val = state.skinsOwned.length;
+    else if (a.id === 'ach12' || a.id === 'ach13') val = state.themesOwned.length;
+    else if (a.id === 'ach14' || a.id === 'ach15') val = state.bossDefeated || 0;
+    else if (a.id === 'ach16') val = state.comboMax || 0;
+    else if (a.id === 'ach17') val = state.taps > 0 ? 1 : 0;
+    else if (a.id === 'ach18') val = state.minigamesPlayed || 0;
+    else if (a.id === 'ach19') val = state.simonBest || 0;
+    else if (a.id === 'ach20') val = state.targetBest || 0;
+    else if (a.id === 'ach21') val = state.balloonBest || 0;
+    else if (a.id === 'ach22') val = state.wheelSpins || 0;
+    else if (a.id === 'ach23') val = state.craftsDone || 0;
+    else if (a.id === 'ach24') val = state.prestige || 0;
+    else if (a.id === 'ach25') val = state.petsOwned.length;
+    else if (a.id === 'ach26') val = state.chestsOpened || 0;
+    else if (a.id === 'ach27') val = state.rouletteSpins || 0;
+
+    if (val >= a.target) {
+      state.achievements[a.id] = Date.now();
+      state.coins += a.reward;
+      state.totalCoins += a.reward;
+      showToast('🏆 ' + a.name + ' (+' + a.reward + ' 🪙)');
+      playSound(900, 0.15, 'triangle', 0.2);
+      unlocked = true;
+    }
+  });
+  if (unlocked) { scheduleSave(); renderLight(); }
+}
+function renderAchievements() {
+  const box = document.getElementById('achContent');
+  if (!box) return;
+  let html = '<div class="card-list">';
+  achievements.forEach(a => {
+    const done = !!(state.achievements && state.achievements[a.id]);
+    html += `
+      <div class="card ${!done ? 'locked' : ''}">
+        <span class="card-ico">${a.ico}</span>
+        <div class="card-info">
+          <div class="card-name">${a.name} ${done ? '✅' : ''}</div>
+          <div class="card-desc">${a.desc} • +${a.reward} 🪙</div>
+        </div>
+      </div>`;
+  });
+  html += '</div>';
+  box.innerHTML = html;
+}
+
+// ============================================================
+// КАЛЕНДАРЬ
+// ============================================================
+function checkDaily() {
+  const today = todayStr();
+  if (state.lastDaily === today) return;
+  state.streak = (state.streak || 0) + 1;
+  if (state.streak > 7) state.streak = 1;
+  state.lastDaily = today;
+  scheduleSave();
+}
+function openCalendar() {
+  const box = document.getElementById('calContent');
+  if (!box) return;
+  const today = todayStr();
+  let html = '<div class="cal-grid">';
+  calendarRewards.forEach(r => {
+    const claimed = r.day <= (state.lastDaily === today ? state.streak : 0);
+    const isToday = r.day === state.streak && !claimed;
+    html += `<div class="cal-day ${claimed ? 'claimed' : ''} ${isToday ? 'today' : ''}">${r.reward}${r.gem ? '💎' : '🪙'}</div>`;
+  });
+  html += '</div>';
+  html += `<button class="login-btn" id="calClaimBtn" style="margin-top:14px" ${state.lastDaily === today ? 'disabled' : ''}>${state.lastDaily === today ? t('dailyAlready') : 'Забрать награду'}</button>`;
+  box.innerHTML = html;
+  const btn = document.getElementById('calClaimBtn');
+  if (btn) btn.onclick = claimDaily;
+}
+function claimDaily() {
+  const today = todayStr();
+  if (state.lastDaily === today) { showToast(t('dailyAlready')); return; }
+  const reward = calendarRewards.find(r => r.day === state.streak) || calendarRewards[0];
+  state.coins += reward.reward;
+  state.totalCoins += reward.reward;
+  if (reward.gem) state.gems += reward.gem;
+  state.lastDaily = today;
+  showToast('📅 Награда: +' + reward.reward + ' 🪙' + (reward.gem ? ' +' + reward.gem + ' 💎' : ''));
+  playSound(800, 0.15, 'triangle', 0.2);
+  scheduleSave();
+  renderLight();
+  openCalendar();
+}
+
+// ============================================================
+// ПОДАРОК 31 ДЕКАБРЯ
+// ============================================================
+function claimNewYearGift() {
+  const now = new Date();
+  const isNY = now.getMonth() === 11 && now.getDate() === 31;
+  if (!isNY) { showToast('Подарок только 31 декабря'); return; }
+  if (state.newYearGiftGiven) { showToast('Уже получено'); return; }
+  state.newYearGiftGiven = true;
+  state.coins += 1000;
+  state.totalCoins += 1000;
+  state.gems += 10;
+  showToast('🎁 Новогодний подарок: +1000 🪙 +10 💎');
+  playSound(1000, 0.3, 'triangle', 0.25);
+  scheduleSave();
+  renderLight();
+}
+
+// ============================================================
+// МИНИ-ИГРЫ: ШАРИКИ / ТИР (раздельные таймеры)
+// ============================================================
+let balloonTimer = null;
+let targetTimer = null;
+let mgScore = 0;
+let mgTimeLeft = 0;
+let mgMode = 'balloon';
+
+function startBalloonGame(mode = 'balloon') {
+  mgMode = mode;
+  const overlay = document.getElementById('minigameOverlay');
+  const title = document.getElementById('mgTitle');
+  const area = document.getElementById('mgArea');
+  const info = document.getElementById('mgInfo');
+  if (!overlay || !area) return;
+  overlay.classList.add('open');
+  if (title) title.textContent = mode === 'balloon' ? '🎈 Шарики' : '🎯 Тир';
+  area.innerHTML = '';
+  mgScore = 0;
+  mgTimeLeft = 15;
+  if (info) info.textContent = 'Счёт: 0 • Время: 15с';
+
+  const spawn = () => {
+    if (mgScore >= 100 || mgTimeLeft <= 0) return;
+    const el = document.createElement('div');
+    el.className = 'mg-target';
+    el.textContent = mode === 'balloon' ? '🎈' : '🎯';
+    el.style.left = rnd(5, 80) + '%';
+    el.style.top = rnd(5, 80) + '%';
+    el.onclick = () => {
+      mgScore++;
+      if (info) info.textContent = 'Счёт: ' + mgScore + ' • Время: ' + mgTimeLeft + 'с';
+      playSound(700, 0.08, 'triangle', 0.2);
+      vibrate(10);
+      el.remove();
+      if (mgScore >= 100) finishMinigame();
+    };
+    area.appendChild(el);
+    setTimeout(() => { if (el.parentNode) el.remove(); }, 1200);
+  };
+
+  clearInterval(balloonTimer);
+  clearInterval(targetTimer);
+  const spawnInt = mode === 'balloon' ? 500 : 350;
+  balloonTimer = setInterval(spawn, spawnInt);
+  targetTimer = setInterval(() => {
+    mgTimeLeft--;
+    if (info) info.textContent = 'Счёт: ' + mgScore + ' • Время: ' + Math.max(0, mgTimeLeft) + 'с';
+    if (mgTimeLeft <= 0) finishMinigame();
+  }, 1000);
+}
+function finishMinigame() {
+  clearInterval(balloonTimer);
+  clearInterval(targetTimer);
+  balloonTimer = null;
+  targetTimer = null;
+  const overlay = document.getElementById('minigameOverlay');
+  if (overlay) overlay.classList.remove('open');
+  state.minigamesPlayed = (state.minigamesPlayed || 0) + 1;
+  if (mgMode === 'balloon') {
+    state.balloonBest = Math.max(state.balloonBest || 0, mgScore);
+    state.lastBalloonGame = Date.now();
+  } else {
+    state.targetBest = Math.max(state.targetBest || 0, mgScore);
+    state.lastTargetGame = Date.now();
+  }
+  const reward = mgScore * 5;
+  state.coins += reward;
+  state.totalCoins += reward;
+  showToast('🎮 Мини-игра: ' + mgScore + ' очков, +' + fmt(reward) + ' 🪙');
+  playSound(880, 0.2, 'triangle', 0.2);
+  scheduleSave();
+  renderLight();
+  checkAchievements();
+  checkQuests('minigame', 1);
+}
+
+// ============================================================
+// САЙМОН
+// ============================================================
+let simonSeq = [];
+let simonInput = [];
+let simonPlaying = false;
+let simonRound = 0;
+
+function startSimon() {
+  const overlay = document.getElementById('minigameOverlay');
+  const title = document.getElementById('mgTitle');
+  const area = document.getElementById('mgArea');
+  const info = document.getElementById('mgInfo');
+  if (!overlay || !area) return;
+  overlay.classList.add('open');
+  if (title) title.textContent = '🧠 Саймон';
+  area.innerHTML = '<div id="simonArea"><button class="simon-btn green" data-simon="0"></button><button class="simon-btn red" data-simon="1"></button><button class="simon-btn blue" data-simon="2"></button><button class="simon-btn yellow" data-simon="3"></button></div>';
+  if (info) info.textContent = 'Запомни последовательность';
+  simonSeq = [];
+  simonInput = [];
+  simonRound = 0;
+  simonPlaying = false;
+  area.querySelectorAll('.simon-btn').forEach(btn => {
+    btn.onclick = () => checkSimonInput(parseInt(btn.dataset.simon));
+  });
+  nextSimonRound();
+}
+function nextSimonRound() {
+  simonRound++;
+  simonSeq = [];
+  simonInput = [];
+  const len = Math.min(simonRound + 1, 8);
+  for (let i = 0; i < len; i++) simonSeq.push(Math.floor(Math.random() * 4));
+  const info = document.getElementById('mgInfo');
+  if (info) info.textContent = 'Раунд ' + simonRound + ' • Повтори!';
+  simonPlaying = true;
+  playSimonSequence();
+}
+function playSimonSequence() {
+  const btns = document.querySelectorAll('#simonArea .simon-btn');
+  let i = 0;
+  const timer = setInterval(() => {
+    if (i >= simonSeq.length) { clearInterval(timer); simonPlaying = false; return; }
+    const idx = simonSeq[i];
+    const btn = btns[idx];
+    if (btn) {
+      btn.classList.add('flash');
+      playSound([440, 550, 660, 770][idx], 0.15, 'sine', 0.2);
+      setTimeout(() => btn.classList.remove('flash'), 250);
+    }
+    i++;
+  }, 500);
+}
+function checkSimonInput(val) {
+  if (simonPlaying) return;
+  simonInput.push(val);
+  const idx = simonInput.length - 1;
+  if (simonInput[idx] !== simonSeq[idx]) {
+    state.simonBest = Math.max(state.simonBest || 0, simonRound - 1);
+    showToast('❌ Ошибка! Раунд ' + (simonRound - 1));
+    finishSimon();
+    return;
+  }
+  if (simonInput.length === simonSeq.length) {
+    state.simonBest = Math.max(state.simonBest || 0, simonRound);
+    setTimeout(nextSimonRound, 500);
+  }
+}
+function finishSimon() {
+  const overlay = document.getElementById('minigameOverlay');
+  if (overlay) overlay.classList.remove('open');
+  state.minigamesPlayed = (state.minigamesPlayed || 0) + 1;
+  const reward = simonRound * 10;
+  state.coins += reward;
+  state.totalCoins += reward;
+  showToast('🧠 Саймон: раунд ' + simonRound + ', +' + fmt(reward) + ' 🪙');
+  scheduleSave();
+  renderLight();
+  checkAchievements();
+  checkQuests('minigame', 1);
+            }
