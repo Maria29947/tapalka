@@ -2875,7 +2875,7 @@ function initGame() {
   const tapBtn = document.getElementById('tapButton');
   if (tapBtn) {
   tapBtn.addEventListener('click', (e) => {
-    handleTap(e);
+    (window.handleTap || handleTap)(e);
     if (document.getElementById('toast')?.textContent?.includes('КРИТ')) {
       const app = document.getElementById('app');
       if (app) {
