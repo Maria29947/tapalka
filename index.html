@@ -2744,6 +2744,152 @@ function createExtraModals() {
 createExtraModals();
 
 // --- Закрытие тегов (только здесь!) ---
+  // ============================================================
+// ПАТЧ v17.1 — Часть 1: фоновая музыка, звук, дизайн
+// ============================================================
+
+// --- 1. Фоновая музыка (эмбиент-луп через Web Audio) ---
+let bgMusicOn = false;
+let bgMusicTimer = null;
+let bgMusicGain = null;
+
+function startBgMusic() {
+  if (bgMusicOn) return;
+  initAudio();
+  if (!audioCtx) return;
+  bgMusicOn = true;
+  // громкость фона (тихо, чтобы не мешать тапам)
+  try {
+    bgMusicGain = audioCtx.createGain();
+    bgMusicGain.gain.value = 0.04;
+    bgMusicGain.connect(audioCtx.destination);
+  } catch(e) {}
+
+  // простая мелодия (ноты в Гц), зацикленная
+  const notes = [262, 294, 330, 392, 330, 294, 262, 196, 262, 294, 330, 440, 392, 330, 294, 262];
+  let idx = 0;
+  bgMusicTimer = setInterval(() => {
+    if (!bgMusicOn || !audioCtx) return;
+    try {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = notes[idx % notes.length];
+      g.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.04, audioCtx.currentTime + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+      osc.connect(g);
+      g.connect(bgMusicGain || audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.5);
+    } catch(e) {}
+    idx++;
+  }, 500);
+}
+
+function stopBgMusic() {
+  bgMusicOn = false;
+  clearInterval(bgMusicTimer);
+  bgMusicTimer = null;
+}
+
+function toggleBgMusic() {
+  if (bgMusicOn) stopBgMusic();
+  else startBgMusic();
+  showToast('🎵 Музыка: ' + (bgMusicOn ? 'Вкл' : 'Выкл'));
+  scheduleSave();
+}
+
+// --- 2. Разблокировка звука при первом клике в любом месте ---
+document.addEventListener('pointerdown', () => {
+  initAudio();
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+}, { once: false });
+
+// --- 3. Звук при клике по кнопкам (Купить, Выбрать и т.д.) ---
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.card-btn, .login-btn, .nav-btn, .icon-btn');
+  if (btn) {
+    initAudio();
+    playSound(660, 0.05, 'sine', 0.12);
+  }
+});
+
+// --- 4. Красивые частицы-звёзды (обновляем generateAtmosphere) ---
+function generateAtmosphere() {
+  const theme = themes.find(th => th.id === state.theme) || themes[0];
+  if (atmosphereTheme === theme.id) return;
+  atmosphereTheme = theme.id;
+  const box = document.getElementById('atmosphere');
+  if (!box) return;
+  box.innerHTML = '';
+  const count = state.ecoMode ? 12 : 34;
+  const shapes = ['●', '✦', '✧', '★', '·'];
+  for (let i = 0; i < count; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'atmo-dot';
+    const size = rnd(4, 14);
+    dot.style.width = size + 'px';
+    dot.style.height = size + 'px';
+    dot.style.left = rnd(0, 100) + '%';
+    dot.style.bottom = '-20px';
+    dot.style.background = 'transparent';
+    dot.style.color = theme.atmo;
+    dot.style.fontSize = size + 'px';
+    dot.style.display = 'flex';
+    dot.style.alignItems = 'center';
+    dot.style.justifyContent = 'center';
+    dot.textContent = shapes[Math.floor(Math.random() * shapes.length)];
+    dot.style.opacity = rnd(0.15, 0.6);
+    dot.style.animationDuration = rnd(8, 20) + 's';
+    dot.style.animationDelay = rnd(0, 8) + 's';
+    box.appendChild(dot);
+  }
+}
+
+// --- 5. Пульсация кнопки тапа ---
+const tapBtnStyle = document.createElement('style');
+tapBtnStyle.textContent = `
+  @keyframes tapPulse {
+    0%,100% { box-shadow: 0 0 40px rgba(124,58,237,0.6), inset 0 -6px 16px rgba(0,0,0,0.3); }
+    50% { box-shadow: 0 0 70px rgba(167,139,250,0.95), inset 0 -6px 16px rgba(0,0,0,0.3); }
+  }
+  #tapButton { animation: tapPulse 2.2s ease-in-out infinite; }
+  body { transition: background 0.8s ease; }
+  #app { transition: background 0.8s ease; }
+  .card-btn:not(.disabled) { transition: transform 0.1s, box-shadow 0.2s; }
+  .card-btn:not(.disabled):active { transform: scale(0.93); box-shadow: 0 0 14px rgba(124,58,237,0.7); }
+`;
+document.head.appendChild(tapBtnStyle);
+
+// --- 6. Добавляем в настройки кнопку музыки (переопределяем renderSettings) ---
+const _origRenderSettings = renderSettings;
+function renderSettings() {
+  _origRenderSettings();
+  const box = document.getElementById('settingsContent');
+  if (!box) return;
+  const list = box.querySelector('.card-list');
+  if (!list) return;
+  if (document.getElementById('setMusicBtn')) return;
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <span class="card-ico">🎵</span>
+    <div class="card-info">
+      <div class="card-name">Фоновая музыка</div>
+      <div class="card-desc">Тихий эмбиент</div>
+    </div>
+    <button class="card-btn ${bgMusicOn ? 'buy' : 'disabled'}" id="setMusicBtn">${bgMusicOn ? 'Вкл' : 'Выкл'}</button>
+  `;
+  list.insertBefore(card, list.firstChild);
+  document.getElementById('setMusicBtn').onclick = () => {
+    toggleBgMusic();
+    renderSettings();
+  };
+}
+  
 </script>
 </body>
 </html>
