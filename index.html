@@ -2874,6 +2874,36 @@ document.head.appendChild(tapBtnStyle);
   // (в модуле handleTap — это const/function, но playActiveSound вызывается по имени,
   //  так что переопределение сработает, если оно объявлено через function)
 })();
+  // --- Кнопка музыки в настройках (v17.1d, без дублей) ---
+(function addMusicButton() {
+  const observer = new MutationObserver(() => {
+    const box = document.getElementById('settingsContent');
+    if (!box) return;
+    const list = box.querySelector('.card-list');
+    if (!list) return;
+    if (document.getElementById('setMusicBtn')) return;
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <span class="card-ico">🎵</span>
+      <div class="card-info">
+        <div class="card-name">Фоновая музыка</div>
+        <div class="card-desc">Тихий эмбиент</div>
+      </div>
+      <button class="card-btn ${bgMusicOn ? 'buy' : 'disabled'}" id="setMusicBtn">${bgMusicOn ? 'Вкл' : 'Выкл'}</button>
+    `;
+    list.insertBefore(card, list.firstChild);
+    document.getElementById('setMusicBtn').onclick = () => {
+      toggleBgMusic();
+      const btn = document.getElementById('setMusicBtn');
+      if (btn) {
+        btn.textContent = bgMusicOn ? 'Вкл' : 'Выкл';
+        btn.className = 'card-btn ' + (bgMusicOn ? 'buy' : 'disabled');
+      }
+    };
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+})();
 </script>
 </body>
 </html>
