@@ -3484,6 +3484,25 @@ document.addEventListener('click', (e) => {
 
   showToast('✨ Детали добавлены!');
 })();
+  // --- Показ иконки босса на экране (v18.5) ---
+(function showBossSprite() {
+  const origStart = window.startBossFight || startBossFight;
+  window.startBossFight = function() {
+    origStart();
+    const b = bosses[state.bossLevel || 0];
+    let sprite = document.getElementById('bossSprite');
+    if (!sprite) {
+      sprite = document.createElement('div');
+      sprite.id = 'bossSprite';
+      const area = document.getElementById('tapArea');
+      if (area) area.appendChild(sprite);
+    }
+    if (sprite && b) {
+      sprite.textContent = b.ico;
+      sprite.classList.add('show');
+    }
+  };
+})();
 </script>
 </body>
 </html>
