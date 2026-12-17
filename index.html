@@ -2973,6 +2973,55 @@ document.addEventListener('click', (e) => {
     playSound(660, 0.05, 'sine', 0.12);
   }
 });
+  // ============================================================
+// ПАТЧ v18.1: Кнопка «Босс» в «Ещё»
+// ============================================================
+(function addBossCard() {
+  function addCard() {
+    const box = document.getElementById('moreContent');
+    if (!box) return;
+    if (document.getElementById('bossMoreCard')) return;
+    const nextBoss = bosses[state.bossLevel || 0];
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.id = 'bossMoreCard';
+    card.innerHTML = `
+      <span class="card-ico">👹</span>
+      <div class="card-info">
+        <div class="card-name">Босс ${nextBoss ? '— ' + nextBoss.ico + ' ' + nextBoss.name : '(все побеждены)'}</div>
+        <div class="card-desc">${nextBoss ? 'HP: ' + fmt(nextBoss.hp) + ' • Награда: ' + fmt(nextBoss.reward) + ' 🪙' : 'Ты прошёл всех!'}</div>
+      </div>
+      <button class="card-btn buy" id="bossMoreBtn" ${nextBoss ? '' : 'disabled'}>${nextBoss ? 'Начать' : 'Готово'}</button>
+    `;
+    box.appendChild(card);
+    const btn = document.getElementById('bossMoreBtn');
+    if (btn) {
+      btn.onclick = () => {
+        if (!nextBoss) return;
+        closeAllModals();
+        startBossFight();
+      };
+    }
+  }
+
+  // добавляем карточку при открытии «Ещё» (и обновляем после победы)
+  const observer = new MutationObserver(() => {
+    const more = document.getElementById('modalMore');
+    if (more && more.classList.contains('open')) {
+      addCard();
+    }
+  });
+  observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+
+  // также обновляем карточку после победы над боссом
+  const origEndBossFight = endBossFight;
+  endBossFight = function(win) {
+    origEndBossFight(win);
+    const oldCard = document.getElementById('bossMoreCard');
+    if (oldCard) oldCard.remove();
+    addCard();
+  };
+})();
 
 </script>
 </body>
