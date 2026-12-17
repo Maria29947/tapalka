@@ -1327,7 +1327,7 @@ if (calClaimBtn) calClaimBtn.addEventListener("click", () => {
 // МИНИ-ИГРЫ: ШАРИКИ / ТИР / САЙМОН
 // ============================================================
 let balloonMode = "balloons"; // balloons | targets
-window.startBalloonGame = function(mode) {
+ window.startBalloonGame = function(mode) {
   if (balloonGameActive) return;
   const lastKey = mode === "targets" ? "lastTargetGame" : "lastBalloonGame";
   const nameKey = mode === "targets" ? "Тир" : "Шарики";
@@ -1361,7 +1361,7 @@ window.startBalloonGame = function(mode) {
     b.style.top = (100 + Math.random() * (window.innerHeight - 200)) + "px";
     b.addEventListener("pointerdown", (e) => {
       e.stopPropagation();
-      if  (!balloonGameActive) return;
+      if (!balloonGameActive) return;
       balloonCount++;
       state.balloonsPopped = (state.balloonsPopped || 0) + 1;
       if (bs) bs.textContent = LANG[currentLang].balloonPopped + balloonCount;
@@ -1372,6 +1372,7 @@ window.startBalloonGame = function(mode) {
     setTimeout(() => { if (b.parentNode) b.remove(); }, 3000);
   }, 400);
 };
+
 function endBalloonGame() {
   balloonGameActive = false;
   clearInterval(balloonTimerInterval);
