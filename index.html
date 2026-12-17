@@ -1643,23 +1643,47 @@ function renderThemesList() {
     div.innerHTML = `<div>${unlocked?"✅":"🔓"} ${t.name}<br><span style="font-size:10px">Уровень ${t.lvl}</span></div>
       ${unlocked?`<button class="sound-btn" onclick="setTheme('${t.id}')">Выбрать</button>`:""}`;
     list.appendChild(div);
-  });
+  
+// Выбранный звук (по умолчанию — звук текущего скина)
+function getActiveSound() {
+  if (state.selectedSound) return state.selectedSound;
+  const sk = skins.find(s => s.id === state.skin);
+  return sk ? sk.sound : "skin-default";
 }
+window.setSound = function(soundKey) {
+  if (!state.ownedSounds) state.ownedSounds = [];
+  const owned = skins.some(sk => sk.sound === soundKey && state.ownedSkins.includes(sk.id));
+  if (!owned && soundKey !== "skin-default") { showToast("🔒 Звук откроется со скином"); return; }
+  state.selectedSound = soundKey;
+  scheduleSave();
+  renderSoundsList();
+  playSound(soundKey);
+  showToast("🔊 Звук выбран");
+};
 
 function renderSoundsList() {
   const list = $("soundsList"); if (!list) return;
   list.innerHTML = "";
+  const activeSound = getActiveSound();
   const seen = new Set();
   skins.forEach(sk => {
-    if (seen.has(sk.sound)) return; seen.add(sk.sound);
+    if (seen.has(sk.sound)) return;
+    seen.add(sk.sound);
+    const owned = state.ownedSkins.includes(sk.id);
+    const isActive = sk.sound === activeSound;
     const div = document.createElement("div");
-    div.className = "path-item done";
-    div.innerHTML = `<div>🔊 ${sk.name}<br><span style="font-size:10px">Звук скина</span></div>
-      <button class="sound-btn" onclick="playSound('${sk.sound}')">▶</button>`;
+    div.className = "path-item" + (isActive ? " next" : owned ? " done" : " secret");
+    let rightButtons = `<button class="sound-btn" onclick="playSound('${sk.sound}')">▶</button>`;
+    if (owned) {
+      rightButtons = `<div style="display:flex;gap:4px;flex-direction:column;">
+        <button class="sound-btn" onclick="playSound('${sk.sound}')">▶</button>
+        <button class="sound-btn" style="background:${isActive?'#fbbf24':'#34d399'};" onclick="setSound('${sk.sound}')">${isActive ? "✓ Выбран" : "Выбрать"}</button>
+      </div>`;
+    }
+    div.innerHTML = `<div>${owned ? "✅" : "🔒"} ${sk.name} — звук<br><span style="font-size:10px;opacity:.7">${sk.sound}</span></div>${rightButtons}`;
     list.appendChild(div);
   });
 }
-
 function renderThemeButtons() {
   const c = $("themeButtons"); if (!c) return;
   c.innerHTML = "";
