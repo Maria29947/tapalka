@@ -3762,6 +3762,56 @@ document.addEventListener('click', (e) => {
   // --- Тряска экрана при крите (обёртка handleTap) ---
   // (оставляем как было)
 })();
+  // --- Кнопки-образы через JS (v18.7) ---
+(function skinButtonJS() {
+  const skinStyles = {
+    default: 'radial-gradient(circle at 35% 30%,#a78bfa,#7c3aed 60%,#4c1d95)',
+    neon:    'radial-gradient(circle at 35% 30%,#f0abfc,#a21caf 60%,#4a044e)',
+    fire:    'radial-gradient(circle at 35% 30%,#fde047,#f97316 60%,#dc2626)',
+    ice:     'radial-gradient(circle at 35% 30%,#e0f2fe,#38bdf8 60%,#0369a1)',
+    gold:    'radial-gradient(circle at 35% 30%,#fef9c3,#facc15 60%,#b45309)',
+    cosmic:  'radial-gradient(circle at 35% 30%,#c7d2fe,#4338ca 60%,#1e1b4b)',
+    shadow:  'radial-gradient(circle at 35% 30%,#4c1d95,#111827 60%,#000)',
+    rainbow: 'conic-gradient(from 0deg,#ef4444,#f97316,#facc15,#22c55e,#3b82f6,#a855f7,#ef4444)',
+    ocean:   'radial-gradient(circle at 35% 30%,#67e8f9,#0e7490 60%,#164e63)',
+    forest:  'radial-gradient(circle at 35% 30%,#86efac,#15803d 60%,#14532d)',
+    sunset:  'radial-gradient(circle at 35% 30%,#fde68a,#f97316 60%,#7c2d12)',
+    storm:   'radial-gradient(circle at 35% 30%,#cbd5e1,#475569 60%,#0f172a)',
+    mint:    'radial-gradient(circle at 35% 30%,#a7f3d0,#10b981 60%,#064e3b)',
+    candy:   'radial-gradient(circle at 35% 30%,#fbcfe8,#db2777 60%,#831843)',
+    blood:   'radial-gradient(circle at 35% 30%,#fca5a5,#b91c1c 60%,#450a0a)',
+    sand:    'radial-gradient(circle at 35% 30%,#fef08a,#ca8a04 60%,#713f12)',
+    retro:   'radial-gradient(circle at 35% 30%,#fde047,#a16207 60%,#422006)',
+    matrix:  'radial-gradient(circle at 35% 30%,#86efac,#10b981 60%,#022c22)',
+    cyber:   'radial-gradient(circle at 35% 30%,#e879f9,#a21caf 60%,#0f0c29)',
+    royal:   'radial-gradient(circle at 35% 30%,#d8b4fe,#7e22ce 60%,#312e81)',
+    emerald: 'radial-gradient(circle at 35% 30%,#6ee7b7,#059669 60%,#064e3b)',
+    ruby:    'radial-gradient(circle at 35% 30%,#fda4af,#e11d48 60%,#7f1d1d)',
+    sapphire:'radial-gradient(circle at 35% 30%,#93c5fd,#1d4ed8 60%,#1e3a8a)',
+    ember:   'radial-gradient(circle at 35% 30%,#fdba74,#ea580c 60%,#431407)',
+    night:   'radial-gradient(circle at 35% 30%,#64748b,#1e293b 60%,#020617)',
+    purple:  'radial-gradient(circle at 35% 30%,#c084fc,#6d28d9 60%,#2e1065)',
+    blue:    'radial-gradient(circle at 35% 30%,#7dd3fc,#0369a1 60%,#0c4a6e)',
+    green:   'radial-gradient(circle at 35% 30%,#4ade80,#047857 60%,#052e16)',
+    red:     'radial-gradient(circle at 35% 30%,#f87171,#b91c1c 60%,#450a0a)',
+    pink:    'radial-gradient(circle at 35% 30%,#f9a8d4,#be185d 60%,#500724)'
+  };
+  function applySkinBg() {
+    const btn = document.getElementById('tapButton');
+    if (!btn) return;
+    const bg = skinStyles[state.skin] || skinStyles.default;
+    btn.style.background = bg;
+  }
+  // применяем сразу и каждые 1.5 сек
+  applySkinBg();
+  setInterval(applySkinBg, 1500);
+  // при смене скина (обёртка)
+  const origSetSkin = window.setSkin || setSkin;
+  window.setSkin = function(id) {
+    origSetSkin(id);
+    setTimeout(applySkinBg, 50);
+  };
+})();
 </script>
 </body>
 </html>
