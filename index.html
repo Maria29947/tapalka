@@ -790,3 +790,129 @@ function todayStr() {
   const d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
         }
+  // ============================================================
+// ЧАСТЬ 3: Сохранение, синхронизация с Firebase, рендер, XP/уровни
+// ============================================================
+
+const SAVE_KEY = 'tapgame_v18';
+let saveTimer = null;
+let syncTimer = null;
+let renderQueued = false;
+
+// --- Сохранение в localStorage ---
+function saveLocal() {
+  try {
+    state.lastSave = Date.now();
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  } catch(e) { console.warn('saveLocal error', e); }
+}
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveLocal, 300);
+}
+function forceSave() {
+  clearTimeout(saveTimer);
+  saveLocal();
+}
+
+// --- Загрузка из localStorage ---
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    if (data && typeof data === 'object') {
+      state = Object.assign({}, state, data);
+      if (!Array.isArray(state.skinsOwned)) state.skinsOwned = ['default'];
+      if (!Array.isArray(state.themesOwned)) state.themesOwned = ['dark'];
+      if (!Array.isArray(state.quests)) state.quests = [];
+      if (!Array.isArray(state.petsOwned)) state.petsOwned = [];
+      if (!Array.isArray(state.activePets)) state.activePets = [];
+      if (!Array.isArray(state.curses)) state.curses = [];
+      if (!state.achievements) state.achievements = {};
+      if (!state.upgrades) state.upgrades = {};
+      if (!state.skills) state.skills = {};
+      if (!state.resources) state.resources = {};
+      return true;
+    }
+  } catch(e) { console.warn('loadLocal error', e); }
+  return false;
+}
+
+// --- Синхронизация с Firebase ---
+async function syncToFirebase() {
+  try {
+    const user = auth.currentUser;
+    if (!user) return;
+    state.lastActive = Date.now();
+    await set(ref(db, 'users/' + user.uid), {
+      state: state,
+      ts: Date.now()
+    });
+    await set(ref(db, 'leaderboard/' + user.uid), {
+      name: user.email ? user.email.split('@')[0] : 'Игрок',
+      score: Math.floor(state.totalCoins || 0),
+      taps: Math.floor(state.taps || 0),
+      level: state.level || 1,
+      ts: Date.now()
+    });
+  } catch(e) { console.warn('syncToFirebase error', e); }
+}
+function startSyncTimer() {
+  clearInterval(syncTimer);
+  syncTimer = setInterval(syncToFirebase, 30000);
+}
+
+// --- Лёгкий рендер ---
+function renderLight() {
+  const coinsEl = document.getElementById('coinsVal');
+  const gemsEl = document.getElementById('gemsVal');
+  const levelEl = document.getElementById('levelText');
+  const xpEl = document.getElementById('xpText');
+  const fillEl = document.getElementById('levelBarFill');
+  if (coinsEl) coinsEl.textContent = fmt(state.coins);
+  if (gemsEl) gemsEl.textContent = fmt(state.gems);
+  if (levelEl) levelEl.textContent = t('level') + ' ' + state.level;
+  const xpNeed = xpForLevel(state.level);
+  if (xpEl) xpEl.textContent = fmt(state.xp) + ' / ' + fmt(xpNeed) + ' XP';
+  if (fillEl) fillEl.style.width = Math.min(100, (state.xp / xpNeed) * 100) + '%';
+}
+
+// --- Тяжёлый рендер (по активной вкладке) ---
+let activeTab = 'shop';
+function render() {
+  if (renderQueued) return;
+  renderQueued = true;
+  requestAnimationFrame(() => {
+    renderQueued = false;
+    renderLight();
+    switch(activeTab) {
+      case 'shop': renderShop(); break;
+      case 'skills': renderSkills(); break;
+      case 'path': renderPath(); break;
+      case 'quests': renderQuests(); break;
+    }
+  });
+}
+
+// ============================================================
+// XP / УРОВНИ
+// ============================================================
+function xpForLevel(level) {
+  return Math.floor(100 * Math.pow(1.35, level - 1));
+}
+function addXP(amount) {
+  state.xp += amount;
+  while (state.xp >= xpForLevel(state.level)) {
+    state.xp -= xpForLevel(state.level);
+    state.level++;
+    onLevelUp(state.level);
+  }
+  scheduleSave();
+  renderLight();
+}
+function onLevelUp(newLevel) {
+  showToast('🎉 Уровень ' + newLevel + '!');
+  playSound(880, 0.15, 'triangle', 0.2);
+  vibrate(30);
+                         }
