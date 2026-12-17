@@ -1628,15 +1628,19 @@ function renderThemesList() {
   themes.forEach(th => {
     const owned = state.themesOwned.includes(th.id);
     const active = state.theme === th.id;
-    const holiday = th.holiday ? ' 🎉' : '';
+    const req = themeRequirement(th);
+    let status;
+    if (owned) status = active ? 'Выбран' : 'Выбрать';
+    else if (req.type === 'level') status = 'Ур. ' + req.value;
+    else status = 'Престиж ' + req.value + (req.holiday ? ' 🎉' : '');
     html += `
       <div class="card ${!owned ? 'locked' : ''}">
         <span class="card-ico" style="width:34px;height:34px;border-radius:8px;background:${th.grad}"></span>
         <div class="card-info">
-          <div class="card-name">${th.name}${holiday} ${active ? '✅' : ''}</div>
-          <div class="card-desc">${owned ? (th.holiday ? 'Праздничная' : 'Доступна') : th.price + ' 🪙'}</div>
+          <div class="card-name">${th.name}${th.holiday ? ' 🎉' : ''} ${active ? '✅' : ''}</div>
+          <div class="card-desc">${owned ? (th.holiday ? 'Праздничная' : 'Доступна') : status}</div>
         </div>
-        <button class="card-btn ${owned ? (active ? 'disabled' : '') : 'buy'}" data-theme="${th.id}">${owned ? (active ? 'Выбран' : 'Выбрать') : 'Купить'}</button>
+        <button class="card-btn ${owned ? (active ? 'disabled' : '') : 'buy'}" data-theme="${th.id}">${owned ? (active ? 'Выбран' : 'Выбрать') : 'Открыть'}</button>
       </div>`;
   });
   html += '</div>';
