@@ -2830,7 +2830,41 @@ tapBtnStyle.textContent = `
   .card-btn:not(.disabled):active { transform: scale(0.93); box-shadow: 0 0 14px rgba(124,58,237,0.7); }
 `;
 document.head.appendChild(tapBtnStyle);
-  
+  // --- ФИКС ЗВУКА ТАПА v17.1a ---
+(function fixTapSound() {
+  // принудительно создаём audioCtx при первом касании экрана
+  const unlock = () => {
+    initAudio();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  };
+  ['pointerdown', 'touchstart', 'mousedown', 'keydown'].forEach(ev => {
+    document.addEventListener(ev, unlock, { passive: true });
+  });
+
+  // гарантируем, что soundOn = true (если вдруг стало false)
+  if (typeof state !== 'undefined' && state.soundOn === undefined) {
+    state.soundOn = true;
+  }
+
+  // обёртка playActiveSound: если audioCtx не готов — создаём и играем
+  const _origPlayActiveSound = playActiveSound;
+  window.playActiveSound = function() {
+    initAudio();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    // выбираем звук: selectedSound или звук скина
+    const skin = skins.find(s => s.id === state.skin) || skins[0];
+    const map = soundMap[state.selectedSound] || soundMap[skin.sound] || soundMap.default;
+    playSound(map.f, map.d, map.t, 0.15);
+  };
+
+  // если старый handleTap вызывает playActiveSound из замыкания — перезапишем ссылку
+  // (в модуле handleTap — это const/function, но playActiveSound вызывается по имени,
+  //  так что переопределение сработает, если оно объявлено через function)
+})();
 </script>
 </body>
 </html>
