@@ -3059,6 +3059,122 @@ window.buyTheme = buyThemeNew;
     navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('SW error', e));
   }
 })();
+  // ============================================================
+// ПАТЧ v17.4: 30 скинов + 30 тем, скин меняет фон
+// ============================================================
+
+// --- 1. 30 СКИНОВ (кнопки) ---
+skins.length = 0;
+skins.push(
+  { id:'default', name:'Классика', ico:'👆', price:0, sound:'default', theme:'dark', desc:'Стандартная' },
+  { id:'neon', name:'Неон', ico:'💡', price:500, sound:'neon', theme:'cyber', desc:'Яркий неон' },
+  { id:'fire', name:'Пламя', ico:'🔥', price:1000, sound:'fire', theme:'lava', desc:'Огненная' },
+  { id:'ice', name:'Лёд', ico:'❄️', price:1500, sound:'ice', theme:'ice', desc:'Ледяная' },
+  { id:'gold', name:'Золото', ico:'👑', price:3000, sound:'gold', theme:'gold', desc:'Золотая' },
+  { id:'cosmic', name:'Космос', ico:'🌌', price:5000, sound:'cosmic', theme:'cosmos', desc:'Космическая' },
+  { id:'shadow', name:'Тень', ico:'🌑', price:7000, sound:'shadow', theme:'void', desc:'Тёмная' },
+  { id:'rainbow', name:'Радуга', ico:'🌈', price:10000, sound:'rainbow', theme:'aurora', desc:'Радужная' },
+  { id:'ocean', name:'Океан', ico:'🌊', price:12000, sound:'neon', theme:'ocean', desc:'Морская' },
+  { id:'forest', name:'Лес', ico:'🌲', price:14000, sound:'default', theme:'forest', desc:'Лесная' },
+  { id:'sunset', name:'Закат', ico:'🌅', price:16000, sound:'fire', theme:'sunset', desc:'Закатная' },
+  { id:'storm', name:'Гроза', ico:'⛈️', price:18000, sound:'shadow', theme:'storm', desc:'Грозовая' },
+  { id:'mint', name:'Мята', ico:'🌿', price:20000, sound:'ice', theme:'mint', desc:'Мятная' },
+  { id:'candy', name:'Конфета', ico:'🍬', price:22000, sound:'neon', theme:'candy', desc:'Сладкая' },
+  { id:'blood', name:'Кровь', ico:'🩸', price:25000, sound:'fire', theme:'blood', desc:'Кровавая' },
+  { id:'sand', name:'Пустыня', ico:'🏜️', price:28000, sound:'default', theme:'sand', desc:'Пустынная' },
+  { id:'retro', name:'Ретро', ico:'📼', price:30000, sound:'gold', theme:'retro', desc:'Ретро' },
+  { id:'matrix', name:'Матрица', ico:'🟩', price:35000, sound:'cosmic', theme:'matrix', desc:'Матрица' },
+  { id:'cyber', name:'Кибер', ico:'🤖', price:40000, sound:'neon', theme:'cyber', desc:'Кибер' },
+  { id:'royal', name:'Король', ico:'♛', price:45000, sound:'gold', theme:'royal', desc:'Королевская' },
+  { id:'emerald', name:'Изумруд', ico:'💚', price:50000, sound:'default', theme:'emerald', desc:'Изумрудная' },
+  { id:'ruby', name:'Рубин', ico:'❤️', price:55000, sound:'fire', theme:'ruby', desc:'Рубиновая' },
+  { id:'sapphire', name:'Сапфир', ico:'💙', price:60000, sound:'ice', theme:'sapphire', desc:'Сапфировая' },
+  { id:'ember', name:'Угли', ico:'🔥', price:65000, sound:'fire', theme:'ember', desc:'Угли' },
+  { id:'night', name:'Ночь', ico:'🌙', price:70000, sound:'shadow', theme:'night', desc:'Ночная' },
+  { id:'purple', name:'Фиолет', ico:'💜', price:75000, sound:'neon', theme:'purple', desc:'Фиолетовая' },
+  { id:'blue', name:'Синяя', ico:'💙', price:80000, sound:'ice', theme:'blue', desc:'Синяя' },
+  { id:'green', name:'Зелёная', ico:'💚', price:85000, sound:'default', theme:'green', desc:'Зелёная' },
+  { id:'red', name:'Красная', ico:'❤️', price:90000, sound:'fire', theme:'red', desc:'Красная' },
+  { id:'pink', name:'Розовая', ico:'💗', price:100000, sound:'neon', theme:'pink', desc:'Розовая' }
+);
+
+// --- 2. 30 ТЕМ (фоны) ---
+themes.length = 0;
+themes.push(
+  { id:'dark', name:'Тёмная', grad:'linear-gradient(135deg,#0f0c29,#1e1b4b,#302b63)', atmo:'#8b5cf6' },
+  { id:'cyber', name:'Кибер', grad:'linear-gradient(135deg,#0f0c29,#4a044e,#a21caf)', atmo:'#e879f9' },
+  { id:'lava', name:'Лава', grad:'linear-gradient(135deg,#7f1d1d,#dc2626,#f97316)', atmo:'#fca5a5' },
+  { id:'ice', name:'Лёд', grad:'linear-gradient(135deg,#0c4a6e,#0284c7,#7dd3fc)', atmo:'#bae6fd' },
+  { id:'gold', name:'Золото', grad:'linear-gradient(135deg,#451a03,#78350f,#b45309)', atmo:'#fbbf24' },
+  { id:'cosmos', name:'Космос', grad:'linear-gradient(135deg,#1e1b4b,#312e81,#4338ca)', atmo:'#818cf8' },
+  { id:'void', name:'Пустота', grad:'linear-gradient(135deg,#000000,#111827,#1f2937)', atmo:'#9ca3af' },
+  { id:'aurora', name:'Аврора', grad:'linear-gradient(135deg,#0f172a,#1d4ed8,#10b981)', atmo:'#5eead4' },
+  { id:'ocean', name:'Океан', grad:'linear-gradient(135deg,#164e63,#0e7490,#06b6d4)', atmo:'#67e8f9' },
+  { id:'forest', name:'Лес', grad:'linear-gradient(135deg,#14532d,#166534,#15803d)', atmo:'#4ade80' },
+  { id:'sunset', name:'Закат', grad:'linear-gradient(135deg,#7c2d12,#c2410c,#f97316)', atmo:'#fb923c' },
+  { id:'storm', name:'Гроза', grad:'linear-gradient(135deg,#1e293b,#334155,#64748b)', atmo:'#cbd5e1' },
+  { id:'mint', name:'Мята', grad:'linear-gradient(135deg,#064e3b,#059669,#6ee7b7)', atmo:'#a7f3d0' },
+  { id:'candy', name:'Конфета', grad:'linear-gradient(135deg,#831843,#db2777,#f9a8d4)', atmo:'#fbcfe8' },
+  { id:'blood', name:'Кровь', grad:'linear-gradient(135deg,#450a0a,#991b1b,#ef4444)', atmo:'#fca5a5' },
+  { id:'sand', name:'Пустыня', grad:'linear-gradient(135deg,#713f12,#a16207,#facc15)', atmo:'#fde68a' },
+  { id:'retro', name:'Ретро', grad:'linear-gradient(135deg,#422006,#854d0e,#eab308)', atmo:'#fde047' },
+  { id:'matrix', name:'Матрица', grad:'linear-gradient(135deg,#022c22,#064e3b,#10b981)', atmo:'#6ee7b7' },
+  { id:'royal', name:'Король', grad:'linear-gradient(135deg,#312e81,#5b21b6,#7e22ce)', atmo:'#d8b4fe' },
+  { id:'emerald', name:'Изумруд', grad:'linear-gradient(135deg,#064e3b,#047857,#10b981)', atmo:'#6ee7b7' },
+  { id:'ruby', name:'Рубин', grad:'linear-gradient(135deg,#7f1d1d,#b91c1c,#e11d48)', atmo:'#fb7185' },
+  { id:'sapphire', name:'Сапфир', grad:'linear-gradient(135deg,#1e3a8a,#1d4ed8,#3b82f6)', atmo:'#93c5fd' },
+  { id:'ember', name:'Угли', grad:'linear-gradient(135deg,#431407,#9a3412,#ea580c)', atmo:'#fdba74' },
+  { id:'night', name:'Ночь', grad:'linear-gradient(135deg,#020617,#0f172a,#1e293b)', atmo:'#64748b' },
+  { id:'purple', name:'Фиолет', grad:'linear-gradient(135deg,#2e1065,#4c1d95,#6d28d9)', atmo:'#c084fc' },
+  { id:'blue', name:'Синяя', grad:'linear-gradient(135deg,#0c4a6e,#075985,#0369a1)', atmo:'#38bdf8' },
+  { id:'green', name:'Зелёная', grad:'linear-gradient(135deg,#052e16,#065f46,#047857)', atmo:'#34d399' },
+  { id:'red', name:'Красная', grad:'linear-gradient(135deg,#450a0a,#7f1d1d,#b91c1c)', atmo:'#f87171' },
+  { id:'pink', name:'Розовая', grad:'linear-gradient(135deg,#500724,#831843,#be185d)', atmo:'#f472b6' },
+  { id:'halloween', name:'Хэллоуин', grad:'linear-gradient(135deg,#1c1917,#7c2d12,#ea580c)', atmo:'#fb923c', holiday:'10-31' }
+);
+
+// --- 3. Скин меняет фон автоматически ---
+window.setSkin = function(id) {
+  if (!state.skinsOwned.includes(id)) return;
+  state.skin = id;
+  const sk = skins.find(s => s.id === id);
+  if (sk) {
+    state.selectedSound = sk.sound || 'default';
+    // автоматически ставим тему, привязанную к скину
+    if (sk.theme && state.themesOwned.includes(sk.theme)) {
+      state.theme = sk.theme;
+    } else if (sk.theme) {
+      // если тема ещё не открыта — открываем её автоматически
+      state.themesOwned.push(sk.theme);
+      state.theme = sk.theme;
+    }
+  }
+  applyVisuals();
+  scheduleSave();
+  showToast('Скин: ' + (sk ? sk.name : id));
+  vibrate(10);
+  render();
+};
+
+// --- 4. renderSkinsList: показываем все 30 ---
+window.renderSkinsList = function() {
+  let html = '<div class="card-list">';
+  skins.forEach(s => {
+    const owned = state.skinsOwned.includes(s.id);
+    const active = state.skin === s.id;
+    html += `
+      <div class="card ${!owned ? 'locked' : ''}">
+        <span class="card-ico">${s.ico}</span>
+        <div class="card-info">
+          <div class="card-name">${s.name} ${active ? '✅' : ''}</div>
+          <div class="card-desc">${owned ? s.desc : s.price + ' 🪙'}</div>
+        </div>
+        <button class="card-btn ${owned ? (active ? 'disabled' : '') : 'buy'}" data-skin="${s.id}">${owned ? (active ? 'Выбран' : 'Выбрать') : 'Купить'}</button>
+      </div>`;
+  });
+  html += '</div>';
+  return html;
+};
 </script>
 </body>
 </html>
