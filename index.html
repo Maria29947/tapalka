@@ -2830,32 +2830,6 @@ tapBtnStyle.textContent = `
   .card-btn:not(.disabled):active { transform: scale(0.93); box-shadow: 0 0 14px rgba(124,58,237,0.7); }
 `;
 document.head.appendChild(tapBtnStyle);
-
-// --- 6. Добавляем в настройки кнопку музыки (переопределяем renderSettings) ---
-const _origRenderSettings = renderSettings;
-function renderSettings() {
-  _origRenderSettings();
-  const box = document.getElementById('settingsContent');
-  if (!box) return;
-  const list = box.querySelector('.card-list');
-  if (!list) return;
-  if (document.getElementById('setMusicBtn')) return;
-  const card = document.createElement('div');
-  card.className = 'card';
-  card.innerHTML = `
-    <span class="card-ico">🎵</span>
-    <div class="card-info">
-      <div class="card-name">Фоновая музыка</div>
-      <div class="card-desc">Тихий эмбиент</div>
-    </div>
-    <button class="card-btn ${bgMusicOn ? 'buy' : 'disabled'}" id="setMusicBtn">${bgMusicOn ? 'Вкл' : 'Выкл'}</button>
-  `;
-  list.insertBefore(card, list.firstChild);
-  document.getElementById('setMusicBtn').onclick = () => {
-    toggleBgMusic();
-    renderSettings();
-  };
-}
   
 </script>
 </body>
