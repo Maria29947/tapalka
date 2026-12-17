@@ -2874,20 +2874,23 @@ function initGame() {
   // кнопка тапа
   const tapBtn = document.getElementById('tapButton');
   if (tapBtn) {
+  tapBtn.addEventListener('click', (e) => {
     handleTap(e);
-if (document.getElementById('toast')?.textContent?.includes('КРИТ')) {
-  const app = document.getElementById('app');
-  if (app) {
-    app.classList.remove('screen-shake');
-    void app.offsetWidth;
-    app.classList.add('screen-shake');
-    setTimeout(() => app.classList.remove('screen-shake'), 300);
-  }
-}
-    tapBtn.addEventListener('touchstart', () => { startHold(); }, { passive: true });
-    tapBtn.addEventListener('touchend', () => { stopHold(); }, { passive: true });
-    tapBtn.addEventListener('mousedown', startHold);
-    tapBtn.addEventListener('mouseup', stopHold);
+    if (document.getElementById('toast')?.textContent?.includes('КРИТ')) {
+      const app = document.getElementById('app');
+      if (app) {
+        app.classList.remove('screen-shake');
+        void app.offsetWidth;
+        app.classList.add('screen-shake');
+        setTimeout(() => app.classList.remove('screen-shake'), 300);
+      }
+    }
+    if (bossActive) (window.damageBoss || damageBoss)(getEffectivePerTap());
+  });
+  tapBtn.addEventListener('touchstart', () => { startHold(); }, { passive: true });
+  tapBtn.addEventListener('touchend', () => { stopHold(); }, { passive: true });
+  tapBtn.addEventListener('mousedown', startHold);
+  tapBtn.addEventListener('mouseup', stopHold);
   }
 
   // настройки
