@@ -3005,7 +3005,7 @@ document.addEventListener('click', (e) => {
       btn.onclick = () => {
         if (!nextBoss) return;
         closeAllModals();
-        startBossFight();
+        (window.startBossFight || startBossFight)();
       };
     }
   }
@@ -3151,7 +3151,156 @@ document.addEventListener('click', (e) => {
 
   showToast('🎨 Дизайн обновлён!');
 })();
+// ============================================================
+// ПАТЧ v18.3: Босс-дизайн
+// ============================================================
+(function bossDesignPatch() {
+  // --- 1. Новый CSS для панели босса ---
+  const style = document.createElement('style');
+  style.textContent = `
+    #bossPanel {
+      background: linear-gradient(135deg, rgba(88,28,135,0.95), rgba(127,29,29,0.95));
+      border: 1px solid rgba(248,113,113,0.6);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 0 30px rgba(220,38,38,0.6);
+      animation: bossSlideIn 0.4s ease-out, bossPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes bossSlideIn {
+      from { transform: translateY(-60px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes bossPulse {
+      0%,100% { box-shadow: 0 0 30px rgba(220,38,38,0.6); }
+      50% { box-shadow: 0 0 50px rgba(248,113,113,0.9); }
+    }
+    #bossName {
+      font-size: 17px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      text-shadow: 0 0 10px rgba(248,113,113,0.8);
+    }
+    #bossName .boss-ico {
+      font-size: 28px;
+      animation: bossBob 1.8s ease-in-out infinite;
+    }
+    @keyframes bossBob {
+      0%,100% { transform: translateY(0) rotate(-5deg); }
+      50% { transform: translateY(-4px) rotate(5deg); }
+    }
+    #bossHpBar {
+      height: 16px;
+      border-radius: 8px;
+      background: rgba(0,0,0,0.5);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    #bossHpFill {
+      height: 100%;
+      background: linear-gradient(90deg,#f87171,#dc2626,#fbbf24);
+      background-size: 200% 100%;
+      animation: hpShine 2s linear infinite;
+      transition: width 0.2s;
+    }
+    @keyframes hpShine {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    #bossTimer {
+      font-size: 13px;
+      margin-top: 8px;
+      opacity: 0.9;
+      display: flex;
+      justify-content: space-between;
+    }
+    .boss-hit {
+      animation: bossHitFlash 0.2s;
+    }
+    @keyframes bossHitFlash {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+      100% { transform: translateX(0); }
+    }
+    .boss-result-popup {
+      position: fixed;
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.6);
+      z-index: 9500;
+      padding: 20px 32px;
+      border-radius: 20px;
+      font-size: 22px;
+      font-weight: 900;
+      color: #fff;
+      text-align: center;
+      opacity: 0;
+      transition: all 0.3s;
+      pointer-events: none;
+      box-shadow: 0 0 40px rgba(0,0,0,0.6);
+    }
+    .boss-result-popup.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .boss-result-popup.win { background: linear-gradient(135deg,#10b981,#059669); }
+    .boss-result-popup.lose { background: linear-gradient(135deg,#dc2626,#7f1d1d); }
+  `;
+  document.head.appendChild(style);
 
+  // --- 2. Обёртка: при старте боя — красиво рисуем панель ---
+  const origStartBossFight = startBossFight;
+  window.startBossFight = function() {
+    origStartBossFight();
+    const nameEl = document.getElementById('bossName');
+    const timerEl = document.getElementById('bossTimer');
+    const b = bosses[state.bossLevel || 0];
+    if (nameEl && b) {
+      nameEl.innerHTML = `<span class="boss-ico">${b.ico}</span> ${b.name}`;
+    }
+    if (timerEl) {
+      timerEl.innerHTML = `<span>⏱ ${b?.time || 30}с</span><span>HP: ${fmt(b?.hp || 0)}</span>`;
+    }
+  };
+
+  // --- 3. Обёртка: удар по боссу — вспышка + обновление процентов ---
+  const origDamageBoss = damageBoss;
+  window.damageBoss = function(amount) {
+    origDamageBoss(amount);
+    const panel = document.getElementById('bossPanel');
+    if (panel) {
+      panel.classList.remove('boss-hit');
+      void panel.offsetWidth;
+      panel.classList.add('boss-hit');
+      setTimeout(() => panel.classList.remove('boss-hit'), 200);
+    }
+    const timerEl = document.getElementById('bossTimer');
+    const b = bosses[state.bossLevel || 0];
+    if (timerEl && bossActive && bossCurrent) {
+      const pct = Math.max(0, Math.round((bossHp / bossCurrent.hp) * 100));
+      timerEl.innerHTML = `<span>⏱ ${Math.max(0, bossTimeLeft)}с</span><span>HP: ${pct}%</span>`;
+    }
+  };
+
+  // --- 4. Обёртка: окончание боя — всплывающее окно победы/поражения ---
+  const origEndBossFight = endBossFight;
+  window.endBossFight = function(win) {
+    origEndBossFight(win);
+    const popup = document.createElement('div');
+    popup.className = 'boss-result-popup ' + (win ? 'win' : 'lose');
+    popup.textContent = win ? '🏆 Босс побеждён!' : '💀 Босс ушёл...';
+    document.body.appendChild(popup);
+    requestAnimationFrame(() => popup.classList.add('show'));
+    setTimeout(() => {
+      popup.classList.remove('show');
+      setTimeout(() => popup.remove(), 300);
+    }, 1800);
+  };
+})();
 </script>
 </body>
 </html>
