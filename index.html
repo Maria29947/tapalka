@@ -3505,6 +3505,257 @@ document.addEventListener('click', (e) => {
     }
   };
 })();
+  // ============================================================
+// ПАТЧ v18.6: Кнопки-образы (скин меняет вид кнопки)
+// ============================================================
+(function skinButtonStyles() {
+  const style = document.createElement('style');
+  style.textContent = `
+    /* базовые размеры */
+    #tapButton {
+      position: relative;
+      overflow: hidden;
+      font-size: 64px !important;
+      transition: transform 0.08s, box-shadow 0.2s, background 0.4s;
+    }
+    #tapButton::before {
+      content: '';
+      position: absolute;
+      inset: -20%;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0.5;
+      animation: skinSpin 6s linear infinite;
+    }
+    @keyframes skinSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* ПЛАМЯ 🔥 */
+    #tapButton[data-skin="fire"] {
+      background: radial-gradient(circle at 35% 30%, #fde047, #f97316 45%, #dc2626 80%) !important;
+      box-shadow: 0 0 50px rgba(249,115,22,0.9), inset 0 -6px 18px rgba(127,29,29,0.6) !important;
+    }
+    #tapButton[data-skin="fire"]::before {
+      background: conic-gradient(from 0deg, transparent, #fbbf24, transparent, #f97316, transparent);
+      animation-duration: 1.5s;
+    }
+
+    /* ЗОЛОТО 👑 */
+    #tapButton[data-skin="gold"] {
+      background: radial-gradient(circle at 30% 25%, #fef9c3, #facc15 45%, #b45309 85%) !important;
+      box-shadow: 0 0 50px rgba(250,204,21,0.9), inset 0 -6px 18px rgba(120,53,15,0.6) !important;
+    }
+    #tapButton[data-skin="gold"]::before {
+      background: linear-gradient(135deg, transparent 40%, #fff 50%, transparent 60%);
+      animation: goldShine 2.5s linear infinite;
+    }
+    @keyframes goldShine {
+      0% { transform: translateX(-50%) rotate(0deg); }
+      100% { transform: translateX(50%) rotate(0deg); }
+    }
+
+    /* ЛЁД ❄️ */
+    #tapButton[data-skin="ice"] {
+      background: radial-gradient(circle at 35% 30%, #e0f2fe, #38bdf8 50%, #0369a1 85%) !important;
+      box-shadow: 0 0 50px rgba(56,189,248,0.9), inset 0 -6px 18px rgba(12,74,110,0.6) !important;
+    }
+    #tapButton[data-skin="ice"]::before {
+      background: conic-gradient(from 0deg, transparent, #fff, transparent, #bae6fd, transparent);
+      animation-duration: 4s;
+    }
+
+    /* НЕОН ⚡/💡 */
+    #tapButton[data-skin="neon"] {
+      background: radial-gradient(circle at 35% 30%, #f0abfc, #a21caf 50%, #4a044e 85%) !important;
+      box-shadow: 0 0 60px rgba(232,121,249,1), inset 0 -6px 18px rgba(0,0,0,0.5) !important;
+      text-shadow: 0 0 20px #fff;
+    }
+    #tapButton[data-skin="neon"]::before {
+      background: conic-gradient(from 0deg, #f0abfc, #a21caf, #f0abfc);
+      animation-duration: 2s;
+    }
+
+    /* КОСМОС 🌌 */
+    #tapButton[data-skin="cosmic"] {
+      background: radial-gradient(circle at 35% 30%, #c7d2fe, #4338ca 50%, #1e1b4b 85%) !important;
+      box-shadow: 0 0 50px rgba(129,140,248,0.9), inset 0 -6px 18px rgba(0,0,0,0.6) !important;
+    }
+    #tapButton[data-skin="cosmic"]::before {
+      background: radial-gradient(circle, #fff 1px, transparent 2px) 0 0 / 20px 20px;
+      opacity: 0.8;
+      animation: cosmoMove 8s linear infinite;
+    }
+    @keyframes cosmoMove {
+      0% { transform: translate(0,0) rotate(0deg); }
+      100% { transform: translate(-20px,-20px) rotate(360deg); }
+    }
+
+    /* ТЕНЬ 🌑 */
+    #tapButton[data-skin="shadow"] {
+      background: radial-gradient(circle at 35% 30%, #4c1d95, #111827 60%, #000 90%) !important;
+      box-shadow: 0 0 40px rgba(76,29,149,0.9), inset 0 -6px 18px rgba(0,0,0,0.8) !important;
+    }
+
+    /* РАДУГА 🌈 */
+    #tapButton[data-skin="rainbow"] {
+      background: conic-gradient(from 0deg, #ef4444, #f97316, #facc15, #22c55e, #3b82f6, #a855f7, #ef4444) !important;
+      box-shadow: 0 0 60px rgba(168,85,247,0.9) !important;
+    }
+    #tapButton[data-skin="rainbow"]::before { display: none; }
+
+    /* КРОВЬ 🩸 */
+    #tapButton[data-skin="blood"] {
+      background: radial-gradient(circle at 35% 30%, #fca5a5, #b91c1c 50%, #450a0a 85%) !important;
+      box-shadow: 0 0 50px rgba(185,28,28,0.9), inset 0 -6px 18px rgba(0,0,0,0.6) !important;
+    }
+
+    /* ОКЕАН 🌊 */
+    #tapButton[data-skin="ocean"] {
+      background: radial-gradient(circle at 35% 30%, #67e8f9, #0e7490 50%, #164e63 85%) !important;
+      box-shadow: 0 0 50px rgba(6,182,212,0.9), inset 0 -6px 18px rgba(0,0,0,0.5) !important;
+    }
+
+    /* ЛЕС 🌲 */
+    #tapButton[data-skin="forest"] {
+      background: radial-gradient(circle at 35% 30%, #86efac, #15803d 50%, #14532d 85%) !important;
+      box-shadow: 0 0 50px rgba(34,197,94,0.9), inset 0 -6px 18px rgba(0,0,0,0.5) !important;
+    }
+
+    /* ЗАКАТ 🌅 */
+    #tapButton[data-skin="sunset"] {
+      background: radial-gradient(circle at 35% 30%, #fde68a, #f97316 50%, #7c2d12 85%) !important;
+      box-shadow: 0 0 50px rgba(249,115,22,0.9), inset 0 -6px 18px rgba(0,0,0,0.5) !important;
+    }
+
+    /* ГРОЗА ⛈️ */
+    #tapButton[data-skin="storm"] {
+      background: radial-gradient(circle at 35% 30%, #cbd5e1, #475569 50%, #0f172a 85%) !important;
+      box-shadow: 0 0 50px rgba(148,163,184,0.9), inset 0 -6px 18px rgba(0,0,0,0.6) !important;
+    }
+
+    /* МЯТА 🌿 */
+    #tapButton[data-skin="mint"] {
+      background: radial-gradient(circle at 35% 30%, #a7f3d0, #10b981 50%, #064e3b 85%) !important;
+      box-shadow: 0 0 50px rgba(16,185,129,0.9), inset 0 -6px 18px rgba(0,0,0,0.5) !important;
+    }
+
+    /* КОНФЕТА 🍬 */
+    #tapButton[data-skin="candy"] {
+      background: radial-gradient(circle at 35% 30%, #fbcfe8, #db2777 50%, #831843 85%) !important;
+      box-shadow: 0 0 50px rgba(219,39,119,0.9), inset 0 -6px 18px rgba(0,0,0,0.5) !important;
+    }
+
+    /* ПУСТЫНЯ 🏜️ */
+    #tapButton[data-skin="sand"] {
+      background: radial-gradient(circle at 35% 30%, #fef08a, #ca8a04 50%, #713f12 85%) !important;
+      box-shadow: 0 0 50px rgba(202,138,4,0.9), inset 0 -6px 18px rgba(0,0,0,0.5) !important;
+    }
+
+    /* РЕТРО 📼 */
+    #tapButton[data-skin="retro"] {
+      background: radial-gradient(circle at 35% 30%, #fde047, #a16207 50%, #422006 85%) !important;
+      box-shadow: 0 0 50px rgba(234,179,8,0.9), inset 0 -6px 18px rgba(0,0,0,0.6) !important;
+    }
+
+    /* МАТРИЦА 🟩 */
+    #tapButton[data-skin="matrix"] {
+      background: radial-gradient(circle at 35% 30%, #86efac, #10b981 50%, #022c22 85%) !important;
+      box-shadow: 0 0 50px rgba(16,185,129,0.9), inset 0 -6px 18px rgba(0,0,0,0.7) !important;
+    }
+
+    /* КИБЕР 🤖 */
+    #tapButton[data-skin="cyber"] {
+      background: radial-gradient(circle at 35% 30%, #e879f9, #a21caf 50%, #0f0c29 85%) !important;
+      box-shadow: 0 0 50px rgba(232,121,249,0.9), inset 0 -6px 18px rgba(0,0,0,0.6) !important;
+    }
+
+    /* КОРОЛЬ ♛ */
+    #tapButton[data-skin="royal"] {
+      background: radial-gradient(circle at 35% 30%, #d8b4fe, #7e22ce 50%, #312e81 85%) !important;
+      box-shadow: 0 0 50px rgba(168,85,247,0.9), inset 0 -6px 18px rgba(0,0,0,0.6) !important;
+    }
+
+    /* ИЗУМРУД 💚 */
+    #tapButton[data-skin="emerald"] {
+      background: radial-gradient(circle at 35% 30%, #6ee7b7, #059669 50%, #064e3b 85%) !important;
+      box-shadow: 0 0 50px rgba(5,150,105,0.9), inset 0 -6px 18px rgba(0,0,0,0.5) !important;
+    }
+
+    /* РУБИН ❤️ */
+    #tapButton[data-skin="ruby"] {
+      background: radial-gradient(circle at 35% 30%, #fda4af, #e11d48 50%, #7f1d1d 85%) !important;
+      box-shadow: 0 0 50px rgba(225,29,72,0.9), inset 0 -6px 18px rgba(0,0,0,0.5) !important;
+    }
+
+    /* САПФИР 💙 */
+    #tapButton[data-skin="sapphire"] {
+      background: radial-gradient(circle at 35% 30%, #93c5fd, #1d4ed8 50%, #1e3a8a 85%) !important;
+      box-shadow: 0 0 50px rgba(29,78,216,0.9), inset 0 -6px 18px rgba(0,0,0,0.5) !important;
+    }
+
+    /* УГЛИ 🔥 */
+    #tapButton[data-skin="ember"] {
+      background: radial-gradient(circle at 35% 30%, #fdba74, #ea580c 50%, #431407 85%) !important;
+      box-shadow: 0 0 50px rgba(234,88,12,0.9), inset 0 -6px 18px rgba(0,0,0,0.6) !important;
+    }
+
+    /* НОЧЬ 🌙 */
+    #tapButton[data-skin="night"] {
+      background: radial-gradient(circle at 35% 30%, #64748b, #1e293b 50%, #020617 85%) !important;
+      box-shadow: 0 0 50px rgba(100,116,139,0.8), inset 0 -6px 18px rgba(0,0,0,0.7) !important;
+    }
+
+    /* ФИОЛЕТ 💜 */
+    #tapButton[data-skin="purple"] {
+      background: radial-gradient(circle at 35% 30%, #c084fc, #6d28d9 50%, #2e1065 85%) !important;
+      box-shadow: 0 0 50px rgba(109,40,217,0.9), inset 0 -6px 18px rgba(0,0,0,0.5) !important;
+    }
+
+    /* СИНЯЯ 💙 */
+    #tapButton[data-skin="blue"] {
+      background: radial-gradient(circle at 35% 30%, #7dd3fc, #0369a1 50%, #0c4a6e 85%) !important;
+      box-shadow: 0 0 50px rgba(3,105,161,0.9), inset 0 -6px 18px rgba(0,0,0,0.5) !important;
+    }
+
+    /* ЗЕЛЁНАЯ 💚 */
+    #tapButton[data-skin="green"] {
+      background: radial-gradient(circle at 35% 30%, #4ade80, #047857 50%, #052e16 85%) !important;
+      box-shadow: 0 0 50px rgba(4,120,87,0.9), inset 0 -6px 18px rgba(0,0,0,0.5) !important;
+    }
+
+    /* КРАСНАЯ ❤️ */
+    #tapButton[data-skin="red"] {
+      background: radial-gradient(circle at 35% 30%, #f87171, #b91c1c 50%, #450a0a 85%) !important;
+      box-shadow: 0 0 50px rgba(185,28,28,0.9), inset 0 -6px 18px rgba(0,0,0,0.5) !important;
+    }
+
+    /* РОЗОВАЯ 💗 */
+    #tapButton[data-skin="pink"] {
+      background: radial-gradient(circle at 35% 30%, #f9a8d4, #be185d 50%, #500724 85%) !important;
+      box-shadow: 0 0 50px rgba(190,24,93,0.9), inset 0 -6px 18px rgba(0,0,0,0.5) !important;
+    }
+  `;
+  document.head.appendChild(style);
+
+  // --- Функция обновления data-skin на кнопке ---
+  function updateSkinAttr() {
+    const btn = document.getElementById('tapButton');
+    if (btn) btn.setAttribute('data-skin', state.skin || 'default');
+  }
+
+  // --- Вызываем при applyVisuals и setSkin ---
+  const origApplyVisuals = applyVisuals;
+  window.applyVisuals = function() {
+    origApplyVisuals();
+    updateSkinAttr();
+  };
+
+  // --- При старте ---
+  updateSkinAttr();
+  setTimeout(updateSkinAttr, 500);
+})();
 </script>
 </body>
 </html>
