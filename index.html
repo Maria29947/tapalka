@@ -2972,37 +2972,6 @@ function buyThemeNew(id) {
 
 // --- 3. Переопределяем buyTheme через window (без дубля в модуле) ---
 window.buyTheme = buyThemeNew;
-  
-// --- 4b. Костыль: правим темы после отрисовки (без правки Части 6) ---
-(function fixThemesDisplay() {
-  const observer = new MutationObserver(() => {
-    const box = document.getElementById('pathContent');
-    if (!box) return;
-    // ищем карточки тем (по data-theme)
-    box.querySelectorAll('[data-theme]').forEach(btn => {
-      const id = btn.dataset.theme;
-      const th = themes.find(x => x.id === id);
-      if (!th) return;
-      const card = btn.closest('.card');
-      if (!card) return;
-      const owned = state.themesOwned.includes(id);
-      const active = state.theme === id;
-      const desc = card.querySelector('.card-desc');
-      const req = themeRequirement(th);
-
-      // меняем описание (цена → требование)
-      if (desc && !owned) {
-        if (req.type === 'level') desc.textContent = 'Ур. ' + req.value;
-        else desc.textContent = 'Престиж ' + req.value + (req.holiday ? ' 🎉' : '');
-      }
-      // меняем текст кнопки
-      if (!owned) btn.textContent = 'Открыть';
-      else if (active) btn.textContent = 'Выбран';
-      else btn.textContent = 'Выбрать';
-    });
-  });
-  observer.observe(document.body, { childList: true, subtree: true });
-})();
 // --- 5. Карточка подарка 31 дек в «Ещё» ---
 (function addNewYearCard() {
   const observer = new MutationObserver(() => {
