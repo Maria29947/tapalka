@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#1e1b4b">
-<title>Тапалка v13.0 ULTRA</title>
+<meta name="description" content="Тапалка — увлекательная игра с боссами, крафтом и лидербордом">
+<title>Тапалка v16.0a</title>
 <link rel="manifest" id="manifest-link">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%236d28d9%22/><circle cx=%2250%22 cy=%2250%22 r=%2235%22 fill=%22%23a78bfa%22/><text x=%2250%22 y=%2257%22 font-size=%2220%22 text-anchor=%22middle%22 fill=%22white%22 font-weight=%22bold%22>ТАП</text></svg>">
 <style>
@@ -30,6 +31,13 @@
   @keyframes sparkFloat { 0%{transform:translateY(0) rotate(0deg); opacity:0;} 20%{opacity:1;} 100%{transform:translateY(-100vh) rotate(360deg); opacity:0;} }
   .ny-deco { position:absolute; font-size:24px; animation:nyFloat ease-in-out infinite; opacity:.7; }
   @keyframes nyFloat { 0%,100%{transform:translateY(0) rotate(-5deg);} 50%{transform:translateY(-15px) rotate(5deg);} }
+
+  #splash { position:fixed; inset:0; background:linear-gradient(160deg,#1e1b4b,#4c1d95); z-index:2000; display:flex; flex-direction:column; align-items:center; justify-content:center; transition:opacity .5s; }
+  #splash.hidden { opacity:0; pointer-events:none; }
+  .splash-logo { width:120px; height:120px; border-radius:50%; background:radial-gradient(circle at 30% 30%,#a78bfa,#6d28d9); display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:900; box-shadow:0 0 60px rgba(167,139,250,.8); animation:splashPulse 1.5s ease-in-out infinite; }
+  @keyframes splashPulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.05);} }
+  .splash-title { margin-top:20px; font-size:24px; font-weight:800; color:#fbbf24; }
+  .splash-sub { margin-top:8px; font-size:13px; opacity:.7; }
 
   #loginScreen { position:fixed; inset:0; background:#0f172a; z-index:1000; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; overflow-y:auto; }
   #loginScreen h2 { margin-bottom:14px; font-size:21px; }
@@ -94,6 +102,34 @@
   .boss-hit-btn { width:140px; height:140px; border-radius:50%; border:none; background:radial-gradient(circle at 30% 30%,#f87171,#b91c1c); color:#fff; font-size:22px; font-weight:900; cursor:pointer; box-shadow:0 0 40px rgba(248,113,113,.6); }
   .boss-hit-btn:active { transform:scale(.92); }
 
+  #balloonGame { position:fixed; inset:0; background:rgba(0,0,0,.85); z-index:400; display:flex; flex-direction:column; align-items:center; padding:20px; overflow:hidden; }
+  #balloonGame.hidden { display:none; }
+  .balloon { position:absolute; font-size:50px; cursor:pointer; transition:transform .1s; z-index:410; }
+  .balloon:active { transform:scale(1.3); }
+  .balloon-game-header { font-size:18px; font-weight:800; color:#fbbf24; z-index:420; margin-bottom:10px; }
+  .balloon-game-timer { font-size:24px; font-weight:800; color:#34d399; z-index:420; }
+
+  .calendar-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin:12px 0; }
+  .cal-day { padding:8px 2px; border-radius:8px; border:2px solid #334155; background:rgba(30,41,59,.5); text-align:center; font-size:10px; }
+  .cal-day.claimed { border-color:#34d399; background:rgba(52,211,153,.15); }
+  .cal-day.today { border-color:#fbbf24; background:rgba(251,191,36,.2); animation:pulse 1.5s ease-in-out infinite; }
+  .cal-day .cal-emoji { font-size:18px; display:block; margin-bottom:2px; }
+  .cal-day .cal-label { font-size:9px; opacity:.8; }
+  .cal-day .cal-day-num { font-size:9px; opacity:.6; margin-top:2px; }
+  .cal-claim-btn { width:100%; padding:12px; border-radius:10px; border:none; background:#fbbf24; color:#000; font-weight:800; font-size:14px; cursor:pointer; margin-top:10px; }
+  .cal-claim-btn:disabled { opacity:.4; cursor:not-allowed; }
+
+  #thankYouScreen { position:fixed; inset:0; background:rgba(0,0,0,.92); z-index:600; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; }
+  #thankYouScreen.hidden { display:none; }
+  .thank-icon { font-size:100px; animation:thankBounce .8s ease-out; }
+  @keyframes thankBounce { 0%{transform:scale(0) rotate(-180deg);} 60%{transform:scale(1.2) rotate(20deg);} 100%{transform:scale(1) rotate(0deg);} }
+  .thank-title { font-size:28px; font-weight:900; color:#fbbf24; margin:16px 0 8px; text-align:center; }
+  .thank-text { font-size:16px; opacity:.9; text-align:center; margin-bottom:20px; }
+
+  .leader-sort { display:flex; gap:4px; margin-bottom:8px; }
+  .leader-sort button { flex:1; padding:6px; border-radius:8px; border:2px solid #4f46e5; background:rgba(79,70,229,.15); color:#fff; font-size:11px; font-weight:700; cursor:pointer; }
+  .leader-sort button.active { background:#4f46e5; }
+
   .float-text { position:absolute; color:#fbbf24; font-weight:900; font-size:20px; pointer-events:none; animation:floatUp .8s ease-out forwards; z-index:20; text-shadow:0 2px 5px rgba(0,0,0,.5); }
   @keyframes floatUp { 0%{transform:translateY(0) scale(1); opacity:1;} 100%{transform:translateY(-80px) scale(1.5); opacity:0;} }
   .flying-coin, .flying-fish { position:absolute; cursor:pointer; z-index:50; filter:drop-shadow(0 0 10px #fbbf24); }
@@ -154,26 +190,31 @@
   .res-bar span { background:rgba(168,85,247,.2); padding:4px 10px; border-radius:10px; border:1px solid #a855f7; }
   .gift-timer { padding:12px; border-radius:12px; border:2px solid #fbbf24; background:rgba(251,191,36,.15); text-align:center; margin-bottom:10px; font-size:13px; }
   .gift-timer button { margin-top:8px; padding:10px 20px; border-radius:10px; border:none; background:#fbbf24; color:#000; font-weight:800; cursor:pointer; }
-
+  .banner-stub { width:100%; height:50px; background:rgba(251,191,36,.1); border:1px dashed #fbbf24; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:11px; color:#fbbf24; margin:10px 0; }
+  .pack-row { display:flex; justify-content:space-between; align-items:center; padding:12px; border-radius:12px; border:2px solid #fbbf24; background:rgba(251,191,36,.1); margin-bottom:8px; font-size:14px; cursor:pointer; }
+  .pack-row .price { font-weight:800; color:#fbbf24; font-size:15px; }
+  .pack-row .amount { font-weight:800; }
+  .pack-row .bonus { font-size:10px; color:#34d399; }
   .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.85); z-index:300; display:flex; align-items:center; justify-content:center; padding:20px; }
   .modal-box { background:#1e1b4b; border-radius:16px; border:2px solid #4f46e5; padding:20px; max-width:360px; width:100%; max-height:80vh; overflow-y:auto; }
   .modal-box h3 { margin-bottom:12px; font-size:17px; color:#a78bfa; }
   .modal-box p { font-size:13px; line-height:1.5; margin-bottom:10px; opacity:.9; }
   .modal-box .close-btn { width:100%; padding:12px; border-radius:10px; border:none; background:#a78bfa; color:#000; font-weight:800; font-size:14px; cursor:pointer; margin-top:10px; }
-  .pack-row { display:flex; justify-content:space-between; align-items:center; padding:12px; border-radius:12px; border:2px solid #fbbf24; background:rgba(251,191,36,.1); margin-bottom:8px; font-size:14px; cursor:pointer; }
-  .pack-row .price { font-weight:800; color:#fbbf24; font-size:15px; }
-  .pack-row .amount { font-weight:800; }
-  .pack-row .bonus { font-size:10px; color:#34d399; }
-  .banner-stub { width:100%; height:50px; background:rgba(251,191,36,.1); border:1px dashed #fbbf24; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:11px; color:#fbbf24; margin:10px 0; }
 </style>
 </head>
 <body class="theme-default">
 
+<div id="splash">
+  <div class="splash-logo">ТАП</div>
+  <div class="splash-title">Тапалка</div>
+  <div class="splash-sub">Tap Game v16</div>
+</div>
+
 <div id="atmosphere"></div>
 
 <div id="loginScreen">
-  <h2>🔐 Вход в игру</h2>
-  <div class="avatar-label">Выбери аватар:</div>
+  <h2 id="loginTitle">🔐 Вход в игру</h2>
+  <div class="avatar-label" id="avatarLabel">Выбери аватар:</div>
   <div class="avatar-picker" id="avatarPicker">
     <button data-avatar="😀" class="selected">😀</button>
     <button data-avatar="😎">😎</button>
@@ -193,7 +234,7 @@
   <button id="loginBtn">Войти</button>
   <button id="registerBtn" class="btn-secondary">Зарегистрироваться</button>
   <button id="resetPassBtn" class="btn-link">Забыли пароль?</button>
-  <div class="login-ref">При регистрации придумай уникальный ник.<br>Прогресс сохраняется в аккаунте и доступен с любого устройства!</div>
+  <div class="login-ref" id="loginRefText">При регистрации придумай уникальный ник.<br>Прогресс сохраняется в аккаунте и доступен с любого устройства!</div>
   <div id="loginError"></div>
   <div id="loginInfo"></div>
 </div>
@@ -233,9 +274,9 @@
 
 <div class="panel" id="panel-shop">
   <div class="passive-income" id="passiveText" style="display:none;"></div>
-  <h3 style="margin-bottom:8px;font-size:14px;">💎 Купить монеты</h3>
+  <h3 style="margin-bottom:8px;font-size:14px;" id="shopBuyCoinsTitle">💎 Купить монеты</h3>
   <div id="shopBuyCoins"></div>
-  <h3 style="margin-bottom:8px;font-size:14px;">⚡ Улучшения</h3>
+  <h3 style="margin-bottom:8px;font-size:14px;" id="shopUpgradesTitle">⚡ Улучшения</h3>
   <div id="shopItems"></div>
   <div class="banner-stub">📺 Баннер-реклама (заглушка)</div>
 </div>
@@ -248,14 +289,14 @@
 </div>
 
 <div class="panel hidden" id="panel-path">
-  <h3 style="margin-bottom:8px;font-size:15px;">🎁 Путь игрока</h3>
+  <h3 style="margin-bottom:8px;font-size:15px;" id="pathTitle">🎁 Путь игрока</h3>
   <div class="gift-timer" id="giftTimerBox"></div>
   <div id="pathList"></div>
-  <h3 style="margin:12px 0 8px;font-size:14px;">🎨 Скины кнопки</h3>
+  <h3 style="margin:12px 0 8px;font-size:14px;" id="skinsTitle">🎨 Скины кнопки</h3>
   <div id="skinsList"></div>
-  <h3 style="margin:12px 0 8px;font-size:14px;">🗺️ Темы фона</h3>
+  <h3 style="margin:12px 0 8px;font-size:14px;" id="themesTitle">🗺️ Темы фона</h3>
   <div id="themesList"></div>
-  <h3 style="margin:12px 0 8px;font-size:14px;">🔊 Звуки тапа</h3>
+  <h3 style="margin:12px 0 8px;font-size:14px;" id="soundsTitle">🔊 Звуки тапа</h3>
   <div id="soundsList"></div>
 </div>
 
@@ -277,7 +318,6 @@
   <div id="shopBuyCoins2"></div>
   <div class="roulette" style="border-color:#34d399; background:rgba(52,211,153,.1);">
     <h3 style="margin-bottom:8px;">🎁 Бонус за рекламу</h3>
-    <p style="font-size:11px;opacity:.7;margin-bottom:8px;">+50 🪙 за просмотр (30 сек). Лимит: 5 в день.</p>
     <button class="spin-btn" id="rewardedBtn" style="background:#34d399;color:#000;">▶ Смотреть рекламу (+50 🪙)</button>
     <div class="roulette-result" id="rewardedResult" style="color:#34d399;"></div>
   </div>
@@ -294,9 +334,12 @@
   </div>
   <div class="roulette" style="border-color:#34d399; background:rgba(52,211,153,.1);">
     <h3 style="margin-bottom:8px;">⚡ Авто-тап (1 час в день)</h3>
-    <p style="font-size:11px;opacity:.7;margin-bottom:8px;">Зажми кнопку ТАП — она будет тапать сама</p>
     <button class="spin-btn" id="autoTapBtn" style="background:#34d399;color:#000;">Включить на 1 час</button>
     <div class="roulette-result" id="autoTapResult" style="color:#34d399;"></div>
+  </div>
+  <div class="roulette" style="border-color:#fbbf24; background:rgba(251,191,36,.1);">
+    <h3 style="margin-bottom:8px;">📅 Календарь наград</h3>
+    <button class="spin-btn" id="calendarBtn" style="background:#fbbf24;color:#000;">Открыть календарь</button>
   </div>
   <div class="roulette" style="border-color:#a78bfa; background:rgba(167,139,250,.1);">
     <h3 style="margin-bottom:8px;">🎨 Тема</h3>
@@ -306,6 +349,14 @@
     <h3 style="margin-bottom:8px;">✨ Престиж</h3>
     <p style="font-size:12px;margin-bottom:8px;">Множитель: <b id="prestigeMult" style="color:#fbbf24;">x1</b></p>
     <button class="spin-btn" id="prestigeBtn" style="background:#f472b6;">Сделать престиж</button>
+  </div>
+  <div class="roulette" style="border-color:#34d399; background:rgba(52,211,153,.1);">
+    <h3 style="margin-bottom:8px;">📳 Вибрация</h3>
+    <button class="spin-btn" id="vibrationBtn" style="background:#34d399;color:#000;">Вибрация: ВКЛ</button>
+  </div>
+  <div class="roulette" style="border-color:#38bdf8; background:rgba(56,189,248,.1);">
+    <h3 style="margin-bottom:8px;">🌍 Язык</h3>
+    <button class="spin-btn" id="langBtn" style="background:#38bdf8;color:#000;">Язык: Русский</button>
   </div>
   <div class="roulette" style="border-color:#38bdf8; background:rgba(56,189,248,.1);">
     <h3 style="margin-bottom:8px;">💾 Сохранение</h3>
@@ -317,7 +368,7 @@
   </div>
   <div class="roulette" style="border-color:#a78bfa; background:rgba(167,139,250,.1);">
     <h3 style="margin-bottom:8px;">📜 Политика</h3>
-    <button class="spin-btn" id="privacyBtn" style="background:#a78bfa;color:#000;">Открыть политику конфиденциальности</button>
+    <button class="spin-btn" id="privacyBtn" style="background:#a78bfa;color:#000;">Открыть политику</button>
   </div>
   <div class="roulette" style="border-color:#f87171; background:rgba(248,113,113,.1);">
     <h3 style="margin-bottom:8px;">🚪 Аккаунт</h3>
@@ -328,13 +379,18 @@
     <button class="spin-btn" id="resetBtn" style="background:#f87171;">Сбросить прогресс</button>
   </div>
   <div class="banner-stub">📺 Баннер-реклама (заглушка)</div>
-  <div style="text-align:center;font-size:11px;opacity:.5;margin:8px 0;">Версия: <span id="appVersionEl">1.3.0</span></div>
+  <div style="text-align:center;font-size:11px;opacity:.5;margin:8px 0;">Версия: <span id="appVersionEl">1.6.0a</span></div>
   <div id="statsContainer"></div>
 </div>
 
 <div class="panel hidden" id="panel-friends">
   <div class="duel">
     <h3>🏆 Глобальный лидерборд</h3>
+    <div class="leader-sort">
+      <button id="sortScore" class="active">⭐ Очки</button>
+      <button id="sortTaps">👆 Тапы</button>
+      <button id="sortLevel">📈 Уровень</button>
+    </div>
     <input type="text" id="searchInput" placeholder="🔍 Поиск по имени...">
     <div id="leaderboardList">Загрузка...</div>
     <h3 style="margin-top:12px;">👥 Друзья</h3>
@@ -357,10 +413,15 @@
   <div style="margin-top:12px;font-size:12px;opacity:.7;" id="bossResult"></div>
 </div>
 
+<div id="balloonGame" class="hidden">
+  <div class="balloon-game-header" id="balloonScore">Лопнуто: 0</div>
+  <div class="balloon-game-timer" id="balloonTimer">15</div>
+</div>
+
 <div id="buyCoinsModal" class="modal-overlay hidden">
   <div class="modal-box">
     <h3>💎 Купить монеты</h3>
-    <p style="font-size:11px;opacity:.7;margin-bottom:10px;">Покупка проходит через Google Play (пока заглушка)</p>
+    <p style="font-size:11px;opacity:.7;margin-bottom:10px;">Покупка через Google Play (заглушка)</p>
     <div class="pack-row" onclick="mockBuy(100, 79)">
       <div><span class="amount">100 🪙</span><br><span class="bonus">Базовая цена</span></div>
       <div class="price">79 ₽</div>
@@ -385,15 +446,32 @@
     <p><b>2. Где хранятся данные</b></p>
     <p>Локально (localStorage) + Firebase (Authentication + Realtime Database).</p>
     <p><b>3. Как удалить</b></p>
-    <p>Сброс прогресса в ⚙️ или выход из аккаунта.</p>
+    <p>Сброс прогресса в ⚙️ или выход из аккаунта. Аккаунты, неактивные 30 дней, удаляются автоматически.</p>
     <p><b>4. Реклама и покупки</b></p>
     <p>Внутриигровые покупки — через Google Play. Реклама — через Google AdMob.</p>
     <p><b>5. Возрастная категория</b></p>
     <p>3+.</p>
     <p><b>6. Контакты</b></p>
-    <p>[ваш email]</p>
+    <p>support@tapalka-game.com</p>
     <button class="close-btn" onclick="closeModal('privacyModal')">Закрыть</button>
   </div>
+</div>
+
+<div id="calendarModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <h3>📅 Календарь наград</h3>
+    <p style="font-size:12px;opacity:.8;">Заходи каждый день и получай награды!</p>
+    <div class="calendar-grid" id="calendarGrid"></div>
+    <button class="cal-claim-btn" id="calClaimBtn">Забрать награду</button>
+    <button class="close-btn" onclick="closeModal('calendarModal')">Закрыть</button>
+  </div>
+</div>
+
+<div id="thankYouScreen" class="hidden">
+  <div class="thank-icon">🎉</div>
+  <div class="thank-title" id="thankYouTitle">Спасибо за покупку!</div>
+  <div class="thank-text" id="thankYouText">Твои монеты уже в игре!</div>
+  <button class="close-btn" style="max-width:200px;" onclick="closeThankYou()">Отлично!</button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -417,70 +495,126 @@
   const auth = getAuth(fbApp);
   const db = getDatabase(fbApp);
 
-document.addEventListener("DOMContentLoaded", () => {// === PWA ===
+document.addEventListener("DOMContentLoaded", () => {// ============================================================
+// ЛОКАЛИЗАЦИЯ RU / EN
+// ============================================================
+const LANG = {
+  ru: {
+    loginTitle: "🔐 Вход в игру", avatarLabel: "Выбери аватар:",
+    login: "Войти", register: "Зарегистрироваться", forgot: "Забыли пароль?",
+    emailPh: "Email (логин)", passPh: "Пароль (мин. 6 символов)",
+    namePh: "Ник (видно в лидерборде)", refPh: "Код друга (необязательно)",
+    loginRefText: "При регистрации придумай уникальный ник.<br>Прогресс сохраняется в аккаунте и доступен с любого устройства!",
+    tap: "ТАП", boss: "Босс", level: "Уровень",
+    shopBuyCoinsTitle: "💎 Купить монеты", shopUpgradesTitle: "⚡ Улучшения",
+    pathTitle: "🎁 Путь игрока", skinsTitle: "🎨 Скины кнопки",
+    themesTitle: "🗺️ Темы фона", soundsTitle: "🔊 Звуки тапа",
+    vibrationOn: "Вибрация: ВКЛ", vibrationOff: "Вибрация: ВЫКЛ",
+    langRu: "Язык: Русский", langEn: "Язык: English",
+    thanksTitle: "Спасибо за покупку!", thanksText: "Твои монеты уже в игре!",
+    calendarTitle: "📅 Календарь наград", calendarSub: "Заходи каждый день и получай награды!",
+    calendarClaim: "Забрать награду", calendarClaimed: "Уже получено",
+    balloonTitle: "🎈 Мини-игра «Лопни шарики»", balloonSub: "Раз в 10 минут — лопай шарики, получай монеты!",
+    balloonPlay: "Играть", balloonPopped: "Лопнуто: ",
+    leaderTitle: "🏆 Глобальный лидерборд", friendsTitle: "👥 Друзья",
+    sortScore: "⭐ Очки", sortTaps: "👆 Тапы", sortLevel: "📈 Уровень",
+    searchPh: "🔍 Поиск по имени...", friendNamePh: "Имя друга (для списка)",
+    friendCodePh: "Вставь код друга сюда...",
+    welcomeBonus: "🎁 Добро пожаловать! +10 🪙 в подарок",
+    closeBtn: "Закрыть", okBtn: "Отлично!", buyModalSub: "Покупка через Google Play (заглушка)",
+    privacyTitle: "📜 Политика конфиденциальности"
+  },
+  en: {
+    loginTitle: "🔐 Login to Game", avatarLabel: "Choose avatar:",
+    login: "Login", register: "Register", forgot: "Forgot password?",
+    emailPh: "Email (login)", passPh: "Password (min. 6 chars)",
+    namePh: "Nickname (visible in leaderboard)", refPh: "Friend's code (optional)",
+    loginRefText: "Create a unique nickname when registering.<br>Progress is saved in your account and available on any device!",
+    tap: "TAP", boss: "Boss", level: "Level",
+    shopBuyCoinsTitle: "💎 Buy Coins", shopUpgradesTitle: "⚡ Upgrades",
+    pathTitle: "🎁 Path of Player", skinsTitle: "🎨 Button Skins",
+    themesTitle: "🗺️ Background Themes", soundsTitle: "🔊 Tap Sounds",
+    vibrationOn: "Vibration: ON", vibrationOff: "Vibration: OFF",
+    langRu: "Language: Русский", langEn: "Language: English",
+    thanksTitle: "Thank you for purchase!", thanksText: "Your coins are already in the game!",
+    calendarTitle: "📅 Reward Calendar", calendarSub: "Log in every day and get rewards!",
+    calendarClaim: "Claim reward", calendarClaimed: "Already claimed",
+    balloonTitle: "🎈 Mini-game «Pop Balloons»", balloonSub: "Every 10 minutes — pop balloons, get coins!",
+    balloonPlay: "Play", balloonPopped: "Popped: ",
+    leaderTitle: "🏆 Global Leaderboard", friendsTitle: "👥 Friends",
+    sortScore: "⭐ Score", sortTaps: "👆 Taps", sortLevel: "📈 Level",
+    searchPh: "🔍 Search by name...", friendNamePh: "Friend's name (for list)",
+    friendCodePh: "Paste friend's code here...",
+    welcomeBonus: "🎁 Welcome! +10 🪙 as a gift",
+    closeBtn: "Close", okBtn: "Awesome!", buyModalSub: "Purchase via Google Play (stub)",
+    privacyTitle: "📜 Privacy Policy"
+  }
+};
+let currentLang = "ru";
+
+// ============================================================
+// PWA МАНИФЕСТ
+// ============================================================
 const manifest = { name:"Тапалка ULTRA", short_name:"Тапалка", start_url:".", display:"standalone", background_color:"#0f172a", theme_color:"#1e1b4b", icons:[{src:"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#6d28d9"/><circle cx="50" cy="50" r="35" fill="#a78bfa"/><text x="50" y="57" font-size="20" text-anchor="middle" fill="white" font-weight="bold">ТАП</text></svg>`),sizes:"192x192",type:"image/svg+xml",purpose:"any maskable"}] };
 const mb = new Blob([JSON.stringify(manifest)],{type:'application/json'});
-document.getElementById('manifest-link').href = URL.createObjectURL(mb);
+const manifestLink = document.getElementById('manifest-link');
+if (manifestLink) manifestLink.href = URL.createObjectURL(mb);
 let deferredPrompt;
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; document.getElementById('installBtn').style.display = 'block'; });
-document.getElementById('installBtn').addEventListener('click', () => { if(!deferredPrompt) return; deferredPrompt.prompt(); deferredPrompt.userChoice.then(()=>{deferredPrompt=null; document.getElementById('installBtn').style.display='none';}); });
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; const ib = document.getElementById('installBtn'); if (ib) ib.style.display = 'block'; });
+const installBtnEl = document.getElementById('installBtn');
+if (installBtnEl) installBtnEl.addEventListener('click', () => { if(!deferredPrompt) return; deferredPrompt.prompt(); deferredPrompt.userChoice.then(()=>{deferredPrompt=null; installBtnEl.style.display='none';}); });
 
-// === Звук ===
+// ============================================================
+// ЗВУК (Web Audio API) — свой звук на каждый скин
+// ============================================================
 let audioCtx, soundOn = true;
-function playSound(type) {
+const soundMap = {
+  'skin-default': {type:'sine', f1:600, f2:100, dur:0.10, vol:0.40},
+  'skin-blue':    {type:'triangle', f1:520, f2:140, dur:0.11, vol:0.40},
+  'skin-fire':    {type:'sawtooth', f1:780, f2:180, dur:0.13, vol:0.35},
+  'skin-gold':    {type:'triangle', f1:900, f2:300, dur:0.14, vol:0.40},
+  'skin-rainbow': {type:'sine', f1:1100, f2:420, dur:0.16, vol:0.40},
+  'skin-matrix':  {type:'square', f1:760, f2:240, dur:0.14, vol:0.30},
+  'skin-divine':  {type:'sine', f1:1300, f2:520, dur:0.20, vol:0.42},
+  'skin-newyear': {type:'triangle', f1:980, f2:380, dur:0.18, vol:0.40},
+  'coin': {type:'triangle', f1:800, f2:1200, dur:0.28, vol:0.40},
+  'buy': {type:'square', f1:400, f2:800, dur:0.20, vol:0.22},
+  'ach': {type:'sine', f1:500, f2:900, dur:0.40, vol:0.30, multi:[500,700,900]},
+  'chest': {type:'sine', f1:300, f2:1000, dur:0.48, vol:0.50, multi:[300,600,1000]},
+  'crit': {type:'sawtooth', f1:1200, f2:400, dur:0.25, vol:0.50},
+  'balloon': {type:'sine', f1:400, f2:1200, dur:0.15, vol:0.40},
+  'rift': {type:'square', f1:200, f2:60, dur:0.40, vol:0.45},
+  'stabilize': {type:'sine', f1:500, f2:1100, dur:0.45, vol:0.40, multi:[500,750,1100]},
+  'charge': {type:'sawtooth', f1:250, f2:950, dur:0.30, vol:0.40},
+  'error': {type:'square', f1:220, f2:120, dur:0.25, vol:0.35}
+};
+
+function playSound(key) {
   if (!soundOn) return;
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
+    const s = soundMap[key] || soundMap['skin-default'];
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     const t = audioCtx.currentTime;
-    const map = {
-      'tap': {type:'sine',f1:600,f2:100,dur:0.1,vol:0.4},
-      'tap_10': {type:'sine',f1:650,f2:150,dur:0.1,vol:0.4},
-      'tap_20': {type:'triangle',f1:700,f2:200,dur:0.11,vol:0.4},
-      'tap_30': {type:'sawtooth',f1:750,f2:180,dur:0.12,vol:0.35},
-      'tap_40': {type:'square',f1:800,f2:250,dur:0.12,vol:0.3},
-      'tap_50': {type:'square',f1:900,f2:300,dur:0.13,vol:0.3},
-      'tap_60': {type:'triangle',f1:950,f2:350,dur:0.13,vol:0.35},
-      'tap_70': {type:'sawtooth',f1:1000,f2:400,dur:0.14,vol:0.35},
-      'tap_80': {type:'sine',f1:1100,f2:450,dur:0.14,vol:0.4},
-      'tap_90': {type:'sine',f1:1200,f2:500,dur:0.15,vol:0.4},
-      'tap_100': {type:'sine',f1:1800,f2:500,dur:0.3,vol:0.4},
-      'tap_110': {type:'triangle',f1:1500,f2:600,dur:0.18,vol:0.4},
-      'tap_120': {type:'sawtooth',f1:1600,f2:650,dur:0.19,vol:0.35},
-      'tap_130': {type:'square',f1:1700,f2:700,dur:0.2,vol:0.3},
-      'tap_140': {type:'triangle',f1:1800,f2:750,dur:0.2,vol:0.35},
-      'tap_150': {type:'sine',f1:1900,f2:800,dur:0.22,vol:0.4},
-      'tap_160': {type:'sawtooth',f1:2000,f2:850,dur:0.23,vol:0.35},
-      'tap_170': {type:'square',f1:2100,f2:900,dur:0.25,vol:0.3},
-      'tap_180': {type:'triangle',f1:2200,f2:950,dur:0.26,vol:0.4},
-      'tap_190': {type:'sine',f1:2300,f2:1000,dur:0.28,vol:0.4},
-      'tap_200': {type:'sine',f1:2500,f2:800,dur:0.35,vol:0.5},
-      'coin': {type:'triangle',f1:800,f2:1200,dur:0.3,vol:0.4},
-      'buy': {type:'square',f1:400,f2:800,dur:0.2,vol:0.2},
-      'ach': {type:'sine',f1:500,f2:900,dur:0.4,vol:0.3,multi:[500,700,900]},
-      'chest': {type:'sine',f1:300,f2:1000,dur:0.5,vol:0.5,multi:[300,600,1000]},
-      'crit': {type:'sawtooth',f1:1200,f2:400,dur:0.25,vol:0.5}
-    };
-    const s = map[type] || map['tap'];
     osc.type = s.type;
-    if (s.multi) s.multi.forEach((f,i)=>osc.frequency.setValueAtTime(f,t+i*0.15));
-    else { osc.frequency.setValueAtTime(s.f1,t); osc.frequency.exponentialRampToValueAtTime(s.f2,t+s.dur); }
-    gain.gain.setValueAtTime(s.vol,t);
-    gain.gain.exponentialRampToValueAtTime(0.01,t+s.dur);
+    if (s.multi) {
+      s.multi.forEach((f, i) => osc.frequency.setValueAtTime(f, t + i * 0.15));
+    } else {
+      osc.frequency.setValueAtTime(s.f1, t);
+      osc.frequency.exponentialRampToValueAtTime(s.f2, t + s.dur);
+    }
+    gain.gain.setValueAtTime(s.vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.01, t + s.dur);
     osc.connect(gain); gain.connect(audioCtx.destination);
-    osc.start(t); osc.stop(t+s.dur+0.05);
+    osc.start(t); osc.stop(t + s.dur + 0.05);
   } catch(e) {}
 }
 
-// === Список звуков ===
-const soundLevels = [];
-for (let lvl = 1; lvl <= 200; lvl += 10) {
-  soundLevels.push({ lvl, name: lvl===1?"Стандарт":"Звук ур."+lvl, key: lvl===1?"tap":"tap_"+lvl });
-}
-
-// === Улучшения (усложнённая прокачка — цены ×2) ===
+// ============================================================
+// ДАННЫЕ ИГРЫ
+// ============================================================
 const upgrades = [
   { id:0, name:"Крепкий палец", desc:"+2 к тапу", cost:100, bonus:2, type:"tap", costCoin:false },
   { id:1, name:"Авто-клик", desc:"+1 в секунду", cost:250, bonus:1, type:"auto", costCoin:false },
@@ -496,19 +630,19 @@ const upgrades = [
   { id:11, name:"Божественный тап", desc:"+10000 к тапу", cost:200, bonus:10000, type:"tap", costCoin:true },
 ];
 
-// === Скины ===
+// Скины: у каждого свой звук (ключ skin-X), своя цена, своя локация-фон
 const skins = [
-  { id:"default", name:"Стандарт", costCoins:0, costRub:0, desc:"Фиолетовый" },
-  { id:"blue", name:"Синий", costCoins:150, costRub:100, desc:"Обычный синий" },
-  { id:"fire", name:"Огонь", costCoins:400, costRub:300, desc:"Пламя при нажатии" },
-  { id:"gold", name:"Золото", costCoins:900, costRub:500, desc:"Слиток золота" },
-  { id:"rainbow", name:"Радуга", costCoins:1800, costRub:1000, desc:"Переливается" },
-  { id:"matrix", name:"Матрица", costCoins:2800, costRub:1200, desc:"Зелёные символы" },
-  { id:"divine", name:"Божественный", costCoins:4500, costRub:1500, desc:"Белый шар с нимбом" },
-  { id:"newyear", name:"Снежный шар", costCoins:0, costRub:0, desc:"Только 31 декабря" },
+  { id:"default", name:"Стандарт", costCoins:0, costRub:0, desc:"Фиолетовый", sound:"skin-default" },
+  { id:"blue", name:"Синий", costCoins:150, costRub:100, desc:"Обычный синий", sound:"skin-blue" },
+  { id:"fire", name:"Огонь", costCoins:400, costRub:300, desc:"Пламя при нажатии", sound:"skin-fire" },
+  { id:"gold", name:"Золото", costCoins:900, costRub:500, desc:"Слиток золота", sound:"skin-gold" },
+  { id:"rainbow", name:"Радуга", costCoins:1800, costRub:1000, desc:"Переливается", sound:"skin-rainbow" },
+  { id:"matrix", name:"Матрица", costCoins:2800, costRub:1200, desc:"Зелёные символы", sound:"skin-matrix" },
+  { id:"divine", name:"Божественный", costCoins:4500, costRub:1500, desc:"Белый шар с нимбом", sound:"skin-divine" },
+  { id:"newyear", name:"Снежный шар", costCoins:0, costRub:0, desc:"Только 31 декабря", sound:"skin-newyear" },
 ];
 
-// === Темы ===
+// Темы (пока 7 базовых; 30 тем — в v16.0b)
 const themes = [
   { id:"default", name:"Стандарт", lvl:1 },
   { id:"neon", name:"Неон", lvl:15 },
@@ -519,7 +653,6 @@ const themes = [
   { id:"newyear", name:"Новогодняя 🎄", lvl:90 },
 ];
 
-// === Навыки (цены ×2, эффекты чуть слабее) ===
 const skills = [
   { id:0, name:"Сила", desc:"+8% к тапу", baseCost:2, maxLevel:10, effect:lvl=>({perTapMult:1+lvl*0.08}) },
   { id:1, name:"Скорость", desc:"+8% к автодоходу", baseCost:2, maxLevel:10, effect:lvl=>({autoMult:1+lvl*0.08}) },
@@ -529,7 +662,6 @@ const skills = [
   { id:5, name:"Мастерство", desc:"+4% ко всему", baseCost:10, maxLevel:10, effect:lvl=>({globalMult:1+lvl*0.04}) },
 ];
 
-// === Достижения (награды уменьшены) ===
 const achievements = [
   { id:0, name:"Первый тап", desc:"Сделать тап", icon:"👆", reward:5, check:s=>s.totalTaps>=1 },
   { id:1, name:"Сотня", desc:"100 тапов", icon:"💯", reward:5, check:s=>s.totalTaps>=100 },
@@ -544,9 +676,10 @@ const achievements = [
   { id:10, name:"Комбо-мастер", desc:"Комбо x3", icon:"⚡", reward:10, check:s=>s.bestCombo>=3 },
   { id:11, name:"Рулеточник", desc:"Крутить рулетку", icon:"🎰", reward:5, check:s=>s.spins>=1 },
   { id:12, name:"Престиж", desc:"Первый престиж", icon:"✨", reward:15, check:s=>s.prestigeCount>=1 },
+  { id:13, name:"Лопнул шарик", desc:"Сыграть в шарики", icon:"🎈", reward:10, check:s=>s.balloonsPopped>=1 },
+  { id:14, name:"7 дней подряд", desc:"Стрик 7 дней", icon:"📅", reward:20, check:s=>s.streak>=7 },
 ];
 
-// === Боссы (УСИЛЕНЫ — HP ×3) ===
 const bosses = [
   { lvl:5, name:"Слизняк", icon:"🟢", hp:300 },
   { lvl:10, name:"Гоблин", icon:"👺", hp:900 },
@@ -567,13 +700,13 @@ const bosses = [
   { lvl:200, name:"Бог Тапов", icon:"👑", hp:100000000 },
 ];
 
-// === Ресурсы и рецепты ===
 const resources = [
   { id:"wood", name:"🪵 Дерево" },
   { id:"stone", name:"🪨 Камень" },
   { id:"iron", name:"⚙️ Железо" },
   { id:"crystal", name:"💎 Кристалл" },
 ];
+
 const recipes = [
   { id:0, name:"Меч новичка", desc:"+10% к тапу навсегда", need:{wood:5,stone:3}, effect:s=>{s.artifacts.push(0);} },
   { id:1, name:"Зелье скорости", desc:"Авто-тап на 10 мин", need:{iron:3,crystal:2}, effect:s=>{s.activeBuffs.push({type:'autotap',label:'Авто-тап',until:Date.now()+600000});} },
@@ -582,7 +715,19 @@ const recipes = [
   { id:4, name:"Корона", desc:"+50% ко всему навсегда", need:{crystal:20,coins:100}, effect:s=>{s.artifacts.push(4);} },
 ];
 
-// === Состояние ===
+const calendarRewards = [
+  { day:1, emoji:"🪙", label:"+5 🪙", apply:s=>{s.coins+=5;} },
+  { day:2, emoji:"🪙", label:"+10 🪙", apply:s=>{s.coins+=10;} },
+  { day:3, emoji:"⭐", label:"+500 очков", apply:s=>{s.score+=500;} },
+  { day:4, emoji:"🪙", label:"+15 🪙", apply:s=>{s.coins+=15;} },
+  { day:5, emoji:"⚡", label:"×2 тап 10 мин", apply:s=>{s.activeBuffs.push({type:'tap_x2',label:'x2 ТАП',until:Date.now()+600000});} },
+  { day:6, emoji:"⭐", label:"+2000 очков", apply:s=>{s.score+=2000;} },
+  { day:7, emoji:"💎", label:"+50 🪙", apply:s=>{s.coins+=50;} },
+];
+
+// ============================================================
+// СОСТОЯНИЕ
+// ============================================================
 let state = {
   name:"", avatar:"😀",
   score:0, coins:0, perTap:1, autoIncome:0,
@@ -596,44 +741,78 @@ let state = {
   resources:{wood:0,stone:0,iron:0,crystal:0}, artifacts:[],
   bossDefeated:[], lastAutoTap:null,
   streak:1, lastStreakDay:null,
-  appVersion:"1.3.0",
-  lastRewardedDay:null, rewardedToday:0, lastInterstitial:null
+  appVersion:"1.6.0a",
+  lastRewardedDay:null, rewardedToday:0, lastInterstitial:null,
+  vibration:true, language:"ru",
+  balloonsPopped:0, lastBalloonGame:null,
+  calendarDay:0, lastCalendarDay:null,
+  welcomeBonusGiven:false,
+  lastActive: Date.now()
 };
 
-let currentUid = null; // uid из Firebase Auth
-let isGuest = false;
-
-// Для гостевого режима (если Firebase недоступен)
-const saved = localStorage.getItem("tapgame_v13");
-if (saved) state = Object.assign(state, JSON.parse(saved));
+let currentUid = null;
+const saved = localStorage.getItem("tapgame_v16");
+if (saved) { try { state = Object.assign(state, JSON.parse(saved)); } catch(e) {} }
 if (!state.skillLevels) state.skillLevels = [0,0,0,0,0,0];
 if (!state.activeBuffs) state.activeBuffs = [];
 if (!state.ownedSkins) state.ownedSkins = ["default"];
 if (!state.resources) state.resources = {wood:0,stone:0,iron:0,crystal:0};
 if (!state.artifacts) state.artifacts = [];
 if (!state.bossDefeated) state.bossDefeated = [];
+if (state.vibration === undefined) state.vibration = true;
+if (!state.language) state.language = "ru";
+currentLang = state.language;
 
 let combo = 0, lastTapTime = 0, comboTimer = null, autoTapHeld = false, autoTapInterval = null;
+let balloonGameActive = false, balloonTimerInterval = null, balloonCount = 0, balloonSpawnInterval = null;
+let leaderSortBy = "score";
+let leaderboardSubscribed = false;
 
+// ============================================================
+// DOM-ЭЛЕМЕНТЫ (кэш)
+// ============================================================
 const $ = id => document.getElementById(id);
 const scoreEl=$("score"), coinsEl=$("coins"), perTapEl=$("perTap"), comboEl=$("combo"),
   shopEl=$("shopItems"), tapBtn=$("tapBtn"), passiveText=$("passiveText"), toastEl=$("toast"),
   levelText=$("levelText"), levelBar=$("levelBar"), playerNameEl=$("playerNameEl"),
   playerAvatarEl=$("playerAvatarEl"), prestigeBadge=$("prestigeBadge"), activeBuffsEl=$("activeBuffs");
 
-function save() {
-  localStorage.setItem("tapgame_v13", JSON.stringify(state));
+// ============================================================
+// ОПТИМИЗИРОВАННОЕ СОХРАНЕНИЕ
+// ============================================================
+let saveScheduled = false;
+function scheduleSave() {
+  if (saveScheduled) return;
+  saveScheduled = true;
+  setTimeout(() => {
+    try { localStorage.setItem("tapgame_v16", JSON.stringify(state)); } catch(e) {}
+    saveScheduled = false;
+  }, 300);
+}
+function forceSave() {
+  try { localStorage.setItem("tapgame_v16", JSON.stringify(state)); } catch(e) {}
   if (currentUid) syncToFirebase();
 }
+
+let fbSyncBusy = false;
 function syncToFirebase() {
-  if (!currentUid) return;
+  if (!currentUid || fbSyncBusy) return;
+  fbSyncBusy = true;
+  state.lastActive = Date.now();
   try {
-    set(ref(db, "users/" + currentUid), {
-      state: state, ts: serverTimestamp()
-    });
-  } catch(e) {}
+    set(ref(db, "users/" + currentUid), { state: state, ts: serverTimestamp() })
+      .finally(() => { fbSyncBusy = false; });
+  } catch(e) { fbSyncBusy = false; }
 }
 
+// Автосинхронизация в Firebase раз в 30 секунд
+setInterval(() => { if (currentUid && state.name) syncToFirebase(); }, 30000);
+// Сохранение при закрытии
+window.addEventListener("beforeunload", () => { forceSave(); });
+
+// ============================================================
+// ФОРМАТ ЧИСЕЛ / ТОСТЫ / ВИБРАЦИЯ
+// ============================================================
 function formatNum(n) {
   if (n>=1e12) return (n/1e12).toFixed(1)+'T';
   if (n>=1e9) return (n/1e9).toFixed(1)+'B';
@@ -642,185 +821,168 @@ function formatNum(n) {
   return Math.floor(n);
 }
 function showToast(t, ms=2500) {
+  if (!toastEl) return;
   toastEl.textContent = t; toastEl.classList.add("show");
   clearTimeout(toastEl._timer); toastEl._timer = setTimeout(()=>toastEl.classList.remove("show"), ms);
 }
-
-// === Модалки ===
-window.closeModal = function(id) { $(id).classList.add("hidden"); };
-window.openBuyCoins = function() { $("buyCoinsModal").classList.remove("hidden"); };
-window.mockBuy = function(amount, price) {
-  if (confirm(`Купить ${amount} 🪙 за ${price} ₽?\n\n(Пока это заглушка — после сборки в Google Play будет настоящая оплата)`)) {
-    state.coins += amount;
-    save(); render();
-    showToast(`✅ +${amount} 🪙 (покупка за ${price} ₽)`);
-    closeModal("buyCoinsModal");
-  }
-};
-$("buyCoinsHeader").addEventListener("click", window.openBuyCoins);
-$("privacyBtn").addEventListener("click", () => $("privacyModal").classList.remove("hidden"));
-
-// === Реклама (заглушки) ===
-window.showRewardedAd = function(callback) {
-  const today = new Date().toDateString();
-  if (state.lastRewardedDay !== today) { state.lastRewardedDay = today; state.rewardedToday = 0; }
-  if ((state.rewardedToday || 0) >= 5) { showToast("Лимит рекламы на сегодня (5/5)"); return; }
-  if (confirm("Смотреть рекламу (30 сек) за +50 🪙?\n\n(Сейчас заглушка — после сборки будет настоящая реклама)")) {
-    state.rewardedToday = (state.rewardedToday || 0) + 1;
-    state.coins += 50;
-    playSound('coin'); save(); render();
-    showToast("🎁 +50 🪙 за просмотр!");
-    if (callback) callback();
-  }
-};
-window.showInterstitialAd = function() {
-  if (state.lastInterstitial && Date.now() - state.lastInterstitial < 180000) return;
-  state.lastInterstitial = Date.now();
-  showToast("📺 (Здесь будет межстраничная реклама)");
-};
-
-// === Firebase: лидерборд ===
-function updateLeaderboard() {
-  if (!state.name) return;
-  const uid = currentUid || btoa(encodeURIComponent(state.name)).replace(/[^a-zA-Z0-9]/g,'').slice(0,20);
-  try {
-    set(ref(db, "leaderboard/" + uid), {
-      name: state.name, score: Math.floor(state.score),
-      taps: state.totalTaps, level: state.level, ts: serverTimestamp()
-    });
-  } catch(e) {}
+function vibrate(pattern) {
+  if (state.vibration && navigator.vibrate) navigator.vibrate(pattern);
 }
 
-let leaderboardData = [];
-let leaderboardLoaded = false;
-function loadLeaderboard() {
-  try {
-    onValue(ref(db, "leaderboard"), snap => {
-      const val = snap.val() || {};
-      leaderboardData = Object.values(val).sort((a,b)=>(b.score||0)-(a.score||0));
-      leaderboardLoaded = true;
-      renderLeaderboard();
-    }, err => {
-      $("leaderboardList").innerHTML = '<p style="text-align:center;opacity:.6;font-size:12px;">📡 Нет соединения с сервером</p>';
-    });
-  } catch(e) {
-    $("leaderboardList").innerHTML = '<p style="text-align:center;opacity:.6;font-size:12px;">📡 Нет соединения</p>';
-  }
+// ============================================================
+// ЛОКАЛИЗАЦИЯ — ПРИМЕНЕНИЕ
+// ============================================================
+function applyLang() {
+  const L = LANG[currentLang];
+  const setText = (id, text) => { const el = $(id); if (el) el.textContent = text; };
+  const setHtml = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
+  const setPh = (id, text) => { const el = $(id); if (el) el.placeholder = text; };
+  setText("loginTitle", L.loginTitle);
+  setText("avatarLabel", L.avatarLabel);
+  setPh("emailInput", L.emailPh);
+  setPh("passInput", L.passPh);
+  setPh("nameInput", L.namePh);
+  setPh("refInput", L.refPh);
+  setText("loginBtn", L.login);
+  setText("registerBtn", L.register);
+  setText("resetPassBtn", L.forgot);
+  setHtml("loginRefText", L.loginRefText);
+  setText("tapBtn", L.tap);
+  setText("shopBuyCoinsTitle", L.shopBuyCoinsTitle);
+  setText("shopUpgradesTitle", L.shopUpgradesTitle);
+  setText("pathTitle", L.pathTitle);
+  setText("skinsTitle", L.skinsTitle);
+  setText("themesTitle", L.themesTitle);
+  setText("soundsTitle", L.soundsTitle);
+  setText("vibrationBtn", state.vibration ? L.vibrationOn : L.vibrationOff);
+  setText("langBtn", currentLang === "ru" ? L.langEn : L.langRu);
+  setText("thankYouTitle", L.thanksTitle);
+  setText("thankYouText", L.thanksText);
+  setText("sortScore", L.sortScore);
+  setText("sortTaps", L.sortTaps);
+  setText("sortLevel", L.sortLevel);
+  setPh("searchInput", L.searchPh);
+  setPh("friendNameInput", L.friendNamePh);
+  setPh("friendCodeInput", L.friendCodePh);
+  const calTitle = document.querySelector("#calendarModal h3");
+  if (calTitle) calTitle.textContent = L.calendarTitle;
+  const calSub = document.querySelector("#calendarModal p");
+  if (calSub) calSub.textContent = L.calendarSub;
+  const calClaim = $("calClaimBtn");
+  if (calClaim) calClaim.textContent = L.calendarClaim;
+  const bcSub = document.querySelector("#buyCoinsModal p");
+  if (bcSub) bcSub.textContent = L.buyModalSub;
 }
 
-function renderLeaderboard() {
-  const list = $("leaderboardList"); if (!list) return;
-  if (!leaderboardLoaded) { list.innerHTML = '<p style="text-align:center;opacity:.6;font-size:12px;">Загрузка...</p>'; return; }
-  const query = ($("searchInput")?.value || "").toLowerCase().trim();
-  let filtered = leaderboardData;
-  if (query) filtered = leaderboardData.filter(p => (p.name||"").toLowerCase().includes(query));
-  const top = filtered.slice(0, 50);
-  if (top.length === 0) { list.innerHTML = '<p style="text-align:center;opacity:.6;font-size:12px;">Пока никого нет</p>'; return; }
-  list.innerHTML = "";
-  top.forEach((p, i) => {
-    const isMe = p.name === state.name;
-    const medal = i===0?"🥇":i===1?"🥈":i===2?"🥉":"";
-    const div = document.createElement("div");
-    div.className = "leader-item" + (isMe ? " me" : "");
-    div.innerHTML = `<div><span class="medal">${medal}</span><b>${p.name}</b></div>
-      <div style="text-align:right;font-size:11px;">⭐ ${formatNum(p.score||0)}<br><span style="opacity:.7;">👆 ${formatNum(p.taps||0)}</span></div>`;
-    list.appendChild(div);
-  });
-  if (!top.find(p => p.name === state.name) && state.name) {
-    const div = document.createElement("div");
-    div.className = "leader-item me";
-    div.innerHTML = `<div><b>${state.name} (ты)</b></div>
-      <div style="text-align:right;font-size:11px;">⭐ ${formatNum(state.score)}<br>👆 ${formatNum(state.totalTaps)}</div>`;
-    list.appendChild(div);
-  }
-}
-$("searchInput")?.addEventListener("input", renderLeaderboard);
-
-// === Звук вкл/выкл ===
-$("soundToggle").addEventListener("click", () => {
-  soundOn = !soundOn;
-  $("soundToggle").textContent = soundOn ? "🔊" : "🔇";
-  showToast(soundOn ? "Звук вкл" : "Звук выкл");
+const langBtnEl = $("langBtn");
+if (langBtnEl) langBtnEl.addEventListener("click", () => {
+  currentLang = currentLang === "ru" ? "en" : "ru";
+  state.language = currentLang;
+  scheduleSave();
+  applyLang();
+  showToast(currentLang === "ru" ? "Язык: Русский" : "Language: English");
 });
 
-// === Бонусы от навыков ===
-function getSkillBonus() {
-  let b = {perTapMult:1,autoMult:1,coinChance:0,comboTime:1,coinMult:1,globalMult:1};
-  skills.forEach((sk,i) => {
-    const lvl = state.skillLevels[i]||0;
-    if (lvl>0) {
-      const e = sk.effect(lvl);
-      if (e.perTapMult) b.perTapMult*=e.perTapMult;
-      if (e.autoMult) b.autoMult*=e.autoMult;
-      if (e.coinChance) b.coinChance+=e.coinChance;
-      if (e.comboTime) b.comboTime*=e.comboTime;
-      if (e.coinMult) b.coinMult*=e.coinMult;
-      if (e.globalMult) b.globalMult*=e.globalMult;
-    }
-  });
-  b.globalMult *= (1 + state.prestigePoints*0.1);
-  if (state.artifacts.includes(0)) b.perTapMult *= 1.1;
-  if (state.artifacts.includes(2)) b.coinChance += 0.05;
-  if (state.artifacts.includes(3)) b.perTapMult *= 1.25;
-  if (state.artifacts.includes(4)) { b.perTapMult *= 1.5; b.autoMult *= 1.5; }
-  return b;
-}
-function getEffectivePerTap() {
-  const b = getSkillBonus();
-  let v = state.perTap * b.perTapMult * b.globalMult;
-  state.activeBuffs.forEach(buff => {
-    if (buff.until <= Date.now()) return;
-    if (buff.type==='tap_x2') v *= 2;
-    if (buff.type==='tap_x5') v *= 5;
-    if (buff.type==='tap_x10') v *= 10;
-  });
-  return v;
-}
-function getEffectiveAutoIncome() {
-  const b = getSkillBonus();
-  let v = state.autoIncome * b.autoMult * b.globalMult;
-  state.activeBuffs.forEach(buff => {
-    if (buff.until <= Date.now()) return;
-    if (buff.type==='auto_x2') v *= 2;
-  });
-  return v;
+// ============================================================
+// ОПТИМИЗИРОВАННЫЙ РЕНДЕР (лёгкий / тяжёлый)
+// ============================================================
+function renderLight() {
+  if (playerNameEl) playerNameEl.textContent = state.name || "Игрок";
+  if (playerAvatarEl) playerAvatarEl.textContent = state.avatar || "😀";
+  if (prestigeBadge) {
+    if (state.prestigeCount > 0) { prestigeBadge.style.display = "inline"; prestigeBadge.textContent = `🔮 ${state.prestigeCount}`; }
+    else prestigeBadge.style.display = "none";
+  }
+  if (scoreEl) scoreEl.textContent = formatNum(state.score);
+  if (coinsEl) coinsEl.textContent = "🪙 " + state.coins;
+  if (perTapEl) perTapEl.textContent = "+" + formatNum(getEffectivePerTap()) + " за тап";
+  if (state.score > state.bestScore) state.bestScore = state.score;
+  if (levelText) levelText.textContent = `Уровень ${state.level}`;
+  if (levelBar) {
+    const xpNeed = xpForLevel(state.level);
+    levelBar.style.width = Math.min(100, (state.xp/xpNeed)*100) + "%";
+  }
+  const effAuto = getEffectiveAutoIncome();
+  if (passiveText) {
+    if (effAuto > 0) { passiveText.style.display = "block"; passiveText.textContent = "Пассивный доход: +" + formatNum(effAuto) + " очков/сек"; }
+    else passiveText.style.display = "none";
+  }
+  const now = Date.now();
+  state.activeBuffs = state.activeBuffs.filter(b => b.until > now);
+  if (activeBuffsEl) {
+    activeBuffsEl.innerHTML = "";
+    state.activeBuffs.forEach(b => {
+      const s = Math.ceil((b.until - now)/1000);
+      const el = document.createElement("div");
+      el.className = "buff";
+      el.textContent = `${b.label||'буст'} ${s}с`;
+      activeBuffsEl.appendChild(el);
+    });
+  }
 }
 
-// === Уровни ===
-function xpForLevel(lvl) { return lvl * 120; } // чуть сложнее (было 100)
-function addXP(amount) {
-  state.xp += amount;
-  while (state.xp >= xpForLevel(state.level)) {
-    state.xp -= xpForLevel(state.level);
-    state.level++;
-    onLevelUp(state.level);
-  }
-}
-function onLevelUp(lvl) {
-  showToast(`🎉 Уровень ${lvl}!`, 2000);
-  if (lvl % 10 === 0) {
-    const coinsReward = 3 + Math.floor(lvl/10);
-    state.coins += coinsReward;
-    setTimeout(()=>showToast(`🎁 Награда ур.${lvl}: +${coinsReward} 🪙`, 3500), 1000);
-  }
-  if (lvl % 15 === 0) {
-    const theme = themes.find(t => t.lvl === lvl);
-    if (theme) setTimeout(()=>showToast(`🎨 Открыта тема: ${theme.name}`, 3500), 1500);
-  }
-  checkBossButton();
+let renderBusy = false;
+function render() {
+  if (renderBusy) return;
+  renderBusy = true;
+  try {
+    renderLight();
+    const activeTab = document.querySelector(".tab.active")?.dataset.tab;
+    if (activeTab === "shop") { renderShop(); renderBuyCoinsSections(); }
+    if (activeTab === "skills") renderSkills();
+    if (activeTab === "path") { renderPath(); renderSkinsList(); renderThemesList(); renderSoundsList(); renderGiftTimer(); }
+    if (activeTab === "craft") renderCraft();
+    if (activeTab === "quests") renderQuests();
+    if (activeTab === "ach") renderAchievements();
+    if (activeTab === "friends") renderFriends();
+    if (activeTab === "more") { updateSpinBtn(); renderThemeButtons(); renderStats(); }
+    const ppEl = $("prestigePoints"); if (ppEl) ppEl.textContent = state.prestigePoints;
+    const pmEl = $("prestigeMult"); if (pmEl) pmEl.textContent = "x"+(1+state.prestigePoints*0.1).toFixed(1);
+    const avEl = $("appVersionEl"); if (avEl) avEl.textContent = state.appVersion || "1.6.0a";
+    const vibBtn = $("vibrationBtn"); if (vibBtn) vibBtn.textContent = state.vibration ? LANG[currentLang].vibrationOn : LANG[currentLang].vibrationOff;
+    const lBtn = $("langBtn"); if (lBtn) lBtn.textContent = currentLang === "ru" ? LANG.ru.langEn : LANG.en.langRu;
+    applyVisuals();
+  } finally { renderBusy = false; }
 }
 
-// === Логин (НОВЫЙ — через Firebase Auth) ===
+// ============================================================
+// ЗАГЛУШКИ (будут реализованы в частях 3–6)
+// ============================================================
+function getEffectivePerTap() { return state.perTap * (1 + (state.prestigePoints||0)*0.1); }
+function getEffectiveAutoIncome() { return state.autoIncome * (1 + (state.prestigePoints||0)*0.1); }
+function xpForLevel(lvl) { return lvl * 120; }
+function renderShop() {}
+function renderBuyCoinsSections() {}
+function renderSkills() {}
+function renderPath() {}
+function renderSkinsList() {}
+function renderThemesList() {}
+function renderSoundsList() {}
+function renderGiftTimer() {}
+function renderCraft() {}
+function renderQuests() {}
+function renderAchievements() {}
+function renderFriends() {}
+function renderThemeButtons() {}
+function renderStats() {}
+function updateSpinBtn() {}
+function applyVisuals() {}
+function checkAchievements() {}
+function checkBossButton() {}
+function generateQuests() {}
+function checkDaily() {}
+function initLogin() {}
+function startAuthListener() {}
+ // ============================================================
+// ЛОГИН (Firebase Auth Email/Password)
+// ============================================================
 function initLogin() {
-  // Аватар
   document.querySelectorAll("#avatarPicker button").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll("#avatarPicker button").forEach(b => b.classList.remove("selected"));
       btn.classList.add("selected"); state.avatar = btn.dataset.avatar;
     });
   });
-
-  // Обработка ошибок Firebase
   function handleAuthError(err) {
     const code = err.code || "";
     const map = {
@@ -832,164 +994,198 @@ function initLogin() {
       "auth/invalid-credential": "Неверный email или пароль.",
       "auth/too-many-requests": "Слишком много попыток. Попробуй позже."
     };
-    $("loginError").textContent = map[code] || ("Ошибка: " + err.message);
+    const el = $("loginError"); if (el) el.textContent = map[code] || ("Ошибка: " + err.message);
   }
-
-  // Вход
-  $("loginBtn").addEventListener("click", async () => {
-    $("loginError").textContent = ""; $("loginInfo").textContent = "";
-    const email = $("emailInput").value.trim();
-    const pass = $("passInput").value;
-    if (!email || !pass) { $("loginError").textContent = "Введи email и пароль"; return; }
-    try {
-      await signInWithEmailAndPassword(auth, email, pass);
-      // onAuthStateChanged сработает и загрузит прогресс
-    } catch(err) { handleAuthError(err); }
+  const loginBtn = $("loginBtn");
+  if (loginBtn) loginBtn.addEventListener("click", async () => {
+    const errEl = $("loginError"), infoEl = $("loginInfo");
+    if (errEl) errEl.textContent = ""; if (infoEl) infoEl.textContent = "";
+    const email = ($("emailInput")?.value || "").trim();
+    const pass = $("passInput")?.value || "";
+    if (!email || !pass) { if (errEl) errEl.textContent = "Введи email и пароль"; return; }
+    try { await signInWithEmailAndPassword(auth, email, pass); } catch(err) { handleAuthError(err); }
   });
-
-  // Регистрация
-  $("registerBtn").addEventListener("click", async () => {
-    $("loginError").textContent = ""; $("loginInfo").textContent = "";
-    const email = $("emailInput").value.trim();
-    const pass = $("passInput").value;
-    const name = $("nameInput").value.trim();
-    if (!email || !pass || !name) { $("loginError").textContent = "Заполни email, пароль и ник"; return; }
-    if (name.length < 2) { $("loginError").textContent = "Ник слишком короткий (мин. 2 символа)"; return; }
-    if (pass.length < 6) { $("loginError").textContent = "Пароль минимум 6 символов"; return; }
+  const registerBtn = $("registerBtn");
+  if (registerBtn) registerBtn.addEventListener("click", async () => {
+    const errEl = $("loginError"), infoEl = $("loginInfo");
+    if (errEl) errEl.textContent = ""; if (infoEl) infoEl.textContent = "";
+    const email = ($("emailInput")?.value || "").trim();
+    const pass = $("passInput")?.value || "";
+    const name = ($("nameInput")?.value || "").trim();
+    if (!email || !pass || !name) { if (errEl) errEl.textContent = "Заполни email, пароль и ник"; return; }
+    if (name.length < 2) { if (errEl) errEl.textContent = "Ник слишком короткий"; return; }
+    if (pass.length < 6) { if (errEl) errEl.textContent = "Пароль минимум 6 символов"; return; }
     try {
       await createUserWithEmailAndPassword(auth, email, pass);
-      // Сохраняем ник в state (будет синхронизировано)
       state.name = name;
-      const refCode = $("refInput").value.trim();
+      const refCode = ($("refInput")?.value || "").trim();
       if (refCode && refCode !== name) {
         state.activeBuffs.push({type:'tap_x10', label:'x10 ТАП (реферал)', until: Date.now() + 3600000});
         showToast("🎁 Реферальный бонус: x10 к тапу на 1 час!", 4000);
       }
-      save();
+      forceSave();
     } catch(err) { handleAuthError(err); }
   });
-
-  // Восстановление пароля
-  $("resetPassBtn").addEventListener("click", async () => {
-    $("loginError").textContent = ""; $("loginInfo").textContent = "";
-    const email = $("emailInput").value.trim();
-    if (!email) { $("loginError").textContent = "Введи email для восстановления"; return; }
+  const resetBtn = $("resetPassBtn");
+  if (resetBtn) resetBtn.addEventListener("click", async () => {
+    const errEl = $("loginError"), infoEl = $("loginInfo");
+    if (errEl) errEl.textContent = ""; if (infoEl) infoEl.textContent = "";
+    const email = ($("emailInput")?.value || "").trim();
+    if (!email) { if (errEl) errEl.textContent = "Введи email"; return; }
     try {
       await sendPasswordResetEmail(auth, email);
-      $("loginInfo").textContent = "Письмо с инструкцией отправлено на " + email;
+      if (infoEl) infoEl.textContent = "Письмо отправлено на " + email;
     } catch(err) { handleAuthError(err); }
   });
 }
 
-// === Слушатель состояния авторизации ===
 function startAuthListener() {
   onAuthStateChanged(auth, async (user) => {
     if (user) {
       currentUid = user.uid;
-      // Загружаем прогресс из Firebase
       try {
         const snap = await get(ref(db, "users/" + user.uid));
         if (snap.exists() && snap.val().state) {
           const fbState = snap.val().state;
+          const localName = ($("nameInput")?.value || "").trim();
           state = Object.assign(state, fbState);
-          // Если ник в Firebase пуст — берём из формы
-          if (!state.name) state.name = $("nameInput").value.trim() || "Игрок";
+          if (!state.name) state.name = localName || "Игрок";
         } else {
-          // Новый пользователь — прогресс с нуля, берём ник из формы
-          const name = $("nameInput").value.trim() || "Игрок";
-          state.name = name;
-          save();
+          const localName = ($("nameInput")?.value || "").trim();
+          state.name = state.name || localName || "Игрок";
+          forceSave();
         }
-      } catch(e) {
-        console.warn("Не удалось загрузить прогресс:", e);
-      }
-      // Скрываем экран входа
-      $("loginScreen").classList.add("hidden");
-      // Запускаем игру
+      } catch(e) { console.warn("Не удалось загрузить прогресс:", e); }
+      const ls = $("loginScreen"); if (ls) ls.classList.add("hidden");
+      const splash = $("splash"); if (splash) splash.classList.add("hidden");
+      applyLang();
       checkDaily();
       generateQuests();
       render();
       checkAchievements();
       checkBossButton();
       updateLeaderboard();
-      loadLeaderboard();
-    } else {
-      // Пользователь не вошёл — показываем экран входа
-      currentUid = null;
-    }
+      subscribeLeaderboard();
+    } else { currentUid = null; }
   });
 }
 
-// === Выход из аккаунта ===
-$("logoutBtn").addEventListener("click", async () => {
-  if (!confirm("Выйти из аккаунта? Прогресс сохранён в облаке — сможешь войти снова.")) return;
-  try {
-    await signOut(auth);
-    location.reload();
-  } catch(e) { showToast("Ошибка выхода"); }
+const logoutBtn = $("logoutBtn");
+if (logoutBtn) logoutBtn.addEventListener("click", async () => {
+  if (!confirm("Выйти из аккаунта?")) return;
+  forceSave();
+  try { await signOut(auth); location.reload(); } catch(e) { showToast("Ошибка выхода"); }
 });
 
-// === Визуал ===
-function applyVisuals() {
-  document.body.className = "theme-" + state.theme;
-  tapBtn.className = "tap-btn skin-" + (state.skin || "default");
-  generateAtmosphere();
-}
-function generateAtmosphere() {
-  const atm = $("atmosphere"); atm.innerHTML = "";
-  if (state.theme === "winter" || state.theme === "newyear") {
-    for (let i=0;i<30;i++) { const s=document.createElement("div"); s.className="snowflake"; s.textContent="❄️"; s.style.left=Math.random()*100+"%"; s.style.fontSize=(10+Math.random()*15)+"px"; s.style.animationDuration=(3+Math.random()*4)+"s"; s.style.animationDelay=Math.random()*3+"s"; atm.appendChild(s); }
+// ============================================================
+// ВИЗУАЛ (атмосфера — ТОЛЬКО при смене темы, не на каждый render!)
+// ============================================================
+let atmosphereTheme = null;
+function generateAtmosphere(themeId) {
+  const atm = $("atmosphere"); if (!atm) return;
+  if (atmosphereTheme === themeId) return; // не пересоздаём, если тема та же
+  atmosphereTheme = themeId;
+  atm.innerHTML = "";
+  if (themeId === "winter" || themeId === "newyear") {
+    for (let i=0;i<30;i++) {
+      const s=document.createElement("div"); s.className="snowflake"; s.textContent="❄️";
+      s.style.left=Math.random()*100+"%"; s.style.fontSize=(10+Math.random()*15)+"px";
+      s.style.animationDuration=(3+Math.random()*4)+"s"; s.style.animationDelay=Math.random()*3+"s";
+      atm.appendChild(s);
+    }
   }
-  if (state.theme === "newyear") {
-    for (let i=0;i<8;i++) { const d=document.createElement("div"); d.className="ny-deco"; d.textContent=i%2?"🎄":"🎆"; d.style.left=Math.random()*100+"%"; d.style.top=Math.random()*80+"%"; d.style.animationDelay=Math.random()*2+"s"; atm.appendChild(d); }
+  if (themeId === "newyear") {
+    for (let i=0;i<8;i++) {
+      const d=document.createElement("div"); d.className="ny-deco"; d.textContent=i%2?"🎄":"🎆";
+      d.style.left=Math.random()*100+"%"; d.style.top=Math.random()*80+"%"; d.style.animationDelay=Math.random()*2+"s";
+      atm.appendChild(d);
+    }
   }
-  if (state.theme === "space") {
-    for (let i=0;i<40;i++) { const s=document.createElement("div"); s.className="star"; const size=1+Math.random()*3; s.style.width=size+"px"; s.style.height=size+"px"; s.style.left=Math.random()*100+"%"; s.style.top=Math.random()*100+"%"; s.style.animationDuration=(1+Math.random()*2)+"s"; s.style.animationDelay=Math.random()*2+"s"; atm.appendChild(s); }
+  if (themeId === "space") {
+    for (let i=0;i<40;i++) {
+      const s=document.createElement("div"); s.className="star";
+      const size=1+Math.random()*3; s.style.width=size+"px"; s.style.height=size+"px";
+      s.style.left=Math.random()*100+"%"; s.style.top=Math.random()*100+"%";
+      s.style.animationDuration=(1+Math.random()*2)+"s"; s.style.animationDelay=Math.random()*2+"s";
+      atm.appendChild(s);
+    }
   }
-  if (state.theme === "matrix") {
-    for (let i=0;i<25;i++) { const c=document.createElement("div"); c.className="matrix-char"; c.textContent=Math.random()>0.5?"1":"0"; c.style.left=Math.random()*100+"%"; c.style.fontSize=(12+Math.random()*8)+"px"; c.style.animationDuration=(3+Math.random()*5)+"s"; c.style.animationDelay=Math.random()*5+"s"; atm.appendChild(c); }
+  if (themeId === "matrix") {
+    for (let i=0;i<25;i++) {
+      const c=document.createElement("div"); c.className="matrix-char"; c.textContent=Math.random()>0.5?"1":"0";
+      c.style.left=Math.random()*100+"%"; c.style.fontSize=(12+Math.random()*8)+"px";
+      c.style.animationDuration=(3+Math.random()*5)+"s"; c.style.animationDelay=Math.random()*5+"s";
+      atm.appendChild(c);
+    }
   }
-  if (state.theme === "neon") {
+  if (themeId === "neon") {
     const colors=["#f472b6","#38bdf8","#a78bfa","#34d399"];
-    for (let i=0;i<12;i++) { const o=document.createElement("div"); o.className="neon-orb"; o.style.width=(20+Math.random()*40)+"px"; o.style.height=o.style.width; o.style.background=colors[Math.floor(Math.random()*colors.length)]; o.style.left=Math.random()*100+"%"; o.style.top=Math.random()*100+"%"; o.style.animationDuration=(3+Math.random()*3)+"s"; o.style.animationDelay=Math.random()*2+"s"; o.style.opacity=.4; atm.appendChild(o); }
+    for (let i=0;i<12;i++) {
+      const o=document.createElement("div"); o.className="neon-orb";
+      o.style.width=(20+Math.random()*40)+"px"; o.style.height=o.style.width;
+      o.style.background=colors[Math.floor(Math.random()*colors.length)];
+      o.style.left=Math.random()*100+"%"; o.style.top=Math.random()*100+"%";
+      o.style.animationDuration=(3+Math.random()*3)+"s"; o.style.animationDelay=Math.random()*2+"s";
+      o.style.opacity=.4; atm.appendChild(o);
+    }
   }
-  if (state.theme === "gold") {
-    for (let i=0;i<20;i++) { const sp=document.createElement("div"); sp.className="gold-spark"; sp.textContent="✨"; sp.style.left=Math.random()*100+"%"; sp.style.bottom="-20px"; sp.style.fontSize=(10+Math.random()*10)+"px"; sp.style.animationDuration=(4+Math.random()*5)+"s"; sp.style.animationDelay=Math.random()*5+"s"; atm.appendChild(sp); }
+  if (themeId === "gold") {
+    for (let i=0;i<20;i++) {
+      const sp=document.createElement("div"); sp.className="gold-spark"; sp.textContent="✨";
+      sp.style.left=Math.random()*100+"%"; sp.style.bottom="-20px";
+      sp.style.fontSize=(10+Math.random()*10)+"px";
+      sp.style.animationDuration=(4+Math.random()*5)+"s"; sp.style.animationDelay=Math.random()*5+"s";
+      atm.appendChild(sp);
+    }
   }
+}
+
+function applyVisuals() {
+  document.body.className = "theme-" + (state.theme || "default");
+  if (tapBtn) tapBtn.className = "tap-btn skin-" + (state.skin || "default");
+  generateAtmosphere(state.theme || "default");
 }
 
 window.setTheme = function(themeId) {
   const t = themes.find(th => th.id === themeId);
   if (!t || state.level < t.lvl) { showToast("🔒 Тема откроется на " + (t?t.lvl:"?") + " уровне"); return; }
-  state.theme = themeId; save(); applyVisuals(); renderPath();
+  state.theme = themeId; scheduleSave(); applyVisuals();
+  if (document.querySelector(".tab.active")?.dataset.tab === "path") renderPath();
   showToast("🎨 Тема: " + t.name);
 };
+
 window.setSkin = function(skinId) {
   if (!state.ownedSkins.includes(skinId)) { showToast("🔒 Скин не куплен"); return; }
-  state.skin = skinId; save(); applyVisuals();
-  showToast("🎨 Скин: " + skins.find(s=>s.id===skinId).name);
+  state.skin = skinId; scheduleSave(); applyVisuals();
+  const sk = skins.find(s=>s.id===skinId);
+  showToast("🎨 Скин: " + (sk?sk.name:"?"));
 };
+
 window.buySkin = function(skinId) {
   const sk = skins.find(s => s.id === skinId);
   if (!sk || state.ownedSkins.includes(skinId)) return;
   if (sk.id === "newyear") { showToast("❄️ Доступен только 31 декабря!"); return; }
   if (state.coins < sk.costCoins) { showToast(`Не хватает ${sk.costCoins - state.coins} 🪙`); return; }
   state.coins -= sk.costCoins; state.ownedSkins.push(skinId); state.skin = skinId;
-  playSound('buy'); save(); renderPath();
+  playSound('buy'); forceSave(); renderPath();
   showToast("✅ Куплен скин: " + sk.name);
 };
+
 window.buySkinRub = function(skinId) {
   const sk = skins.find(s => s.id === skinId);
   if (!sk || state.ownedSkins.includes(skinId)) return;
   if (sk.id === "newyear") { showToast("❄️ Доступен только 31 декабря!"); return; }
   if (confirm(`Купить скин "${sk.name}" за ${sk.costRub} ₽?\n\n(Пока заглушка — после сборки в Google Play будет настоящая оплата)`)) {
     state.ownedSkins.push(skinId); state.skin = skinId;
-    playSound('buy'); save(); renderPath();
+    playSound('buy'); forceSave(); renderPath();
     showToast(`✅ Куплен скин "${sk.name}" за ${sk.costRub} ₽`);
+    showThankYou(LANG[currentLang].thanksTitle, `Скин "${sk.name}" открыт!`);
   }
 };
 
-// === Достижения ===
+// ============================================================
+// ДОСТИЖЕНИЯ
+// ============================================================
 function checkAchievements() {
   achievements.forEach(a => {
     if (!state.unlockedAch.includes(a.id) && a.check(state)) {
@@ -997,13 +1193,15 @@ function checkAchievements() {
       state.coins += a.reward || 5;
       playSound('ach');
       showToast(`🏆 Достижение: ${a.icon} ${a.name} (+${a.reward||5} 🪙)`, 3500);
-      if (navigator.vibrate) navigator.vibrate([30,50,30,50,30]);
+      vibrate([30,50,30,50,30]);
+      scheduleSave();
     }
   });
-  renderAchievements();
+  if (document.querySelector(".tab.active")?.dataset.tab === "ach") renderAchievements();
 }
 function renderAchievements() {
-  const panel = $("panel-ach"); panel.innerHTML = "";
+  const panel = $("panel-ach"); if (!panel) return;
+  panel.innerHTML = "";
   achievements.forEach(a => {
     const u = state.unlockedAch.includes(a.id);
     const div = document.createElement("div");
@@ -1013,48 +1211,58 @@ function renderAchievements() {
   });
 }
 
-// === Квесты ===
+// ============================================================
+// КВЕСТЫ (больше + награды кристаллами)
+// ============================================================
 function generateQuests() {
   const day = Math.floor(Date.now()/86400000);
   if (state.lastQuestDay === day && state.quests.length > 0) return;
   state.lastQuestDay = day;
   state.quests = [
     { id:0, name:"Сделать 200 тапов", target:200, current:0, reward:{type:'coins',amount:3}, done:false },
-    { id:1, name:"Купить улучшение", target:1, current:0, reward:{type:'score',amount:1000}, done:false },
-    { id:2, name:"Собрать 3 монеты", target:3, current:0, reward:{type:'score',amount:2000}, done:false },
+    { id:1, name:"Сделать 500 тапов", target:500, current:0, reward:{type:'crystal',amount:1}, done:false },
+    { id:2, name:"Купить улучшение", target:1, current:0, reward:{type:'score',amount:1000}, done:false },
+    { id:3, name:"Собрать 3 монеты", target:3, current:0, reward:{type:'score',amount:2000}, done:false },
+    { id:4, name:"Победить босса", target:1, current:0, reward:{type:'coins',amount:5}, done:false },
   ];
-  save();
+  scheduleSave();
 }
 function checkQuests(type, amount=1) {
+  if (!state.quests || state.quests.length === 0) return;
   let changed = false;
   state.quests.forEach(q => {
     if (q.done) return;
-    if (type==='tap' && q.id===0) { q.current+=amount; changed=true; }
-    if (type==='buy' && q.id===1) { q.current+=amount; changed=true; }
-    if (type==='coin' && q.id===2) { q.current+=amount; changed=true; }
+    if (type==='tap' && (q.id===0 || q.id===1)) { q.current+=amount; changed=true; }
+    if (type==='buy' && q.id===2) { q.current+=amount; changed=true; }
+    if (type==='coin' && q.id===3) { q.current+=amount; changed=true; }
+    if (type==='boss' && q.id===4) { q.current+=amount; changed=true; }
     if (q.current >= q.target) {
       q.done = true;
       if (q.reward.type==='coins') state.coins += q.reward.amount;
       if (q.reward.type==='score') state.score += q.reward.amount;
+      if (q.reward.type==='crystal') state.resources.crystal = (state.resources.crystal||0) + q.reward.amount;
       showToast(`✅ Квест выполнен: ${q.name}`, 3000);
       playSound('ach'); changed = true;
     }
   });
-  if (changed) { save(); renderQuests(); }
+  if (changed) { scheduleSave(); if (document.querySelector(".tab.active")?.dataset.tab === "quests") renderQuests(); }
 }
 function renderQuests() {
   const list = $("questsList"); if (!list) return;
   list.innerHTML = "";
-  if (state.quests.length === 0) { list.innerHTML = '<p style="text-align:center;opacity:.6;font-size:12px;">Загрузка...</p>'; return; }
+  if (!state.quests || state.quests.length === 0) { list.innerHTML = '<p style="text-align:center;opacity:.6;font-size:12px;">Загрузка...</p>'; return; }
   state.quests.forEach(q => {
     const div = document.createElement("div");
     div.className = "quest-item" + (q.done?" done":"");
-    div.innerHTML = `<div>${q.name}<br><span style="opacity:.7;font-size:11px">${q.current}/${q.target}</span></div><div style="font-size:12px;font-weight:700;color:#fbbf24;">${q.done?"✓":"+"+q.reward.amount+(q.reward.type==='coins'?' 🪙':' ⭐')}</div>`;
+    const rewardStr = q.reward.type==='coins' ? "+"+q.reward.amount+" 🪙" : q.reward.type==='crystal' ? "+"+q.reward.amount+" 💎" : "+"+q.reward.amount+" ⭐";
+    div.innerHTML = `<div>${q.name}<br><span style="opacity:.7;font-size:11px">${q.current}/${q.target}</span></div><div style="font-size:12px;font-weight:700;color:#fbbf24;">${q.done?"✓":rewardStr}</div>`;
     list.appendChild(div);
   });
 }
 
-// === Ежедневный бонус + стрик ===
+// ============================================================
+// ЕЖЕДНЕВНЫЙ БОНУС + СТРИК + КАЛЕНДАРЬ
+// ============================================================
 function checkDaily() {
   const now = Date.now(), day = 86400000;
   const today = Math.floor(now/day);
@@ -1068,12 +1276,301 @@ function checkDaily() {
       else bonus = 8;
     } else state.streak = 1;
     state.lastStreakDay = today;
-    state.coins += bonus; save();
+    state.coins += bonus; scheduleSave();
     setTimeout(()=>showToast(`🎁 Бонус: +${bonus} 🪙 (стрик ${state.streak} дн.)`, 4000), 500);
+  }
+  const lastCal = state.lastCalendarDay ? Math.floor(state.lastCalendarDay/86400000) : 0;
+  if (lastCal !== today) {
+    if (lastCal && today - lastCal === 1) state.calendarDay = Math.min(7, (state.calendarDay||0) + 1);
+    else state.calendarDay = 1;
+    state.lastCalendarDay = Date.now();
+    scheduleSave();
   }
 }
 
-// === Путь игрока ===
+window.openCalendar = function() {
+  const grid = $("calendarGrid"); if (!grid) return;
+  grid.innerHTML = "";
+  const today = state.calendarDay || 0;
+  calendarRewards.forEach(r => {
+    const div = document.createElement("div");
+    div.className = "cal-day";
+    if (r.day < today) div.classList.add("claimed");
+    if (r.day === today) div.classList.add("today");
+    div.innerHTML = `<span class="cal-emoji">${r.emoji}</span><span class="cal-label">${r.label}</span><span class="cal-day-num">Д${r.day}</span>`;
+    grid.appendChild(div);
+  });
+  const btn = $("calClaimBtn");
+  if (btn) {
+    btn.disabled = !(today >= 1 && today <= 7);
+    btn.textContent = today >= 1 && today <= 7 ? `${LANG[currentLang].calendarClaim} (Д${today})` : LANG[currentLang].calendarClaimed;
+  }
+  const cm = $("calendarModal"); if (cm) cm.classList.remove("hidden");
+};
+const calendarBtn = $("calendarBtn");
+if (calendarBtn) calendarBtn.addEventListener("click", window.openCalendar);
+const calClaimBtn = $("calClaimBtn");
+if (calClaimBtn) calClaimBtn.addEventListener("click", () => {
+  const day = state.calendarDay || 0;
+  if (day < 1 || day > 7) return;
+  const reward = calendarRewards[day - 1];
+  if (reward) {
+    reward.apply(state);
+    playSound('coin'); forceSave(); render();
+    showToast(`📅 День ${day}: ${reward.label}`, 3000);
+    closeModal("calendarModal");
+    setTimeout(() => showThankYou(LANG[currentLang].thanksTitle, `День ${day}: ${reward.label}`), 400);
+  }
+});
+
+// ============================================================
+// МИНИ-ИГРЫ: ШАРИКИ / ТИР / САЙМОН
+// ============================================================
+let balloonMode = "balloons"; // balloons | targets
+window.startBalloonGame = function(mode) {
+  if (balloonGameActive) return;
+  if (state.lastBalloonGame && Date.now() - state.lastBalloonGame < 600000) {
+    const left = Math.ceil((600000 - (Date.now() - state.lastBalloonGame)) / 60000);
+    showToast(`🎈 Шарики через ${left} мин.`);
+    return;
+  }
+  balloonMode = mode || "balloons";
+  balloonGameActive = true; balloonCount = 0;
+  state.lastBalloonGame = Date.now();
+  const bg = $("balloonGame"); if (bg) bg.classList.remove("hidden");
+  const bs = $("balloonScore"); if (bs) bs.textContent = LANG[currentLang].balloonPopped + "0";
+  const bt = $("balloonTimer"); if (bt) bt.textContent = "15";
+  const startTime = Date.now();
+  balloonTimerInterval = setInterval(() => {
+    const left = Math.max(0, 15 - Math.floor((Date.now() - startTime) / 1000));
+    if (bt) bt.textContent = left;
+    if (left <= 0) endBalloonGame();
+  }, 200);
+  balloonSpawnInterval = setInterval(() => {
+    if (!balloonGameActive) return;
+    const b = document.createElement("div");
+    b.className = "balloon";
+    if (balloonMode === "targets") {
+      // Тир: движущиеся мишени
+      b.textContent = ["🎯","🎯","🟡","🔵","🔴"][Math.floor(Math.random()*5)];
+      b.style.left = (10 + Math.random() * (window.innerWidth - 80)) + "px";
+      b.style.top = (100 + Math.random() * (window.innerHeight - 200)) + "px";
+      b.style.animation = "targetMove 1.2s ease-in-out infinite alternate";
+    } else {
+      b.textContent = ["🎈","🎈","🟡","🔵","🟢","🔴"][Math.floor(Math.random()*6)];
+      b.style.left = (10 + Math.random() * (window.innerWidth - 80)) + "px";
+      b.style.top = (100 + Math.random() * (window.innerHeight - 200)) + "px";
+    }
+    b.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      if (!balloonGameActive) return;
+      balloonCount++;
+      state.balloonsPopped = (state.balloonsPopped || 0) + 1;
+      if (bs) bs.textContent = LANG[currentLang].balloonPopped + balloonCount;
+      playSound('balloon'); vibrate(15);
+      b.remove();
+    });
+    if (bg) bg.appendChild(b);
+    setTimeout(() => { if (b.parentNode) b.remove(); }, 3000);
+  }, 400);
+};
+
+function endBalloonGame() {
+  balloonGameActive = false;
+  clearInterval(balloonTimerInterval);
+  clearInterval(balloonSpawnInterval);
+  const bg = $("balloonGame"); if (bg) bg.classList.add("hidden");
+  const reward = balloonCount * 2;
+  if (reward > 0) {
+    state.coins += reward;
+    forceSave(); render();
+    showToast(`🎈 Ты лопнул ${balloonCount}! +${reward} 🪙`, 3500);
+    playSound('coin');
+  } else {
+    showToast("🎈 Ни одного (", 2500);
+  }
+  checkAchievements();
+}
+
+// Саймон (Последовательность)
+let simonSeq = [], simonStep = 0, simonActive = false, simonColors = ["🔴","🟢","🔵","🟡"];
+window.startSimon = function() {
+  if (simonActive) return;
+  simonActive = true; simonSeq = []; simonStep = 0;
+  const len = 3 + Math.floor(Math.random()*3);
+  for (let i=0;i<len;i++) simonSeq.push(Math.floor(Math.random()*4));
+  showToast("🧠 Смотри последовательность...", 2000);
+  setTimeout(playSimonSequence, 800);
+};
+function playSimonSequence() {
+  let i = 0;
+  const interval = setInterval(() => {
+    if (i >= simonSeq.length) { clearInterval(interval); showToast("🧠 Повтори! (тапай по кнопкам)", 2000); return; }
+    const idx = simonSeq[i];
+    const btn = document.querySelector(`#simonBtns button[data-simon="${idx}"]`);
+    if (btn) {
+      btn.style.transform = "scale(1.3)";
+      btn.style.boxShadow = "0 0 20px #fbbf24";
+      setTimeout(() => { btn.style.transform = ""; btn.style.boxShadow = ""; }, 300);
+    }
+    playSound('balloon');
+    i++;
+  }, 700);
+}
+function checkSimonInput(idx) {
+  if (!simonActive) return;
+  if (simonSeq[simonStep] === idx) {
+    simonStep++;
+    playSound('coin');
+    if (simonStep >= simonSeq.length) {
+      simonActive = false;
+      state.coins += 15;
+      forceSave(); render();
+      showToast("🧠 Идеально! +15 🪙", 3000);
+    }
+  } else {
+    simonActive = false;
+    showToast("🧠 Ошибка! Попробуй ещё", 2500);
+  }
+}
+// Кнопки Саймона (добавим в HTML через JS в части 6)
+window.checkSimonInput = checkSimonInput;
+ // ============================================================
+// МАГАЗИН: ПОКУПКА МОНЕТ
+// ============================================================
+function renderBuyCoinsSections() {
+  const html = `
+    <div class="pack-row" onclick="openBuyCoins()">
+      <div><span class="amount">100 🪙</span><br><span class="bonus">Базовая цена</span></div>
+      <div class="price">79 ₽</div>
+    </div>
+    <div class="pack-row" onclick="openBuyCoins()">
+      <div><span class="amount">500 🪙</span><br><span class="bonus">Выгодно!</span></div>
+      <div class="price">299 ₽</div>
+    </div>
+    <div class="pack-row" onclick="openBuyCoins()">
+      <div><span class="amount">2000 🪙</span><br><span class="bonus">Максимальная выгода!</span></div>
+      <div class="price">1299 ₽</div>
+    </div>`;
+  const s1 = $("shopBuyCoins"); if (s1) s1.innerHTML = html;
+  const s2 = $("shopBuyCoins2"); if (s2) s2.innerHTML = html;
+}
+
+window.closeModal = function(id) { const el = $(id); if (el) el.classList.add("hidden"); };
+window.openBuyCoins = function() { const el = $("buyCoinsModal"); if (el) el.classList.remove("hidden"); };
+window.mockBuy = function(amount, price) {
+  if (confirm(`Купить ${amount} 🪙 за ${price} ₽?\n\n(Пока это заглушка — после сборки в Google Play будет настоящая оплата)`)) {
+    state.coins += amount;
+    forceSave(); render();
+    closeModal("buyCoinsModal");
+    showThankYou(LANG[currentLang].thanksTitle, `+${amount} 🪙`);
+  }
+};
+window.showThankYou = function(title, text) {
+  const t = $("thankYouTitle"), tx = $("thankYouText"), s = $("thankYouScreen");
+  if (t) t.textContent = title || LANG[currentLang].thanksTitle;
+  if (tx) tx.textContent = text || LANG[currentLang].thanksText;
+  if (s) s.classList.remove("hidden");
+  setTimeout(() => { if (s) s.classList.add("hidden"); }, 3000);
+};
+window.closeThankYou = function() { const s = $("thankYouScreen"); if (s) s.classList.add("hidden"); };
+
+const buyCoinsHeader = $("buyCoinsHeader");
+if (buyCoinsHeader) buyCoinsHeader.addEventListener("click", window.openBuyCoins);
+const privacyBtn = $("privacyBtn");
+if (privacyBtn) privacyBtn.addEventListener("click", () => { const m = $("privacyModal"); if (m) m.classList.remove("hidden"); });
+
+// ============================================================
+// РЕКЛАМА (ЗАГЛУШКИ)
+// ============================================================
+window.showRewardedAd = function(callback) {
+  const today = new Date().toDateString();
+  if (state.lastRewardedDay !== today) { state.lastRewardedDay = today; state.rewardedToday = 0; }
+  if ((state.rewardedToday || 0) >= 5) { showToast("Лимит рекламы на сегодня (5/5)"); return; }
+  if (confirm("Смотреть рекламу (30 сек) за +50 🪙?\n\n(Сейчас заглушка — после сборки будет настоящая реклама)")) {
+    state.rewardedToday = (state.rewardedToday || 0) + 1;
+    state.coins += 50;
+    playSound('coin'); forceSave(); render();
+    showToast("🎁 +50 🪙 за просмотр!");
+    if (callback) callback();
+  }
+};
+window.showInterstitialAd = function() {
+  if (state.lastInterstitial && Date.now() - state.lastInterstitial < 180000) return;
+  state.lastInterstitial = Date.now();
+  showToast("📺 (Здесь будет межстраничная реклама)");
+};
+const rewardedBtn = $("rewardedBtn");
+if (rewardedBtn) rewardedBtn.addEventListener("click", () => {
+  window.showRewardedAd(() => {
+    const today = new Date().toDateString();
+    if (state.lastRewardedDay !== today) state.rewardedToday = 0;
+    const left = 5 - (state.rewardedToday || 0);
+    const rr = $("rewardedResult"); if (rr) rr.textContent = `Осталось сегодня: ${left}/5`;
+  });
+});
+
+// ============================================================
+// МАГАЗИН УЛУЧШЕНИЙ
+// ============================================================
+function renderShop() {
+  if (!shopEl) return;
+  shopEl.innerHTML = "";
+  upgrades.forEach(u => {
+    const isBought = state.bought.includes(u.id);
+    const btn = document.createElement("button");
+    btn.className = "upgrade" + (u.costCoin?" coin-upg":"");
+    if (isBought) {
+      btn.innerHTML = `<div class="upgrade-info">${u.name}<span>Куплено ✓</span></div>`;
+      btn.disabled = true;
+    } else {
+      const can = u.costCoin ? state.coins>=u.cost : state.score>=u.cost;
+      btn.innerHTML = `<div class="upgrade-info">${u.name}<span>${u.desc}</span></div><div class="upgrade-cost">${u.costCoin?"🪙 "+u.cost:formatNum(u.cost)}</div>`;
+      btn.disabled = !can; btn.onclick = () => buy(u.id);
+    }
+    shopEl.appendChild(btn);
+  });
+}
+function buy(id) {
+  const u = upgrades.find(x=>x.id===id); if (!u || state.bought.includes(id)) return;
+  if (u.costCoin) { if (state.coins<u.cost) return; state.coins -= u.cost; }
+  else { if (state.score<u.cost) return; state.score -= u.cost; }
+  if (u.type==="tap") state.perTap += u.bonus;
+  if (u.type==="auto") state.autoIncome += u.bonus;
+  state.bought.push(id); addXP(50); checkQuests('buy',1);
+  playSound('buy'); forceSave(); render(); checkAchievements();
+}
+
+// ============================================================
+// НАВЫКИ (дерево престижа)
+// ============================================================
+function renderSkills() {
+  const list = $("skillsList"); if (!list) return;
+  list.innerHTML = "";
+  skills.forEach((sk,i) => {
+    const lvl = state.skillLevels[i]||0;
+    const cost = sk.baseCost * (lvl+1);
+    const btn = document.createElement("button");
+    btn.className = "upgrade prestige-upg";
+    if (lvl >= sk.maxLevel) {
+      btn.innerHTML = `<div class="upgrade-info">${sk.name}<span>${sk.desc}</span></div><div class="upgrade-cost">MAX</div>`;
+      btn.disabled = true;
+    } else {
+      btn.innerHTML = `<div class="upgrade-info">${sk.name} <b>${lvl}/${sk.maxLevel}</b><span>${sk.desc}</span></div><div class="upgrade-cost">🔮 ${cost}</div>`;
+      btn.disabled = state.prestigePoints < cost;
+      btn.onclick = () => {
+        if (state.prestigePoints<cost) return;
+        state.prestigePoints-=cost; state.skillLevels[i]++;
+        playSound('buy'); forceSave(); render();
+      };
+    }
+    list.appendChild(btn);
+  });
+}
+
+// ============================================================
+// ПУТЬ ИГРОКА (лестница)
+// ============================================================
 function renderPath() {
   const list = $("pathList"); if (!list) return;
   list.innerHTML = "";
@@ -1152,19 +1649,264 @@ function renderThemesList() {
 function renderSoundsList() {
   const list = $("soundsList"); if (!list) return;
   list.innerHTML = "";
-  soundLevels.forEach((s, i) => {
-    const unlocked = state.level >= s.lvl;
+  const seen = new Set();
+  skins.forEach(sk => {
+    if (seen.has(sk.sound)) return; seen.add(sk.sound);
     const div = document.createElement("div");
-    div.className = "path-item" + (unlocked?" done":" secret");
-    const isNext = !unlocked && (i>0 && state.level >= soundLevels[i-1].lvl) && state.level < s.lvl;
-    const show = unlocked || isNext;
-    div.innerHTML = `<div>${unlocked?"✅":isNext?"🔓":"❓"} ${show?s.name:"???"}<br><span style="font-size:10px">Ур. ${s.lvl}</span></div>
-      ${unlocked?`<button class="sound-btn" onclick="playSound('${s.key}')">▶</button>`:""}`;
+    div.className = "path-item done";
+    div.innerHTML = `<div>🔊 ${sk.name}<br><span style="font-size:10px">Звук скина</span></div>
+      <button class="sound-btn" onclick="playSound('${sk.sound}')">▶</button>`;
     list.appendChild(div);
   });
 }
 
-// === Боссы ===
+function renderThemeButtons() {
+  const c = $("themeButtons"); if (!c) return;
+  c.innerHTML = "";
+  themes.forEach(t => {
+    const btn = document.createElement("button");
+    btn.className = "tab";
+    btn.textContent = t.name;
+    const unlocked = state.level >= t.lvl;
+    if (!unlocked) btn.style.opacity = ".4";
+    btn.onclick = () => setTheme(t.id);
+    c.appendChild(btn);
+  });
+}
+
+// ============================================================
+// КРАФТ (Кузница)
+// ============================================================
+function renderCraft() {
+  const bar = $("resBar");
+  if (bar) bar.innerHTML = resources.map(r => `<span>${r.name}: ${state.resources[r.id]||0}</span>`).join("");
+  const list = $("craftList"); if (!list) return;
+  list.innerHTML = "";
+  recipes.forEach(rec => {
+    const can = Object.entries(rec.need).every(([k,v]) => k==="coins" ? state.coins >= v : (state.resources[k]||0) >= v);
+    const needStr = Object.entries(rec.need).map(([k,v]) => k==="coins"?v+"🪙":(resources.find(r=>r.id===k)?.name||k)+" x"+v).join(", ");
+    const div = document.createElement("div");
+    div.className = "craft-row";
+    div.innerHTML = `<div><b>${rec.name}</b><br><span style="font-size:10px;opacity:.7">${rec.desc}<br>Нужно: ${needStr}</span></div>
+      <button ${can?"":"disabled"} onclick="doCraft(${rec.id})">🔨</button>`;
+    list.appendChild(div);
+  });
+}
+window.doCraft = function(id) {
+  const rec = recipes.find(r=>r.id===id); if (!rec) return;
+  const can = Object.entries(rec.need).every(([k,v]) => k==="coins" ? state.coins >= v : (state.resources[k]||0) >= v);
+  if (!can) return;
+  Object.entries(rec.need).forEach(([k,v]) => { if (k==="coins") state.coins -= v; else state.resources[k] -= v; });
+  rec.effect(state);
+  playSound('buy'); forceSave(); render();
+  showToast("🔨 Скрафчено: " + rec.name);
+};
+
+// ============================================================
+// ПОДАРОК 31 ДЕКАБРЯ
+// ============================================================
+function renderGiftTimer() {
+  const box = $("giftTimerBox"); if (!box) return;
+  const year = new Date().getFullYear();
+  const start = Date.UTC(year, 11, 31, 13, 0, 0);
+  const end = Date.UTC(year+1, 0, 1, 0, 0, 0);
+  const now = Date.now();
+  if (now >= start && now < end) {
+    box.innerHTML = `🎁 <b>Уникальный подарок доступен!</b><br><button onclick="claimNewYearGift()">Забрать снежный шар</button>`;
+  } else if (now < start) {
+    const diff = start - now;
+    const days = Math.floor(diff/86400000);
+    const hrs = Math.floor((diff%86400000)/3600000);
+    const mins = Math.floor((diff%3600000)/60000);
+    box.innerHTML = `🎁 Уникальный подарок откроется 31 декабря в 16:00 МСК<br>⏳ Через: ${days} дн. ${hrs} ч. ${mins} мин.`;
+  } else {
+    box.innerHTML = `❌ Подарок упущен. Жди следующий год!`;
+  }
+}
+window.claimNewYearGift = function() {
+  const year = new Date().getFullYear();
+  const start = Date.UTC(year, 11, 31, 13, 0, 0);
+  const end = Date.UTC(year+1, 0, 1, 0, 0, 0);
+  const now = Date.now();
+  if (now < start || now >= end) { showToast("Подарок сейчас недоступен"); return; }
+  if (state.ownedSkins.includes("newyear")) { showToast("Уже получен!"); return; }
+  state.ownedSkins.push("newyear");
+  state.skin = "newyear";
+  playSound('chest'); forceSave(); render();
+  showToast("🎄 Снежный шар получен! Уникальный скин навсегда!", 5000);
+};
+
+// ============================================================
+// СТАТИСТИКА
+// ============================================================
+function renderStats() {
+  const c = $("statsContainer"); if (!c) return;
+  c.innerHTML = `
+    <div class="stat-row"><span>Имя</span><b>${state.name||"—"}</b></div>
+    <div class="stat-row"><span>Уровень</span><b>${state.level}</b></div>
+    <div class="stat-row"><span>Всего тапов</span><b>${formatNum(state.totalTaps)}</b></div>
+    <div class="stat-row"><span>Всего монет</span><b>${formatNum(state.totalCoins)}</b></div>
+    <div class="stat-row"><span>Лучший счёт</span><b>${formatNum(state.bestScore)}</b></div>
+    <div class="stat-row"><span>Лучшее комбо</span><b>x${state.bestCombo}</b></div>
+    <div class="stat-row"><span>Улучшений</span><b>${state.bought.length}/${upgrades.length}</b></div>
+    <div class="stat-row"><span>Достижений</span><b>${state.unlockedAch.length}/${achievements.length}</b></div>
+    <div class="stat-row"><span>Престижей</span><b>${state.prestigeCount}</b></div>
+    <div class="stat-row"><span>Шариков лопнуто</span><b>${state.balloonsPopped||0}</b></div>`;
+}
+
+// ============================================================
+// ДРУЗЬЯ
+// ============================================================
+function renderFriends() {
+  const list = $("friendsList"); if (!list) return;
+  list.innerHTML = "";
+  if (!state.friends || state.friends.length===0) {
+    list.innerHTML = '<p style="font-size:12px;opacity:.6;text-align:center;">Пока нет друзей.</p>';
+    return;
+  }
+  state.friends.forEach((f,idx) => {
+    const div = document.createElement("div");
+    div.className = "friend-item";
+    div.innerHTML = `<div><b>${f.name}</b><br><span style="opacity:.7;font-size:11px">Тапов: ${formatNum(f.taps)} • Очков: ${formatNum(f.score)}</span></div>
+      <button style="background:#f87171;border:none;border-radius:6px;padding:4px 8px;color:#fff;cursor:pointer;font-size:11px;" onclick="removeFriend(${idx})">✕</button>`;
+    list.appendChild(div);
+  });
+}
+window.removeFriend = function(idx) { state.friends.splice(idx,1); scheduleSave(); renderFriends(); };
+
+const genMyCodeBtn = $("genMyCodeBtn");
+if (genMyCodeBtn) genMyCodeBtn.addEventListener("click", () => {
+  const data = { n:state.name, s:state.score, t:state.totalTaps, d:Date.now() };
+  const code = encodeURIComponent(JSON.stringify(data));
+  const el = $("myDuelCode"); if (el) { el.textContent = code; el.classList.remove("hidden"); }
+  const cb = $("copyMyCodeBtn"); if (cb) cb.classList.remove("hidden");
+  showToast("Код создан! Скопируй и отправь другу 📤");
+});
+const copyMyCodeBtn = $("copyMyCodeBtn");
+if (copyMyCodeBtn) copyMyCodeBtn.addEventListener("click", () => {
+  const text = $("myDuelCode")?.textContent || "";
+  navigator.clipboard?.writeText(text).then(()=>showToast("📋 Скопировано!")).catch(()=>showToast("Ошибка копирования"));
+});
+const addFriendBtn = $("addFriendBtn");
+if (addFriendBtn) addFriendBtn.addEventListener("click", () => {
+  const codeInput = ($("friendCodeInput")?.value || "").trim();
+  const nameInput = ($("friendNameInput")?.value || "").trim();
+  try {
+    const data = JSON.parse(decodeURIComponent(codeInput));
+    if (!data.n || data.s===undefined) throw new Error();
+    state.friends.push({ name:nameInput||data.n, score:data.s, taps:data.t||0 });
+    scheduleSave(); renderFriends();
+    if ($("friendCodeInput")) $("friendCodeInput").value = "";
+    if ($("friendNameInput")) $("friendNameInput").value = "";
+    showToast(`👥 Друг ${data.n} добавлен!`);
+  } catch(e) { showToast("❌ Неверный код"); }
+});
+
+// ============================================================
+// ЛИДЕРБОРД (подписка только при открытой вкладке 👥)
+// ============================================================
+function updateLeaderboard() {
+  if (!state.name) return;
+  const uid = currentUid || btoa(encodeURIComponent(state.name)).replace(/[^a-zA-Z0-9]/g,'').slice(0,20);
+  try {
+    set(ref(db, "leaderboard/" + uid), {
+      name: state.name, score: Math.floor(state.score),
+      taps: state.totalTaps, level: state.level, ts: serverTimestamp()
+    });
+  } catch(e) {}
+}
+
+let leaderboardData = [];
+let leaderboardLoaded = false;
+function subscribeLeaderboard() {
+  if (leaderboardSubscribed) return;
+  leaderboardSubscribed = true;
+  try {
+    onValue(ref(db, "leaderboard"), snap => {
+      const val = snap.val() || {};
+      leaderboardData = Object.values(val);
+      leaderboardLoaded = true;
+      if (document.querySelector(".tab.active")?.dataset.tab === "friends") renderLeaderboard();
+    }, err => {
+      const list = $("leaderboardList");
+      if (list) list.innerHTML = '<p style="text-align:center;opacity:.6;font-size:12px;">📡 Нет соединения с сервером</p>';
+    });
+  } catch(e) {
+    const list = $("leaderboardList");
+    if (list) list.innerHTML = '<p style="text-align:center;opacity:.6;font-size:12px;">📡 Нет соединения</p>';
+  }
+}
+
+function sortLeaderboard(arr) {
+  if (leaderSortBy === "score") return arr.sort((a,b)=>(b.score||0)-(a.score||0));
+  if (leaderSortBy === "taps") return arr.sort((a,b)=>(b.taps||0)-(a.taps||0));
+  if (leaderSortBy === "level") return arr.sort((a,b)=>(b.level||0)-(a.level||0));
+  return arr;
+}
+
+function renderLeaderboard() {
+  const list = $("leaderboardList"); if (!list) return;
+  if (!leaderboardLoaded) { list.innerHTML = '<p style="text-align:center;opacity:.6;font-size:12px;">Загрузка...</p>'; return; }
+  const query = ($("searchInput")?.value || "").toLowerCase().trim();
+  let filtered = leaderboardData;
+  if (query) filtered = leaderboardData.filter(p => (p.name||"").toLowerCase().includes(query));
+  const top = sortLeaderboard([...filtered]).slice(0, 50);
+  if (top.length === 0) { list.innerHTML = '<p style="text-align:center;opacity:.6;font-size:12px;">Пока никого нет</p>'; return; }
+  list.innerHTML = "";
+  top.forEach((p, i) => {
+    const isMe = p.name === state.name;
+    const medal = i===0?"🥇":i===1?"🥈":i===2?"🥉":"";
+    const div = document.createElement("div");
+    div.className = "leader-item" + (isMe ? " me" : "");
+    div.innerHTML = `<div><span class="medal">${medal}</span><b>${p.name}</b></div>
+      <div style="text-align:right;font-size:11px;">⭐ ${formatNum(p.score||0)}<br><span style="opacity:.7;">👆 ${formatNum(p.taps||0)} • Ур.${p.level||1}</span></div>`;
+    list.appendChild(div);
+  });
+  if (!top.find(p => p.name === state.name) && state.name) {
+    const div = document.createElement("div");
+    div.className = "leader-item me";
+    div.innerHTML = `<div><b>${state.name} (ты)</b></div>
+      <div style="text-align:right;font-size:11px;">⭐ ${formatNum(state.score)}<br>👆 ${formatNum(state.totalTaps)} • Ур.${state.level}</div>`;
+    list.appendChild(div);
+  }
+}
+const searchInput = $("searchInput");
+if (searchInput) searchInput.addEventListener("input", renderLeaderboard);
+
+const sortScore = $("sortScore"), sortTaps = $("sortTaps"), sortLevel = $("sortLevel");
+if (sortScore) sortScore.addEventListener("click", () => { leaderSortBy = "score"; sortScore.classList.add("active"); sortTaps?.classList.remove("active"); sortLevel?.classList.remove("active"); renderLeaderboard(); });
+if (sortTaps) sortTaps.addEventListener("click", () => { leaderSortBy = "taps"; sortTaps.classList.add("active"); sortScore?.classList.remove("active"); sortLevel?.classList.remove("active"); renderLeaderboard(); });
+if (sortLevel) sortLevel.addEventListener("click", () => { leaderSortBy = "level"; sortLevel.classList.add("active"); sortScore?.classList.remove("active"); sortTaps?.classList.remove("active"); renderLeaderboard(); });
+
+setInterval(() => { if (currentUid && state.name) updateLeaderboard(); }, 60000);
+ // ============================================================
+// XP / УРОВНИ
+// ============================================================
+function addXP(amount) {
+  state.xp += amount;
+  while (state.xp >= xpForLevel(state.level)) {
+    state.xp -= xpForLevel(state.level);
+    state.level++;
+    onLevelUp(state.level);
+  }
+}
+function onLevelUp(lvl) {
+  showToast(`🎉 Уровень ${lvl}!`, 2000);
+  if (lvl % 10 === 0) {
+    const coinsReward = 3 + Math.floor(lvl/10);
+    state.coins += coinsReward;
+    setTimeout(()=>showToast(`🎁 Награда ур.${lvl}: +${coinsReward} 🪙`, 3500), 1000);
+  }
+  if (lvl % 15 === 0) {
+    const theme = themes.find(t => t.lvl === lvl);
+    if (theme) setTimeout(()=>showToast(`🎨 Открыта тема: ${theme.name}`, 3500), 1500);
+  }
+  checkBossButton();
+}
+
+// ============================================================
+// БОССЫ
+// ============================================================
 function checkBossButton() {
   const btn = $("bossBtn"); if (!btn) return;
   const available = bosses.filter(b => b.lvl <= state.level && !state.bossDefeated.includes(b.lvl));
@@ -1173,7 +1915,8 @@ function checkBossButton() {
   else btn.classList.remove("show");
 }
 let bossFightState = null;
-$("bossBtn").addEventListener("click", () => {
+const bossBtn = $("bossBtn");
+if (bossBtn) bossBtn.addEventListener("click", () => {
   const available = bosses.filter(b => b.lvl <= state.level && !state.bossDefeated.includes(b.lvl));
   const next = available.sort((a,b)=>a.lvl-b.lvl)[0];
   if (!next) return;
@@ -1182,28 +1925,31 @@ $("bossBtn").addEventListener("click", () => {
 
 function startBossFight(boss) {
   bossFightState = { boss, hp: boss.hp, maxHp: boss.hp, start: Date.now() };
-  $("bossFight").classList.remove("hidden");
-  $("bossIcon").textContent = boss.icon;
-  $("bossName").textContent = boss.name;
-  $("bossHpFill").style.width = "100%";
-  $("bossTimer").textContent = "30";
-  $("bossResult").textContent = "";
+  const bf = $("bossFight"); if (bf) bf.classList.remove("hidden");
+  const bi = $("bossIcon"); if (bi) bi.textContent = boss.icon;
+  const bn = $("bossName"); if (bn) bn.textContent = boss.name;
+  const bh = $("bossHpFill"); if (bh) bh.style.width = "100%";
+  const bt = $("bossTimer"); if (bt) bt.textContent = "30";
+  const br = $("bossResult"); if (br) br.textContent = "";
   const interval = setInterval(() => {
     if (!bossFightState) return;
     const left = Math.max(0, 30 - Math.floor((Date.now() - bossFightState.start)/1000));
-    $("bossTimer").textContent = left;
+    if (bt) bt.textContent = left;
     if (left <= 0) endBossFight(false);
   }, 200);
   bossFightState.interval = interval;
 }
 
-$("bossHitBtn").addEventListener("pointerdown", e => {
+const bossHitBtn = $("bossHitBtn");
+if (bossHitBtn) bossHitBtn.addEventListener("pointerdown", e => {
   e.preventDefault();
   if (!bossFightState) return;
   const dmg = Math.max(1, Math.floor(getEffectivePerTap() * 0.5));
   bossFightState.hp -= dmg;
-  $("bossHpFill").style.width = Math.max(0, (bossFightState.hp/bossFightState.maxHp)*100) + "%";
-  playSound('tap');
+  const bh = $("bossHpFill");
+  if (bh) bh.style.width = Math.max(0, (bossFightState.hp/bossFightState.maxHp)*100) + "%";
+  playSound('crit');
+  vibrate(15);
   if (bossFightState.hp <= 0) endBossFight(true);
 });
 
@@ -1211,22 +1957,25 @@ function endBossFight(win) {
   if (!bossFightState) return;
   clearInterval(bossFightState.interval);
   const boss = bossFightState.boss;
+  const br = $("bossResult");
   if (win) {
     state.bossDefeated.push(boss.lvl);
     state.coins += 8 + Math.floor(boss.lvl/5);
     const resPool = Object.keys(state.resources);
     const res = resPool[Math.floor(Math.random()*resPool.length)];
     state.resources[res] = (state.resources[res]||0) + 1;
-    $("bossResult").textContent = `🏆 Победа! +${8+Math.floor(boss.lvl/5)} 🪙 + 1 ресурс`;
+    if (br) br.textContent = `🏆 Победа! +${8+Math.floor(boss.lvl/5)} 🪙 + 1 ресурс`;
     playSound('chest');
+    checkQuests('boss', 1);
     window.showInterstitialAd();
+    forceSave();
   } else {
-    $("bossResult").innerHTML = `😢 Босс убежал!<br><button class="sound-btn" style="margin-top:6px;background:#fbbf24;" onclick="retryBossWithAd()">▶ Второй шанс (реклама)</button>`;
+    if (br) br.innerHTML = `😢 Босс убежал!<br><button class="sound-btn" style="margin-top:6px;background:#fbbf24;" onclick="retryBossWithAd()">▶ Второй шанс (реклама)</button>`;
   }
-  save(); render();
+  render();
   setTimeout(() => {
     if (win) {
-      $("bossFight").classList.add("hidden");
+      const bf = $("bossFight"); if (bf) bf.classList.add("hidden");
       bossFightState = null;
       checkBossButton();
     }
@@ -1238,20 +1987,22 @@ window.retryBossWithAd = function() {
   window.showRewardedAd(() => {
     bossFightState.start = Date.now();
     bossFightState.hp = bossFightState.maxHp;
-    $("bossHpFill").style.width = "100%";
-    $("bossResult").textContent = "⚔️ Бой продолжается!";
+    const bh = $("bossHpFill"); if (bh) bh.style.width = "100%";
+    const br = $("bossResult"); if (br) br.textContent = "⚔️ Бой продолжается!";
     clearInterval(bossFightState.interval);
     const interval = setInterval(() => {
       if (!bossFightState) return;
       const left = Math.max(0, 30 - Math.floor((Date.now() - bossFightState.start)/1000));
-      $("bossTimer").textContent = left;
+      const bt = $("bossTimer"); if (bt) bt.textContent = left;
       if (left <= 0) endBossFight(false);
     }, 200);
     bossFightState.interval = interval;
   });
 };
 
-// === Рыбка ===
+// ============================================================
+// РЫБКА (интервал 30 сек — оптимизация)
+// ============================================================
 function spawnFish() {
   const fish = document.createElement("div");
   fish.className = "flying-fish"; fish.textContent = "🐠";
@@ -1264,8 +2015,8 @@ function spawnFish() {
     state.resources.crystal = (state.resources.crystal||0) + 1;
     playSound('chest');
     showToast("🐠 Золотая рыбка! ×2 к тапу на 30 сек + 1 💎", 3500);
-    if (navigator.vibrate) navigator.vibrate([50,50,50]);
-    fish.remove(); save(); render();
+    vibrate([50,50,50]);
+    fish.remove(); forceSave(); render();
   });
   setTimeout(() => { if (fish.parentNode) fish.remove(); }, 7000);
 }
@@ -1273,9 +2024,11 @@ setInterval(() => {
   if (Date.now() - state.lastFishSpawn > 45000 && Math.random() < 0.3) {
     state.lastFishSpawn = Date.now(); spawnFish();
   }
-}, 10000);
+}, 30000);
 
-// === Рулетка ===
+// ============================================================
+// РУЛЕТКА + КОЛЕСО + АВТО-ТАП
+// ============================================================
 const prizes = [
   {type:"coins",amount:5,text:"🪙 +5 монет"},{type:"coins",amount:3,text:"🪙 +3 монеты"},
   {type:"coins",amount:1,text:"🪙 +1 монета"},
@@ -1296,45 +2049,49 @@ function updateSpinBtn() {
     ab.textContent = can ? "Включить на 1 час" : `Через ${Math.ceil((86400000-(Date.now()-state.lastAutoTap))/3600000)} ч`;
   }
 }
-$("spinBtn").addEventListener("click", () => {
+const spinBtn = $("spinBtn");
+if (spinBtn) spinBtn.addEventListener("click", () => {
   if (state.coins < 3) return;
   state.coins -= 3; state.spins++; playSound('coin');
   const prize = prizes[Math.floor(Math.random()*prizes.length)];
-  $("rouletteResult").textContent = "Крутим...";
+  const rr = $("rouletteResult"); if (rr) rr.textContent = "Крутим...";
   setTimeout(() => {
     if (prize.type==="coins") state.coins += prize.amount;
     if (prize.type==="score") state.score += prize.amount;
-    $("rouletteResult").textContent = prize.text;
-    save(); render(); checkAchievements();
+    if (rr) rr.textContent = prize.text;
+    forceSave(); render(); checkAchievements();
   }, 800);
 });
-$("freeSpinBtn").addEventListener("click", () => {
+const freeSpinBtn = $("freeSpinBtn");
+if (freeSpinBtn) freeSpinBtn.addEventListener("click", () => {
   const canFree = !state.lastFreeSpin || (Date.now()-state.lastFreeSpin)>=1800000;
   if (!canFree) return;
   state.lastFreeSpin = Date.now(); playSound('coin');
   const prize = prizes[Math.floor(Math.random()*prizes.length)];
-  $("freeSpinResult").textContent = "Крутим...";
+  const fr = $("freeSpinResult"); if (fr) fr.textContent = "Крутим...";
   setTimeout(() => {
     if (prize.type==="coins") state.coins += prize.amount;
     if (prize.type==="score") state.score += prize.amount;
-    $("freeSpinResult").textContent = prize.text;
-    save(); render(); checkAchievements();
+    if (fr) fr.textContent = prize.text;
+    forceSave(); render(); checkAchievements();
   }, 800);
 });
-
-// === Авто-тап ===
-$("autoTapBtn").addEventListener("click", () => {
+const autoTapBtn = $("autoTapBtn");
+if (autoTapBtn) autoTapBtn.addEventListener("click", () => {
   const can = !state.lastAutoTap || (Date.now()-state.lastAutoTap)>=86400000;
   if (!can) return;
   state.lastAutoTap = Date.now();
   state.activeBuffs.push({type:'autotap', label:'Авто-тап', until:Date.now()+3600000});
   playSound('chest');
-  showToast("⚡ Авто-тап включён на 1 час! Зажми кнопку ТАП", 4000);
-  save(); render();
+  showToast("⚡ Авто-тап включён на 1 час!", 4000);
+  forceSave(); render();
 });
 
-// === Престиж ===
-$("prestigeBtn").addEventListener("click", () => {
+// ============================================================
+// ПРЕСТИЖ
+// ============================================================
+const prestigeBtn = $("prestigeBtn");
+if (prestigeBtn) prestigeBtn.addEventListener("click", () => {
   if (state.score < 100000) { showToast("Нужно минимум 100K очков", 2500); return; }
   const gained = Math.floor(Math.sqrt(state.score/10000));
   if (!confirm(`Престиж? Получишь ${gained} 🔮. Прогресс сбросится, навыки и множитель останутся.`)) return;
@@ -1343,384 +2100,133 @@ $("prestigeBtn").addEventListener("click", () => {
   state.bought = []; state.level = 1; state.xp = 0; state.claimedChests = [];
   state.artifacts = [];
   playSound('chest');
-  showToast(`✨ Престиж! +${gained} 🔮. Множитель x${(1+state.prestigePoints*0.1).toFixed(1)}`, 4000);
-  save(); render(); checkAchievements();
+  showToast(`✨ Престиж! +${gained} 🔮`, 4000);
+  forceSave(); render(); checkAchievements();
 });
 
-// === Экспорт/импорт ===
-$("exportBtn").addEventListener("click", () => {
+// ============================================================
+// НАСТРОЙКИ: ВИБРАЦИЯ / ЭКСПОРТ / ИМПОРТ / СБРОС
+// ============================================================
+const vibrationBtn = $("vibrationBtn");
+if (vibrationBtn) vibrationBtn.addEventListener("click", () => {
+  state.vibration = !state.vibration;
+  vibrationBtn.textContent = state.vibration ? LANG[currentLang].vibrationOn : LANG[currentLang].vibrationOff;
+  scheduleSave();
+});
+const exportBtn = $("exportBtn");
+if (exportBtn) exportBtn.addEventListener("click", () => {
   const data = encodeURIComponent(JSON.stringify(state));
-  $("exportCode").textContent = data; $("exportCode").classList.remove("hidden");
-  $("copyExportBtn").classList.remove("hidden");
+  const ec = $("exportCode"); if (ec) { ec.textContent = data; ec.classList.remove("hidden"); }
+  const cb = $("copyExportBtn"); if (cb) cb.classList.remove("hidden");
   showToast("Код сохранения готов!");
 });
-$("copyExportBtn").addEventListener("click", () => {
-  const text = $("exportCode").textContent;
+const copyExportBtn = $("copyExportBtn");
+if (copyExportBtn) copyExportBtn.addEventListener("click", () => {
+  const text = $("exportCode")?.textContent || "";
   navigator.clipboard?.writeText(text).then(()=>showToast("📋 Скопировано!")).catch(()=>showToast("Ошибка копирования"));
 });
-$("importBtn").addEventListener("click", () => {
-  const input = $("importInput").value.trim();
+const importBtn = $("importBtn");
+if (importBtn) importBtn.addEventListener("click", () => {
+  const input = ($("importInput")?.value || "").trim();
   try {
     const data = JSON.parse(decodeURIComponent(input));
     if (!data.name) throw new Error();
-    state = Object.assign(state, data); save(); render();
+    state = Object.assign(state, data); forceSave(); render();
     showToast("✅ Сохранение загружено!");
   } catch(e) { showToast("❌ Неверный код"); }
 });
-$("resetBtn").addEventListener("click", () => {
+const resetBtn = $("resetBtn");
+if (resetBtn) resetBtn.addEventListener("click", () => {
   if (!confirm("Точно сбросить весь прогресс?")) return;
-  localStorage.removeItem("tapgame_v13");
-  if (currentUid) {
-    try { set(ref(db, "users/" + currentUid), { state: null }); } catch(e) {}
-  }
+  localStorage.removeItem("tapgame_v16");
+  if (currentUid) { try { set(ref(db, "users/" + currentUid), { state: null }); } catch(e) {} }
   location.reload();
-});  // === Рендер магазина монет ===
-  function renderBuyCoinsSections() {
-    const html = `
-      <div class="pack-row" onclick="openBuyCoins()">
-        <div><span class="amount">100 🪙</span><br><span class="bonus">Базовая цена</span></div>
-        <div class="price">79 ₽</div>
-      </div>
-      <div class="pack-row" onclick="openBuyCoins()">
-        <div><span class="amount">500 🪙</span><br><span class="bonus">Выгодно!</span></div>
-        <div class="price">299 ₽</div>
-      </div>
-      <div class="pack-row" onclick="openBuyCoins()">
-        <div><span class="amount">2000 🪙</span><br><span class="bonus">Максимальная выгода!</span></div>
-        <div class="price">1299 ₽</div>
-      </div>`;
-    const s1 = $("shopBuyCoins"); if (s1) s1.innerHTML = html;
-    const s2 = $("shopBuyCoins2"); if (s2) s2.innerHTML = html;
+});
+
+// ============================================================
+// ТАП (с критом ×5+бонус, комбо x2/x3/x5, частицы 3)
+// ============================================================
+function handleTap(e) {
+  e.preventDefault();
+  if (!audioCtx) { try { audioCtx = new (window.AudioContext||window.webkitAudioContext)(); } catch(err){} }
+  const now = Date.now();
+  if (now - lastTapTime < 500) combo++; else combo = 1;
+  lastTapTime = now;
+  let multiplier = 1;
+  if (combo >= 30) multiplier = 5;
+  else if (combo >= 20) multiplier = 3;
+  else if (combo >= 10) multiplier = 2;
+  if (multiplier > state.bestCombo) state.bestCombo = multiplier;
+
+  const crit = Math.random() < 0.1;
+  let gained = getEffectivePerTap() * multiplier;
+  if (crit) gained *= 5;
+
+  state.score += gained; state.totalTaps++;
+  // Звук зависит от скина
+  const skinObj = skins.find(s=>s.id===state.skin);
+  const soundKey = crit ? 'crit' : (skinObj ? skinObj.sound : 'skin-default');
+  playSound(soundKey);
+  vibrate(crit ? 30 : 10);
+
+  if (multiplier > 1) {
+    comboEl.textContent = `⚡ Комбо x${multiplier}`;
+    comboEl.classList.add("active");
+  } else {
+    comboEl.textContent = ""; comboEl.classList.remove("active");
+  }
+  clearTimeout(comboTimer);
+  comboTimer = setTimeout(() => { combo = 0; comboEl.textContent = ""; comboEl.classList.remove("active"); }, 800);
+
+  const x = (e.clientX && e.clientX!==0) ? e.clientX : window.innerWidth/2;
+  const y = (e.clientY && e.clientY!==0) ? e.clientY : window.innerHeight/2;
+  const floatEl = document.createElement("div");
+  floatEl.className = "float-text";
+  floatEl.textContent = (crit?"КРИТ! +":"+") + formatNum(gained);
+  floatEl.style.color = crit ? "#f87171" : (multiplier>1?"#f472b6":"#fbbf24");
+  if (crit) floatEl.style.fontSize = "28px";
+  floatEl.style.left = (x-15)+"px"; floatEl.style.top = (y-30)+"px";
+  document.body.appendChild(floatEl);
+  setTimeout(()=>floatEl.remove(), 800);
+
+  // Частицы (3 — оптимизация)
+  for (let i=0;i<3;i++) {
+    const p = document.createElement("div");
+    p.className = "particle";
+    const colors = ["#fbbf24","#f472b6","#818cf8","#34d399"];
+    p.style.background = colors[Math.floor(Math.random()*colors.length)];
+    p.style.left = x+"px"; p.style.top = y+"px";
+    const angle = Math.random()*Math.PI*2; const dist = 30+Math.random()*50;
+    p.style.setProperty("--tx", Math.cos(angle)*dist+"px");
+    p.style.setProperty("--ty", Math.sin(angle)*dist+"px");
+    document.body.appendChild(p); setTimeout(()=>p.remove(),600);
   }
 
-  // === Рендер кнопок темы в настройках ===
-  function renderThemeButtons() {
-    const c = $("themeButtons"); if (!c) return;
-    c.innerHTML = "";
-    themes.forEach(t => {
-      const btn = document.createElement("button");
-      btn.className = "tab";
-      btn.textContent = t.name;
-      const unlocked = state.level >= t.lvl;
-      if (!unlocked) btn.style.opacity = ".4";
-      btn.onclick = () => setTheme(t.id);
-      c.appendChild(btn);
-    });
+  // Крит-бонус: шанс на монету
+  if (crit && Math.random() < 0.5) {
+    state.coins += 1;
   }
 
-  // === Магазин улучшений ===
-  function renderShop() {
-    shopEl.innerHTML = "";
-    upgrades.forEach(u => {
-      const isBought = state.bought.includes(u.id);
-      const btn = document.createElement("button");
-      btn.className = "upgrade" + (u.costCoin?" coin-upg":"");
-      if (isBought) { btn.innerHTML = `<div class="upgrade-info">${u.name}<span>Куплено ✓</span></div>`; btn.disabled = true; }
-      else {
-        const can = u.costCoin ? state.coins>=u.cost : state.score>=u.cost;
-        btn.innerHTML = `<div class="upgrade-info">${u.name}<span>${u.desc}</span></div><div class="upgrade-cost">${u.costCoin?"🪙 "+u.cost:formatNum(u.cost)}</div>`;
-        btn.disabled = !can; btn.onclick = () => buy(u.id);
-      }
-      shopEl.appendChild(btn);
-    });
+  // Шанс на монету
+  const b = getSkillBonus();
+  if (Math.random() < 0.03 + b.coinChance) spawnCoin(x,y);
+
+  addXP(1);
+  checkQuests('tap', 1);
+  scheduleSave();
+  renderLight();
+  if (now - (state._lastAchCheck||0) > 2000) {
+    state._lastAchCheck = now;
+    checkAchievements();
   }
-  function buy(id) {
-    const u = upgrades.find(x=>x.id===id); if (!u || state.bought.includes(id)) return;
-    if (u.costCoin) { if (state.coins<u.cost) return; state.coins -= u.cost; }
-    else { if (state.score<u.cost) return; state.score -= u.cost; }
-    if (u.type==="tap") state.perTap += u.bonus;
-    if (u.type==="auto") state.autoIncome += u.bonus;
-    state.bought.push(id); addXP(50); checkQuests('buy',1);
-    playSound('buy'); save(); render(); checkAchievements();
+  if (now - (state._lastFullRender||0) > 5000) {
+    state._lastFullRender = now;
+    render();
   }
+}
 
-  // === Навыки ===
-  function renderSkills() {
-    const list = $("skillsList"); if (!list) return;
-    list.innerHTML = "";
-    skills.forEach((sk,i) => {
-      const lvl = state.skillLevels[i]||0;
-      const cost = sk.baseCost * (lvl+1);
-      const btn = document.createElement("button");
-      btn.className = "upgrade prestige-upg";
-      if (lvl >= sk.maxLevel) { btn.innerHTML = `<div class="upgrade-info">${sk.name}<span>${sk.desc}</span></div><div class="upgrade-cost">MAX</div>`; btn.disabled = true; }
-      else {
-        btn.innerHTML = `<div class="upgrade-info">${sk.name} <b>${lvl}/${sk.maxLevel}</b><span>${sk.desc}</span></div><div class="upgrade-cost">🔮 ${cost}</div>`;
-        btn.disabled = state.prestigePoints < cost;
-        btn.onclick = () => { if (state.prestigePoints<cost) return; state.prestigePoints-=cost; state.skillLevels[i]++; playSound('buy'); save(); render(); };
-      }
-      list.appendChild(btn);
-    });
-  }
-
-  // === Статистика ===
-  function renderStats() {
-    const c = $("statsContainer"); if (!c) return;
-    c.innerHTML = `
-      <div class="stat-row"><span>Имя</span><b>${state.name||"—"}</b></div>
-      <div class="stat-row"><span>Уровень</span><b>${state.level}</b></div>
-      <div class="stat-row"><span>Всего тапов</span><b>${formatNum(state.totalTaps)}</b></div>
-      <div class="stat-row"><span>Всего монет</span><b>${formatNum(state.totalCoins)}</b></div>
-      <div class="stat-row"><span>Лучший счёт</span><b>${formatNum(state.bestScore)}</b></div>
-      <div class="stat-row"><span>Лучшее комбо</span><b>x${state.bestCombo}</b></div>
-      <div class="stat-row"><span>Улучшений</span><b>${state.bought.length}/${upgrades.length}</b></div>
-      <div class="stat-row"><span>Достижений</span><b>${state.unlockedAch.length}/${achievements.length}</b></div>
-      <div class="stat-row"><span>Престижей</span><b>${state.prestigeCount}</b></div>`;
-  }
-
-  // === Друзья ===
-  function renderFriends() {
-    const list = $("friendsList"); if (!list) return;
-    list.innerHTML = "";
-    if (!state.friends || state.friends.length===0) { list.innerHTML = '<p style="font-size:12px;opacity:.6;text-align:center;">Пока нет друзей.</p>'; return; }
-    state.friends.forEach((f,idx) => {
-      const div = document.createElement("div");
-      div.className = "friend-item";
-      div.innerHTML = `<div><b>${f.name}</b><br><span style="opacity:.7;font-size:11px">Тапов: ${formatNum(f.taps)} • Очков: ${formatNum(f.score)}</span></div>
-        <button style="background:#f87171;border:none;border-radius:6px;padding:4px 8px;color:#fff;cursor:pointer;font-size:11px;" onclick="removeFriend(${idx})">✕</button>`;
-      list.appendChild(div);
-    });
-  }
-  window.removeFriend = function(idx) { state.friends.splice(idx,1); save(); renderFriends(); };
-
-  $("genMyCodeBtn").addEventListener("click", () => {
-    const data = { n:state.name, s:state.score, t:state.totalTaps, d:Date.now() };
-    const code = encodeURIComponent(JSON.stringify(data));
-    $("myDuelCode").textContent = code; $("myDuelCode").classList.remove("hidden");
-    $("copyMyCodeBtn").classList.remove("hidden");
-    showToast("Код создан! Скопируй и отправь другу 📤");
-  });
-  $("copyMyCodeBtn").addEventListener("click", () => {
-    const text = $("myDuelCode").textContent;
-    navigator.clipboard?.writeText(text).then(()=>showToast("📋 Скопировано!")).catch(()=>showToast("Ошибка копирования"));
-  });
-  $("addFriendBtn").addEventListener("click", () => {
-    const codeInput = $("friendCodeInput").value.trim();
-    const nameInput = $("friendNameInput").value.trim();
-    try {
-      const data = JSON.parse(decodeURIComponent(codeInput));
-      if (!data.n || data.s===undefined) throw new Error();
-      state.friends.push({ name:nameInput||data.n, score:data.s, taps:data.t||0 });
-      save(); renderFriends();
-      $("friendCodeInput").value = ""; $("friendNameInput").value = "";
-      showToast(`👥 Друг ${data.n} добавлен!`);
-    } catch(e) { showToast("❌ Неверный код"); }
-  });
-
-  // === Крафт ===
-  function renderCraft() {
-    const bar = $("resBar");
-    if (bar) bar.innerHTML = resources.map(r => `<span>${r.name}: ${state.resources[r.id]||0}</span>`).join("");
-    const list = $("craftList"); if (!list) return;
-    list.innerHTML = "";
-    recipes.forEach(rec => {
-      const can = Object.entries(rec.need).every(([k,v]) => k==="coins" ? state.coins >= v : (state.resources[k]||0) >= v);
-      const needStr = Object.entries(rec.need).map(([k,v]) => k==="coins"?v+"🪙":(resources.find(r=>r.id===k)?.name||k)+" x"+v).join(", ");
-      const div = document.createElement("div");
-      div.className = "craft-row";
-      div.innerHTML = `<div><b>${rec.name}</b><br><span style="font-size:10px;opacity:.7">${rec.desc}<br>Нужно: ${needStr}</span></div>
-        <button ${can?"":"disabled"} onclick="doCraft(${rec.id})">🔨</button>`;
-      list.appendChild(div);
-    });
-  }
-  window.doCraft = function(id) {
-    const rec = recipes.find(r=>r.id===id); if (!rec) return;
-    const can = Object.entries(rec.need).every(([k,v]) => k==="coins" ? state.coins >= v : (state.resources[k]||0) >= v);
-    if (!can) return;
-    Object.entries(rec.need).forEach(([k,v]) => { if (k==="coins") state.coins -= v; else state.resources[k] -= v; });
-    rec.effect(state);
-    playSound('buy'); save(); render();
-    showToast("🔨 Скрафчено: " + rec.name);
-  };
-
-  // === Подарок 31 декабря ===
-  function renderGiftTimer() {
-    const box = $("giftTimerBox"); if (!box) return;
-    const year = new Date().getFullYear();
-    const start = Date.UTC(year, 11, 31, 13, 0, 0);
-    const end = Date.UTC(year+1, 0, 1, 0, 0, 0);
-    const now = Date.now();
-    if (now >= start && now < end) {
-      box.innerHTML = `🎁 <b>Уникальный подарок доступен!</b><br><button onclick="claimNewYearGift()">Забрать снежный шар</button>`;
-    } else if (now < start) {
-      const diff = start - now;
-      const days = Math.floor(diff/86400000);
-      const hrs = Math.floor((diff%86400000)/3600000);
-      const mins = Math.floor((diff%3600000)/60000);
-      box.innerHTML = `🎁 Уникальный подарок откроется 31 декабря в 16:00 МСК<br>⏳ Через: ${days} дн. ${hrs} ч. ${mins} мин.`;
-    } else {
-      box.innerHTML = `❌ Подарок упущен. Жди следующий год!`;
-    }
-  }
-  window.claimNewYearGift = function() {
-    const year = new Date().getFullYear();
-    const start = Date.UTC(year, 11, 31, 13, 0, 0);
-    const end = Date.UTC(year+1, 0, 1, 0, 0, 0);
-    const now = Date.now();
-    if (now < start || now >= end) { showToast("Подарок сейчас недоступен"); return; }
-    if (state.ownedSkins.includes("newyear")) { showToast("Уже получен!"); return; }
-    state.ownedSkins.push("newyear");
-    state.skin = "newyear";
-    playSound('chest'); save(); render();
-    showToast("🎄 Снежный шар получен! Уникальный скин навсегда!", 5000);
-  };
-
-  // === Главный рендер ===
-  function render() {
-    playerNameEl.textContent = state.name || "Игрок";
-    playerAvatarEl.textContent = state.avatar || "😀";
-    if (state.prestigeCount > 0) { prestigeBadge.style.display = "inline"; prestigeBadge.textContent = `🔮 ${state.prestigeCount}`; }
-    else prestigeBadge.style.display = "none";
-
-    scoreEl.textContent = formatNum(state.score);
-    coinsEl.textContent = "🪙 " + state.coins;
-    perTapEl.textContent = "+" + formatNum(getEffectivePerTap()) + " за тап";
-    if (state.score > state.bestScore) state.bestScore = state.score;
-
-    levelText.textContent = `Уровень ${state.level}`;
-    const xpNeed = xpForLevel(state.level);
-    levelBar.style.width = Math.min(100, (state.xp/xpNeed)*100) + "%";
-
-    const effAuto = getEffectiveAutoIncome();
-    if (effAuto > 0) { passiveText.style.display = "block"; passiveText.textContent = "Пассивный доход: +" + formatNum(effAuto) + " очков/сек"; }
-    else passiveText.style.display = "none";
-
-    const now = Date.now();
-    state.activeBuffs = state.activeBuffs.filter(b => b.until > now);
-    activeBuffsEl.innerHTML = "";
-    state.activeBuffs.forEach(b => {
-      const s = Math.ceil((b.until - now)/1000);
-      const el = document.createElement("div");
-      el.className = "buff";
-      el.textContent = `${b.label||'буст'} ${s}с`;
-      activeBuffsEl.appendChild(el);
-    });
-
-    applyVisuals();
-    renderShop();
-    renderBuyCoinsSections();
-    renderSkills();
-    renderPath();
-    renderSkinsList();
-    renderThemesList();
-    renderSoundsList();
-    renderCraft();
-    renderAchievements();
-    renderQuests();
-    renderStats();
-    updateSpinBtn();
-    renderFriends();
-    renderGiftTimer();
-    renderThemeButtons();
-
-    const ppEl = $("prestigePoints"); if (ppEl) ppEl.textContent = state.prestigePoints;
-    const pmEl = $("prestigeMult"); if (pmEl) pmEl.textContent = "x"+(1+state.prestigePoints*0.1).toFixed(1);
-    const avEl = $("appVersionEl"); if (avEl) avEl.textContent = state.appVersion || "1.3.0";
-  }
-
-  // === Табы ===
-  document.querySelectorAll(".tab[data-tab]").forEach(tab => {
-    tab.addEventListener("click", () => {
-      document.querySelectorAll(".tab[data-tab]").forEach(t=>t.classList.remove("active"));
-      tab.classList.add("active");
-      document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden"));
-      $("panel-"+tab.dataset.tab).classList.remove("hidden");
-    });
-  });
-
-  // === Back-кнопка Android ===
-  window.addEventListener("popstate", () => {
-    const buyModal = $("buyCoinsModal");
-    const privModal = $("privacyModal");
-    if (buyModal && !buyModal.classList.contains("hidden")) { buyModal.classList.add("hidden"); history.pushState(null, "", location.href); return; }
-    if (privModal && !privModal.classList.contains("hidden")) { privModal.classList.add("hidden"); history.pushState(null, "", location.href); return; }
-    const activeTab = document.querySelector(".tab.active");
-    if (activeTab && activeTab.dataset.tab !== "shop") {
-      document.querySelectorAll(".tab[data-tab]").forEach(t=>t.classList.remove("active"));
-      document.querySelector('.tab[data-tab="shop"]').classList.add("active");
-      document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden"));
-      $("panel-shop").classList.remove("hidden");
-      history.pushState(null, "", location.href);
-    }
-  });
-  history.pushState(null, "", location.href);
-
-  // === Автосохранение при закрытии ===
-  window.addEventListener("beforeunload", save);
-
-  // === Онлайн/оффлайн ===
-  window.addEventListener("online", () => { showToast("📡 Соединение восстановлено"); loadLeaderboard(); });
-  window.addEventListener("offline", () => { showToast("📡 Нет соединения — лидерборд недоступен"); });
-
-  // === Кнопка рекламы в ⚙️ ===
-  $("rewardedBtn").addEventListener("click", () => {
-    window.showRewardedAd(() => {
-      const today = new Date().toDateString();
-      if (state.lastRewardedDay !== today) state.rewardedToday = 0;
-      const left = 5 - (state.rewardedToday || 0);
-      $("rewardedResult").textContent = `Осталось сегодня: ${left}/5`;
-    });
-  });
-
-  // === Авто-тап при удержании ===
-  function handleTap(e) {
-    e.preventDefault();
-    if (!audioCtx) { try { audioCtx = new (window.AudioContext||window.webkitAudioContext)(); } catch(err){} }
-    const now = Date.now();
-    if (now - lastTapTime < 500) combo++; else combo = 1;
-    lastTapTime = now;
-    let multiplier = 1;
-    if (combo >= 20) multiplier = 3; else if (combo >= 10) multiplier = 2;
-    if (multiplier > state.bestCombo) state.bestCombo = multiplier;
-
-    const crit = Math.random() < 0.1;
-    let gained = getEffectivePerTap() * multiplier;
-    if (crit) gained *= 5;
-
-    state.score += gained; state.totalTaps++;
-    let tapSound = 'tap';
-    if (state.level >= 10) {
-      const lvlSound = Math.min(200, Math.floor(state.level/10)*10);
-      tapSound = lvlSound >= 10 ? 'tap_'+lvlSound : 'tap';
-      if (!soundLevels.find(s=>s.key===tapSound)) tapSound = 'tap';
-    }
-    playSound(crit ? 'crit' : tapSound);
-    if (navigator.vibrate) navigator.vibrate(crit ? 30 : 10);
-
-    if (multiplier > 1) { comboEl.textContent = `⚡ Комбо x${multiplier}`; comboEl.classList.add("active"); }
-    else { comboEl.textContent = ""; comboEl.classList.remove("active"); }
-    clearTimeout(comboTimer);
-    comboTimer = setTimeout(() => { combo = 0; comboEl.textContent = ""; comboEl.classList.remove("active"); }, 800);
-
-    const x = (e.clientX && e.clientX!==0) ? e.clientX : window.innerWidth/2;
-    const y = (e.clientY && e.clientY!==0) ? e.clientY : window.innerHeight/2;
-    const floatEl = document.createElement("div");
-    floatEl.className = "float-text";
-    floatEl.textContent = (crit?"КРИТ! +":"+") + formatNum(gained);
-    floatEl.style.color = crit ? "#f87171" : (multiplier>1?"#f472b6":"#fbbf24");
-    if (crit) floatEl.style.fontSize = "28px";
-    floatEl.style.left = (x-15)+"px"; floatEl.style.top = (y-30)+"px";
-    document.body.appendChild(floatEl);
-    setTimeout(()=>floatEl.remove(), 800);
-
-    for (let i=0;i<5;i++) {
-      const p = document.createElement("div");
-      p.className = "particle";
-      const colors = ["#fbbf24","#f472b6","#818cf8","#34d399"];
-      p.style.background = colors[Math.floor(Math.random()*colors.length)];
-      p.style.left = x+"px"; p.style.top = y+"px";
-      const angle = Math.random()*Math.PI*2; const dist = 30+Math.random()*50;
-      p.style.setProperty("--tx", Math.cos(angle)*dist+"px");
-      p.style.setProperty("--ty", Math.sin(angle)*dist+"px");
-      document.body.appendChild(p); setTimeout(()=>p.remove(),600);
-    }
-
-    const b = getSkillBonus();
-    if (Math.random() < 0.03 + b.coinChance) spawnCoin(x,y);
-    addXP(1); checkQuests('tap',1);
-    save(); render(); checkAchievements();
-  }
-
+// Привязка тапа + авто-тап при удержании
+if (tapBtn) {
   tapBtn.addEventListener("pointerdown", e => {
     handleTap(e);
     const hasAutoTap = state.activeBuffs.find(b => b.type==='autotap' && b.until > Date.now());
@@ -1729,43 +2235,247 @@ $("resetBtn").addEventListener("click", () => {
       autoTapInterval = setInterval(() => { if (autoTapHeld) handleTap(e); }, 200);
     }
   });
-  document.addEventListener("pointerup", () => { autoTapHeld = false; clearInterval(autoTapInterval); });
+}
+document.addEventListener("pointerup", () => { autoTapHeld = false; clearInterval(autoTapInterval); });
 
-  function spawnCoin(startX, startY) {
-    const coin = document.createElement("div");
-    coin.className = "flying-coin"; coin.textContent = "🪙";
-    coin.style.left = (startX+Math.random()*80-40)+"px";
-    coin.style.top = (startY+Math.random()*40-20)+"px";
-    document.body.appendChild(coin);
-    coin.addEventListener("pointerdown", e => {
-      e.stopPropagation();
-      const b = getSkillBonus();
-      const gain = Math.round(1*b.coinMult);
-      state.coins += gain; state.totalCoins += gain; addXP(5);
-      checkQuests('coin', gain); playSound('coin');
-      if (navigator.vibrate) navigator.vibrate([20,50,20]);
-      const floatEl = document.createElement("div");
-      floatEl.className = "float-text"; floatEl.style.color = "#fbbf24";
-      floatEl.textContent = "+"+gain+" 🪙";
-      floatEl.style.left = (e.clientX-20)+"px"; floatEl.style.top = (e.clientY-20)+"px";
-      document.body.appendChild(floatEl); setTimeout(()=>floatEl.remove(),800);
-      coin.remove(); save(); render(); checkAchievements();
-    });
-    setTimeout(()=>{ if(coin.parentNode) coin.remove(); }, 2000);
+// ============================================================
+// МОНЕТКА (летающая)
+// ============================================================
+function spawnCoin(startX, startY) {
+  const coin = document.createElement("div");
+  coin.className = "flying-coin"; coin.textContent = "🪙";
+  coin.style.left = (startX+Math.random()*80-40)+"px";
+  coin.style.top = (startY+Math.random()*40-20)+"px";
+  document.body.appendChild(coin);
+  coin.addEventListener("pointerdown", e => {
+    e.stopPropagation();
+    const b = getSkillBonus();
+    const gain = Math.round(1*b.coinMult);
+    state.coins += gain; state.totalCoins += gain; addXP(5);
+    checkQuests('coin', gain); playSound('coin');
+    vibrate([20,50,20]);
+    const floatEl = document.createElement("div");
+    floatEl.className = "float-text"; floatEl.style.color = "#fbbf24";
+    floatEl.textContent = "+"+gain+" 🪙";
+    floatEl.style.left = (e.clientX-20)+"px"; floatEl.style.top = (e.clientY-20)+"px";
+    document.body.appendChild(floatEl); setTimeout(()=>floatEl.remove(),800);
+    coin.remove(); scheduleSave(); renderLight(); checkAchievements();
+  });
+  setTimeout(()=>{ if(coin.parentNode) coin.remove(); }, 2000);
+}
+
+// ============================================================
+// НАВЫКИ — БОНУСЫ (реальная реализация вместо заглушки)
+// ============================================================
+function getSkillBonus() {
+  let b = {perTapMult:1,autoMult:1,coinChance:0,comboTime:1,coinMult:1,globalMult:1};
+  skills.forEach((sk,i) => {
+    const lvl = state.skillLevels[i]||0;
+    if (lvl>0) {
+      const e = sk.effect(lvl);
+      if (e.perTapMult) b.perTapMult*=e.perTapMult;
+      if (e.autoMult) b.autoMult*=e.autoMult;
+      if (e.coinChance) b.coinChance+=e.coinChance;
+      if (e.comboTime) b.comboTime*=e.comboTime;
+      if (e.coinMult) b.coinMult*=e.coinMult;
+      if (e.globalMult) b.globalMult*=e.globalMult;
+    }
+  });
+  b.globalMult *= (1 + (state.prestigePoints||0)*0.1);
+  if (state.artifacts.includes(0)) b.perTapMult *= 1.1;
+  if (state.artifacts.includes(2)) b.coinChance += 0.05;
+  if (state.artifacts.includes(3)) b.perTapMult *= 1.25;
+  if (state.artifacts.includes(4)) { b.perTapMult *= 1.5; b.autoMult *= 1.5; }
+  return b;
+}
+// Перезаписываем заглушки на реальные
+getEffectivePerTap = function() {
+  const b = getSkillBonus();
+  let v = state.perTap * b.perTapMult * b.globalMult;
+  state.activeBuffs.forEach(buff => {
+    if (buff.until <= Date.now()) return;
+    if (buff.type==='tap_x2') v *= 2;
+    if (buff.type==='tap_x5') v *= 5;
+    if (buff.type==='tap_x10') v *= 10;
+  });
+  return v;
+};
+getEffectiveAutoIncome = function() {
+  const b = getSkillBonus();
+  let v = state.autoIncome * b.autoMult * b.globalMult;
+  state.activeBuffs.forEach(buff => {
+    if (buff.until <= Date.now()) return;
+    if (buff.type==='auto_x2') v *= 2;
+  });
+  return v;
+};
+
+// ============================================================
+// АВТОДОХОД (раз в секунду)
+// ============================================================
+setInterval(() => {
+  const effAuto = getEffectiveAutoIncome();
+  if (effAuto > 0) {
+    state.score += effAuto;
+    addXP(1);
+    if (state.score>state.bestScore) state.bestScore=state.score;
+    scheduleSave();
+    renderLight();
+    if (Date.now() - (state._lastAchCheck||0) > 2000) {
+      state._lastAchCheck = Date.now();
+      checkAchievements();
+    }
   }
+}, 1000);
+   // ============================================================
+  // ОБРАБОТЧИКИ ВКЛАДОК
+  // ============================================================
+  document.querySelectorAll(".tab[data-tab]").forEach(tab => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".tab[data-tab]").forEach(t=>t.classList.remove("active"));
+      tab.classList.add("active");
+      document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden"));
+      const panel = $("panel-"+tab.dataset.tab);
+      if (panel) panel.classList.remove("hidden");
+      const active = tab.dataset.tab;
+      if (active === "shop") { renderShop(); renderBuyCoinsSections(); }
+      if (active === "skills") renderSkills();
+      if (active === "path") { renderPath(); renderSkinsList(); renderThemesList(); renderSoundsList(); renderGiftTimer(); }
+      if (active === "craft") renderCraft();
+      if (active === "quests") renderQuests();
+      if (active === "ach") renderAchievements();
+      if (active === "friends") { renderFriends(); subscribeLeaderboard(); renderLeaderboard(); }
+      if (active === "more") { updateSpinBtn(); renderThemeButtons(); renderStats(); }
+    });
+  });
 
-  // === Автодоход ===
+  // ============================================================
+  // BACK-КНОПКА ANDROID
+  // ============================================================
+  window.addEventListener("popstate", () => {
+    const modals = ["buyCoinsModal","privacyModal","calendarModal"];
+    for (const id of modals) {
+      const m = $(id);
+      if (m && !m.classList.contains("hidden")) { m.classList.add("hidden"); history.pushState(null, "", location.href); return; }
+    }
+    const ty = $("thankYouScreen");
+    if (ty && !ty.classList.contains("hidden")) { ty.classList.add("hidden"); history.pushState(null, "", location.href); return; }
+    const activeTab = document.querySelector(".tab.active");
+    if (activeTab && activeTab.dataset.tab !== "shop") {
+      document.querySelectorAll(".tab[data-tab]").forEach(t=>t.classList.remove("active"));
+      const shopTab = document.querySelector('.tab[data-tab="shop"]');
+      if (shopTab) shopTab.classList.add("active");
+      document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden"));
+      const sp = $("panel-shop"); if (sp) sp.classList.remove("hidden");
+      history.pushState(null, "", location.href);
+    }
+  });
+  history.pushState(null, "", location.href);
+
+  // ============================================================
+  // ОНЛАЙН / ОФФЛАЙН
+  // ============================================================
+  window.addEventListener("online", () => { showToast("📡 Соединение восстановлено"); subscribeLeaderboard(); });
+  window.addEventListener("offline", () => { showToast("📡 Нет соединения — лидерборд недоступен"); });
+
+  // ============================================================
+  // КНОПКИ МИНИ-ИГР (добавляем в ⚙️ динамически)
+  // ============================================================
+  (function addMiniGamesButtons() {
+    const panelMore = $("panel-more");
+    if (!panelMore) return;
+    const wrap = document.createElement("div");
+    wrap.className = "roulette";
+    wrap.style.borderColor = "#f472b6";
+    wrap.style.background = "rgba(244,114,182,.1)";
+    wrap.innerHTML = `
+      <h3 style="margin-bottom:8px;">🎈 Мини-игры</h3>
+      <button class="spin-btn" id="mgBalloons" style="background:#f472b6;">Шарики (15 сек)</button>
+      <button class="spin-btn" id="mgTargets" style="background:#f472b6;">Тир (мишени)</button>
+      <button class="spin-btn" id="mgSimon" style="background:#f472b6;">Саймон (последовательность)</button>
+    `;
+    panelMore.insertBefore(wrap, panelMore.firstChild);
+    const b1 = $("mgBalloons"), b2 = $("mgTargets"), b3 = $("mgSimon");
+    if (b1) b1.addEventListener("click", () => window.startBalloonGame("balloons"));
+    if (b2) b2.addEventListener("click", () => window.startBalloonGame("targets"));
+    if (b3) b3.addEventListener("click", () => window.startSimon());
+  })();
+
+  // Кнопки Саймона (вставляем в body)
+  (function addSimonButtons() {
+    const div = document.createElement("div");
+    div.id = "simonBtns";
+    div.style.cssText = "position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:450;";
+    for (let i=0;i<4;i++) {
+      const b = document.createElement("button");
+      b.dataset.simon = i;
+      b.textContent = ["🔴","🟢","🔵","🟡"][i];
+      b.style.cssText = "width:56px;height:56px;border-radius:50%;border:2px solid #4f46e5;background:#1e1b4b;font-size:24px;cursor:pointer;transition:all .2s;";
+      b.addEventListener("click", () => window.checkSimonInput(i));
+      div.appendChild(b);
+    }
+    document.body.appendChild(div);
+  })();
+
+  // ============================================================
+  // ПОДКОЛЫ ПРИ ПРОСТОЕ
+  // ============================================================
+  let lastActionTime = Date.now();
+  const idleMessages = ["Эй, не спи! 👋", "Ты где? 🕐", "Кнопка ждёт! 👆", "Монетки сами себя не натапают 😉"];
   setInterval(() => {
-    const effAuto = getEffectiveAutoIncome();
-    if (effAuto > 0) { state.score += effAuto; addXP(1); if (state.score>state.bestScore) state.bestScore=state.score; save(); render(); checkAchievements(); }
-  }, 1000);
+    if (!state.name) return;
+    if (Date.now() - lastActionTime > 30000) {
+      showToast(idleMessages[Math.floor(Math.random()*idleMessages.length)], 2500);
+      lastActionTime = Date.now();
+    }
+  }, 10000);
+  ["pointerdown","keydown"].forEach(ev => document.addEventListener(ev, () => { lastActionTime = Date.now(); }));
 
-  setInterval(updateLeaderboard, 30000);
+  // ============================================================
+  // WELCOME-БОНУС ДЛЯ НОВЫХ ИГРОКОВ
+  // ============================================================
+  function giveWelcomeBonusIfNew() {
+    if (!state.welcomeBonusGiven) {
+      state.welcomeBonusGiven = true;
+      state.coins += 10;
+      scheduleSave();
+      setTimeout(() => showToast(LANG[currentLang].welcomeBonus, 4000), 1500);
+    }
+  }
+  setTimeout(giveWelcomeBonusIfNew, 2000);
 
-  // === Инициализация ===
+  // ============================================================
+  // ПЛАВНОЕ ПОЯВЛЕНИЕ + СКРЫТИЕ SPLASH
+  // ============================================================
+  document.body.style.opacity = "0";
+  document.body.style.transition = "opacity .5s ease";
+  setTimeout(() => { document.body.style.opacity = "1"; }, 100);
+
+  // Скрываем splash через 1.5 сек
+  setTimeout(() => {
+    const sp = $("splash");
+    if (sp) sp.classList.add("hidden");
+  }, 1500);
+
+  // ============================================================
+  // ИНИЦИАЛИЗАЦИЯ
+  // ============================================================
   initLogin();
   startAuthListener();
-});
+  applyLang();
+
+  // Если пользователь не вошёл — показываем логин, скрываем splash
+  setTimeout(() => {
+    const ls = $("loginScreen"), sp = $("splash");
+    if (currentUid === null && ls && sp) {
+      sp.classList.add("hidden");
+    }
+  }, 1600);
+
+  console.log("✅ Тапалка v16.0a загружена");
+  console.log("📌 Версия:", state.appVersion);
+
+}); // DOMContentLoaded
 </script>
 </body>
 </html>
