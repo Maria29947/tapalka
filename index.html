@@ -1583,10 +1583,17 @@ function buySkin(id) {
 function setSkin(id) {
   if (!state.skinsOwned.includes(id)) return;
   state.skin = id;
-  state.selectedSound = skins.find(s => s.id === id)?.sound || 'default';
+  const sk = skins.find(s => s.id === id);
+  if (sk) {
+    state.selectedSound = sk.sound || 'default';
+    if (sk.theme && !state.themesOwned.includes(sk.theme)) {
+      state.themesOwned.push(sk.theme);
+    }
+    if (sk.theme) state.theme = sk.theme;
+  }
   applyVisuals();
   scheduleSave();
-  showToast('Скин: ' + (skins.find(s => s.id === id)?.name || id));
+  showToast('Скин: ' + (sk ? sk.name : id));
   vibrate(10);
   render();
 }
