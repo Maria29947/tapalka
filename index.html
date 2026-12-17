@@ -1613,7 +1613,7 @@ function renderThemesList() {
   themes.forEach(th => {
     const owned = state.themesOwned.includes(th.id);
     const active = state.theme === th.id;
-    const req = themeRИдет обработка.
+    const req = themeRequirement(th);
     let status;
     if (owned) status = active ? 'Выбран' : 'Выбрать';
     else if (req.type === 'level') status = 'Ур. ' + req.value;
