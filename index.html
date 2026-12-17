@@ -999,6 +999,8 @@ function setSkin(id) {
   showToast('Скин: ' + (sk ? sk.name : id));
   vibrate(10);
   render();
+  const _btn = document.getElementById('tapButton');
+if (_btn) _btn.setAttribute('data-skin', state.skin || 'default');
 }
 
 // ============================================================
