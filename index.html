@@ -1540,26 +1540,23 @@ function buySkill(id) {
   render();
   if (typeof checkAchievements === 'function') checkAchievements();
 }
-function renderSkills() {
-  const box = document.getElementById('skillsContent');
-  if (!box) return;
+function renderSkinsList() {
   let html = '<div class="card-list">';
-  skills.forEach(s => {
-    const lvl = state.skills[s.id] || 0;
-    const cost = getSkillCost(s);
-    const maxed = lvl >= s.max;
+  skins.forEach(s => {
+    const owned = state.skinsOwned.includes(s.id);
+    const active = state.skin === s.id;
     html += `
-      <div class="card">
+      <div class="card ${!owned ? 'locked' : ''}">
         <span class="card-ico">${s.ico}</span>
         <div class="card-info">
-          <div class="card-name">${s.name} <span style="opacity:.6">Ур. ${lvl}/${s.max}</span></div>
-          <div class="card-desc">${s.desc}${maxed ? ' • МАКС' : ' • ' + fmt(cost) + ' 🪙'}</div>
+          <div class="card-name">${s.name} ${active ? '✅' : ''}</div>
+          <div class="card-desc">${owned ? s.desc : s.price + ' 🪙'}</div>
         </div>
-        <button class="card-btn ${maxed ? 'disabled' : 'buy'}" data-skill="${s.id}">${maxed ? 'Макс' : 'Купить'}</button>
+        <button class="card-btn ${owned ? (active ? 'disabled' : '') : 'buy'}" data-skin="${s.id}">${owned ? (active ? 'Выбран' : 'Выбрать') : 'Купить'}</button>
       </div>`;
   });
   html += '</div>';
-  box.innerHTML = html;
+  return html;
 }
 
 // ============================================================
