@@ -3051,6 +3051,14 @@ window.buyTheme = buyThemeNew;
   });
   observer.observe(document.body, { childList: true, subtree: true });
 })();
+  // --- ФИКС PWA v17.3: реальные manifest.json и sw.js ---
+(function fixPwa() {
+  const link = document.getElementById('manifest-link');
+  if (link) link.href = './manifest.json';
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('SW error', e));
+  }
+})();
 </script>
 </body>
 </html>
