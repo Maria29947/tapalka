@@ -1356,30 +1356,36 @@ function handleTap(e) {
   if (typeof checkQuests === 'function') checkQuests('taps', 1);
 }
 
-// --- Авто-тап при удержании (200 мс) ---
-function startHold() {
+// --- Авто-тап при удержании (200)
+  function startHold() {
   if (holdActive) return;
   holdActive = true;
   const btn = document.getElementById('tapButton');
   if (btn) btn.classList.add('hold');
-  showToast(t('holdHint'), 1500);
-  holdTimer = setInterval(() => {
+  clearTimeout(holdTimer);
+  holdTimer = setTimeout(() => {
     if (!holdActive) return;
-    state.coins += getEffectivePerTap();
-    state.totalCoins += getEffectivePerTap();
-    state.taps++;
-    addXP(1);
-    renderLight();
-    scheduleSave();
-  }, 200);
+    showToast(t('holdHint'), 1000);
+    const iv = setInterval(() => {
+      if (!holdActive) { clearInterval(iv); return; }
+      state.coins += getEffectivePerTap();
+      state.totalCoins += getEffectivePerTap();
+      state.taps++;
+      addXP(1);
+      renderLight();
+      scheduleSave();
+    }, 200);
+    holdTimer = iv;
+  }, 400);
 }
 function stopHold() {
   holdActive = false;
   const btn = document.getElementById('tapButton');
   if (btn) btn.classList.remove('hold');
+  clearTimeout(holdTimer);
   clearInterval(holdTimer);
+  holdTimer = null;
 }
-
 // --- Фейк-кнопка (раз в 2-3 минуты, −50 очков) ---
 function spawnFakeButton() {
   if (document.getElementById('fakeBtn')) return;
