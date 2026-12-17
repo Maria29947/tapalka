@@ -2816,39 +2816,6 @@ document.addEventListener('click', (e) => {
     playSound(660, 0.05, 'sine', 0.12);
   }
 });
-
-// --- 4. Красивые частицы-звёзды (обновляем generateAtmosphere) ---
-function generateAtmosphere() {
-  const theme = themes.find(th => th.id === state.theme) || themes[0];
-  if (atmosphereTheme === theme.id) return;
-  atmosphereTheme = theme.id;
-  const box = document.getElementById('atmosphere');
-  if (!box) return;
-  box.innerHTML = '';
-  const count = state.ecoMode ? 12 : 34;
-  const shapes = ['●', '✦', '✧', '★', '·'];
-  for (let i = 0; i < count; i++) {
-    const dot = document.createElement('div');
-    dot.className = 'atmo-dot';
-    const size = rnd(4, 14);
-    dot.style.width = size + 'px';
-    dot.style.height = size + 'px';
-    dot.style.left = rnd(0, 100) + '%';
-    dot.style.bottom = '-20px';
-    dot.style.background = 'transparent';
-    dot.style.color = theme.atmo;
-    dot.style.fontSize = size + 'px';
-    dot.style.display = 'flex';
-    dot.style.alignItems = 'center';
-    dot.style.justifyContent = 'center';
-    dot.textContent = shapes[Math.floor(Math.random() * shapes.length)];
-    dot.style.opacity = rnd(0.15, 0.6);
-    dot.style.animationDuration = rnd(8, 20) + 's';
-    dot.style.animationDelay = rnd(0, 8) + 's';
-    box.appendChild(dot);
-  }
-}
-
 // --- 5. Пульсация кнопки тапа ---
 const tapBtnStyle = document.createElement('style');
 tapBtnStyle.textContent = `
