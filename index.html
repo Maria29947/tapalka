@@ -2622,10 +2622,8 @@ function initGame() {
   playSound(_map.f, _map.d, _map.t, 0.2);
   if (bossActive) damageBoss(getEffectivePerTap());
 });
-    tapBtn.addEventListener('touchstart', (e) => { e.preventDefault(); startHold(); });
-    tapBtn.addEventListener('touchend', (e) => { e.preventDefault(); stopHold(); });
-    tapBtn.addEventListener('mousedown', startHold);
-    tapBtn.addEventListener('mouseup', stopHold);
+    tapBtn.addEventListener('touchstart', (e) => { startHold(); }, { passive: true });
+tapBtn.addEventListener('touchend', (e) => { stopHold(); }, { passive: true });
   }
 
   // настройки
