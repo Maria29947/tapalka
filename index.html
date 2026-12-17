@@ -495,7 +495,8 @@
   const auth = getAuth(fbApp);
   const db = getDatabase(fbApp);
 
-document.addEventListener("DOMContentLoaded", () => {// ============================================================
+document.addEventListener("DOMContentLoaded", () => 
+ // ============================================================
 // ЛОКАЛИЗАЦИЯ RU / EN
 // ============================================================
 const LANG = {
@@ -612,6 +613,7 @@ function playSound(key) {
   } catch(e) {}
 }
 window.playSound = playSound;
+
 // ============================================================
 // ДАННЫЕ ИГРЫ
 // ============================================================
@@ -630,7 +632,6 @@ const upgrades = [
   { id:11, name:"Божественный тап", desc:"+10000 к тапу", cost:200, bonus:10000, type:"tap", costCoin:true },
 ];
 
-// Скины: у каждого свой звук (ключ skin-X), своя цена, своя локация-фон
 const skins = [
   { id:"default", name:"Стандарт", costCoins:0, costRub:0, desc:"Фиолетовый", sound:"skin-default" },
   { id:"blue", name:"Синий", costCoins:150, costRub:100, desc:"Обычный синий", sound:"skin-blue" },
@@ -642,7 +643,6 @@ const skins = [
   { id:"newyear", name:"Снежный шар", costCoins:0, costRub:0, desc:"Только 31 декабря", sound:"skin-newyear" },
 ];
 
-// Темы (пока 7 базовых; 30 тем — в v16.0b)
 const themes = [
   { id:"default", name:"Стандарт", lvl:1 },
   { id:"neon", name:"Неон", lvl:15 },
@@ -744,10 +744,11 @@ let state = {
   appVersion:"1.6.0a",
   lastRewardedDay:null, rewardedToday:0, lastInterstitial:null,
   vibration:true, language:"ru",
-  balloonsPopped:0, lastBalloonGame:null,
+  balloonsPopped:0, lastBalloonGame:null, lastTargetGame:null,
   calendarDay:0, lastCalendarDay:null,
   welcomeBonusGiven:false,
-  lastActive: Date.now()
+  lastActive: Date.now(),
+  selectedSound: null
 };
 
 let currentUid = null;
@@ -768,18 +769,12 @@ let balloonGameActive = false, balloonTimerInterval = null, balloonCount = 0, ba
 let leaderSortBy = "score";
 let leaderboardSubscribed = false;
 
-// ============================================================
-// DOM-ЭЛЕМЕНТЫ (кэш)
-// ============================================================
 const $ = id => document.getElementById(id);
 const scoreEl=$("score"), coinsEl=$("coins"), perTapEl=$("perTap"), comboEl=$("combo"),
   shopEl=$("shopItems"), tapBtn=$("tapBtn"), passiveText=$("passiveText"), toastEl=$("toast"),
   levelText=$("levelText"), levelBar=$("levelBar"), playerNameEl=$("playerNameEl"),
   playerAvatarEl=$("playerAvatarEl"), prestigeBadge=$("prestigeBadge"), activeBuffsEl=$("activeBuffs");
 
-// ============================================================
-// ОПТИМИЗИРОВАННОЕ СОХРАНЕНИЕ
-// ============================================================
 let saveScheduled = false;
 function scheduleSave() {
   if (saveScheduled) return;
@@ -805,14 +800,9 @@ function syncToFirebase() {
   } catch(e) { fbSyncBusy = false; }
 }
 
-// Автосинхронизация в Firebase раз в 30 секунд
 setInterval(() => { if (currentUid && state.name) syncToFirebase(); }, 30000);
-// Сохранение при закрытии
 window.addEventListener("beforeunload", () => { forceSave(); });
 
-// ============================================================
-// ФОРМАТ ЧИСЕЛ / ТОСТЫ / ВИБРАЦИЯ
-// ============================================================
 function formatNum(n) {
   if (n>=1e12) return (n/1e12).toFixed(1)+'T';
   if (n>=1e9) return (n/1e9).toFixed(1)+'B';
@@ -829,9 +819,6 @@ function vibrate(pattern) {
   if (state.vibration && navigator.vibrate) navigator.vibrate(pattern);
 }
 
-// ============================================================
-// ЛОКАЛИЗАЦИЯ — ПРИМЕНЕНИЕ
-// ============================================================
 function applyLang() {
   const L = LANG[currentLang];
   const setText = (id, text) => { const el = $(id); if (el) el.textContent = text; };
@@ -883,9 +870,6 @@ if (langBtnEl) langBtnEl.addEventListener("click", () => {
   showToast(currentLang === "ru" ? "Язык: Русский" : "Language: English");
 });
 
-// ============================================================
-// ОПТИМИЗИРОВАННЫЙ РЕНДЕР (лёгкий / тяжёлый)
-// ============================================================
 function renderLight() {
   if (playerNameEl) playerNameEl.textContent = state.name || "Игрок";
   if (playerAvatarEl) playerAvatarEl.textContent = state.avatar || "😀";
@@ -945,9 +929,7 @@ function render() {
   } finally { renderBusy = false; }
 }
 
-// ============================================================
-// ЗАГЛУШКИ (будут реализованы в частях 3–6)
-// ============================================================
+// Заглушки
 function getEffectivePerTap() { return state.perTap * (1 + (state.prestigePoints||0)*0.1); }
 function getEffectiveAutoIncome() { return state.autoIncome * (1 + (state.prestigePoints||0)*0.1); }
 function xpForLevel(lvl) { return lvl * 120; }
@@ -974,8 +956,7 @@ function checkDaily() {}
 function initLogin() {}
 function startAuthListener() {}
  // ============================================================
-// ЛОГИН (Firebase Auth Email/Password)
-// ============================================================
+// ЛО=========
 function initLogin() {
   document.querySelectorAll("#avatarPicker button").forEach(btn => {
     btn.addEventListener("click", () => {
