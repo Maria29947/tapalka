@@ -3304,6 +3304,186 @@ document.addEventListener('click', (e) => {
     }, 1800);
   };
 })();
+  // ============================================================
+// ПАТЧ v18.4: Все детали (10 пунктов)
+// ============================================================
+(function allDetailsPatch() {
+  // --- 1. Слайм на экране (сам босс визуально) ---
+  const bossVisualStyle = document.createElement('style');
+  bossVisualStyle.textContent = `
+    #bossSprite {
+      position: absolute;
+      top: 150px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 72px;
+      z-index: 28;
+      pointer-events: none;
+      filter: drop-shadow(0 0 18px rgba(248,113,113,0.9));
+      animation: bossSpriteBob 1.4s ease-in-out infinite;
+      display: none;
+    }
+    #bossSprite.show { display: block; }
+    #bossSprite.hit { animation: bossSpriteHit 0.18s; }
+    @keyframes bossSpriteBob {
+      0%,100% { transform: translateX(-50%) translateY(0) scale(1); }
+      50% { transform: translateX(-50%) translateY(-10px) scale(1.06); }
+    }
+    @keyframes bossSpriteHit {
+      0% { transform: translateX(-50%) scale(1); filter: brightness(2) drop-shadow(0 0 24px #fff); }
+      50% { transform: translateX(-52%) scale(0.92); }
+      100% { transform: translateX(-50%) scale(1); }
+    }
+    /* 2. Взрыв при крите */
+    .crit-popup {
+      position: absolute; z-index: 40; pointer-events: none;
+      font-size: 26px; font-weight: 900; color: #fbbf24;
+      text-shadow: 0 0 14px rgba(251,191,36,1), 0 0 28px rgba(248,113,113,0.9);
+      animation: critPop 0.7s ease-out forwards;
+    }
+    @keyframes critPop {
+      0% { transform: translate(-50%,-50%) scale(0.4); opacity: 1; }
+      100% { transform: translate(-50%,-120%) scale(1.6); opacity: 0; }
+    }
+    /* 3. Комбо-эффект */
+    #app.combo-glow { box-shadow: inset 0 0 80px rgba(251,191,36,0.35); }
+    #comboBadge { animation: comboPulse 0.8s ease-in-out infinite; }
+    @keyframes comboPulse {
+      0%,100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+    /* 5. Золотая мишень / метеорит / сундук — свечение */
+    #goldenTarget, #meteor, #chestDrop {
+      filter: drop-shadow(0 0 12px rgba(251,191,36,0.9));
+    }
+    /* 6. Кнопка тапа — пружина при нажатии */
+    #tapButton.spring { animation: springPop 0.25s; }
+    @keyframes springPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(0.88); }
+      100% { transform: scale(1); }
+    }
+    /* 8. Всплывающее +XP */
+    .xp-popup {
+      position: absolute; z-index: 35; pointer-events: none;
+      font-size: 14px; font-weight: 800; color: #a78bfa;
+      text-shadow: 0 0 8px rgba(167,139,250,0.9);
+      animation: xpPop 0.8s ease-out forwards;
+    }
+    @keyframes xpPop {
+      0% { transform: translate(-50%,0); opacity: 1; }
+      100% { transform: translate(-50%,-40px); opacity: 0; }
+    }
+    /* 9. Квесты — галочка */
+    .quest-done { color: #10b981; font-weight: 900; margin-left: 6px; }
+  `;
+  document.head.appendChild(bossVisualStyle);
+
+  // --- Слайм (визуал босса) ---
+  const tapArea = document.getElementById('tapArea');
+  let bossSprite = document.getElementById('bossSprite');
+  if (!bossSprite && tapArea) {
+    bossSprite = document.createElement('div');
+    bossSprite.id = 'bossSprite';
+    tapArea.appendChild(bossSprite);
+  }
+
+  // --- 2. Взрыв при крите (обёртка handleTap) ---
+  const origHandleTap = handleTap;
+  window.handleTap = function(e) {
+    origHandleTap(e);
+    if (document.getElementById('toast')?.textContent?.includes('КРИТ')) {
+      const px = e?.clientX || window.innerWidth / 2;
+      const py = e?.clientY || window.innerHeight / 2;
+      const area = document.getElementById('tapArea');
+      if (area) {
+        const rect = area.getBoundingClientRect();
+        const popup = document.createElement('div');
+        popup.className = 'crit-popup';
+        popup.textContent = '💥 КРИТ!';
+        popup.style.left = (px - rect.left) + 'px';
+        popup.style.top = (py - rect.top) + 'px';
+        area.appendChild(popup);
+        setTimeout(() => popup.remove(), 700);
+      }
+      const btn = document.getElementById('tapButton');
+      if (btn) {
+        btn.classList.remove('spring');
+        void btn.offsetWidth;
+        btn.classList.add('spring');
+        setTimeout(() => btn.classList.remove('spring'), 250);
+      }
+    }
+    // XP попап
+    const area2 = document.getElementById('tapArea');
+    if (area2 && Math.random() < 0.3) {
+      const px = e?.clientX || window.innerWidth / 2;
+      const py = e?.clientY || window.innerHeight / 2;
+      const rect = area2.getBoundingClientRect();
+      const xp = document.createElement('div');
+      xp.className = 'xp-popup';
+      xp.textContent = '+1 XP';
+      xp.style.left = (px - rect.left) + 'px';
+      xp.style.top = (py - rect.top) + 'px';
+      area2.appendChild(xp);
+      setTimeout(() => xp.remove(), 800);
+    }
+  };
+
+  // --- 3. Комбо-эффект (подсветка экрана при x2/x3/x5) ---
+  const comboObs = new MutationObserver(() => {
+    const badge = document.getElementById('comboBadge');
+    const app = document.getElementById('app');
+    if (!badge || !app) return;
+    if (badge.classList.contains('show')) {
+      app.classList.add('combo-glow');
+    } else {
+      app.classList.remove('combo-glow');
+    }
+  });
+  const badgeEl = document.getElementById('comboBadge');
+  if (badgeEl) comboObs.observe(badgeEl, { attributes: true, attributeFilter: ['class'] });
+
+  // --- 5. Золотая мишень / метеорит / сундук — подсказка «Тапни!» ---
+  const targetObs = new MutationObserver(() => {
+    ['goldenTarget', 'meteor', 'chestDrop', 'fishBonus'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && !el.dataset.hinted) {
+        el.dataset.hinted = '1';
+        el.style.filter = 'drop-shadow(0 0 14px rgba(251,191,36,1))';
+      }
+    });
+  });
+  targetObs.observe(document.body, { childList: true, subtree: true });
+
+  // --- Слайм: показывать при боссе ---
+  const origStartBossFight = window.startBossFight || startBossFight;
+  window.startBossFight = function() {
+    origStartBossFight();
+    const b = bosses[state.bossLevel || 0];
+    if (bossSprite && b) {
+      bossSprite.textContent = b.ico;
+      bossSprite.classList.add('show');
+    }
+  };
+  const origDamageBoss = window.damageBoss || damageBoss;
+  window.damageBoss = function(amount) {
+    origDamageBoss(amount);
+    if (bossSprite) {
+      bossSprite.classList.remove('hit');
+      void bossSprite.offsetWidth;
+      bossSprite.classList.add('hit');
+      setTimeout(() => bossSprite.classList.remove('hit'), 180);
+    }
+  };
+  const origEndBossFight = window.endBossFight || endBossFight;
+  window.endBossFight = function(win) {
+    origEndBossFight(win);
+    if (bossSprite) bossSprite.classList.remove('show');
+  };
+
+  showToast('✨ Детали добавлены!');
+})();
 </script>
 </body>
 </html>
