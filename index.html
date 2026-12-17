@@ -3755,8 +3755,12 @@ document.addEventListener('click', (e) => {
   };
 
   // --- При старте ---
-  updateSkinAttr();
-  setTimeout(updateSkinAttr, 500);
+    // --- Применяем data-skin при загрузке ---
+  setTimeout(updateSkinAttr, 1000);
+  setInterval(updateSkinAttr, 2000);
+
+  // --- Тряска экрана при крите (обёртка handleTap) ---
+  // (оставляем как было)
 })();
 </script>
 </body>
