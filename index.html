@@ -1329,14 +1329,16 @@ if (calClaimBtn) calClaimBtn.addEventListener("click", () => {
 let balloonMode = "balloons"; // balloons | targets
 window.startBalloonGame = function(mode) {
   if (balloonGameActive) return;
-  if (state.lastBalloonGame && Date.now() - state.lastBalloonGame < 600000) {
-    const left = Math.ceil((600000 - (Date.now() - state.lastBalloonGame)) / 60000);
-    showToast(`🎈 Шарики через ${left} мин.`);
+  const lastKey = mode === "targets" ? "lastTargetGame" : "lastBalloonGame";
+  const nameKey = mode === "targets" ? "Тир" : "Шарики";
+  if (state[lastKey] && Date.now() - state[lastKey] < 600000) {
+    const left = Math.ceil((600000 - (Date.now() - state[lastKey])) / 60000);
+    showToast(`🎯 ${nameKey} через ${left} мин.`);
     return;
   }
   balloonMode = mode || "balloons";
   balloonGameActive = true; balloonCount = 0;
-  state.lastBalloonGame = Date.now();
+  state[lastKey] = Date.now();
   const bg = $("balloonGame"); if (bg) bg.classList.remove("hidden");
   const bs = $("balloonScore"); if (bs) bs.textContent = LANG[currentLang].balloonPopped + "0";
   const bt = $("balloonTimer"); if (bt) bt.textContent = "15";
@@ -1351,19 +1353,15 @@ window.startBalloonGame = function(mode) {
     const b = document.createElement("div");
     b.className = "balloon";
     if (balloonMode === "targets") {
-      // Тир: движущиеся мишени
       b.textContent = ["🎯","🎯","🟡","🔵","🔴"][Math.floor(Math.random()*5)];
-      b.style.left = (10 + Math.random() * (window.innerWidth - 80)) + "px";
-      b.style.top = (100 + Math.random() * (window.innerHeight - 200)) + "px";
-      b.style.animation = "targetMove 1.2s ease-in-out infinite alternate";
     } else {
       b.textContent = ["🎈","🎈","🟡","🔵","🟢","🔴"][Math.floor(Math.random()*6)];
-      b.style.left = (10 + Math.random() * (window.innerWidth - 80)) + "px";
-      b.style.top = (100 + Math.random() * (window.innerHeight - 200)) + "px";
     }
+    b.style.left = (10 + Math.random() * (window.innerWidth - 80)) + "px";
+    b.style.top = (100 + Math.random() * (window.innerHeight - 200)) + "px";
     b.addEventListener("pointerdown", (e) => {
       e.stopPropagation();
-      if (!balloonGameActive) return;
+      if  (!balloonGameActive) return;
       balloonCount++;
       state.balloonsPopped = (state.balloonsPopped || 0) + 1;
       if (bs) bs.textContent = LANG[currentLang].balloonPopped + balloonCount;
@@ -1374,7 +1372,6 @@ window.startBalloonGame = function(mode) {
     setTimeout(() => { if (b.parentNode) b.remove(); }, 3000);
   }, 400);
 };
-
 function endBalloonGame() {
   balloonGameActive = false;
   clearInterval(balloonTimerInterval);
