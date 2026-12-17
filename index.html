@@ -2691,3 +2691,289 @@ function initLogin() {
   document.getElementById('forgotPass')?.addEventListener('click', doForgot);
   document.getElementById('guestPlay')?.addEventListener('click', doGuest);
       }
+  // ============================================================
+// ЧАСТЬ 10 (финал): модалки «Ещё», initGame, splash, закрытие тегов
+// ============================================================
+
+// --- Динамические модалки «Ещё» ---
+function createExtraModals() {
+  const ids = [
+    ['modalAchievements', '🏆 Достижения', 'achContent'],
+    ['modalCalendar', '📅 Календарь', 'calContent'],
+    ['modalCraft', '🔨 Крафт', 'craftContent'],
+    ['modalMinigames', '🎮 Мини-игры', 'mgContent'],
+    ['modalWheel', '🎡 Колесо удачи', 'wheelContent'],
+    ['modalRoulette', '🎰 Рулетка скинов', 'rouletteContent'],
+    ['modalFriends', '🤝 Друзья и дуэли', 'friendsContent'],
+    ['modalLeaderboard', '🏅 Лидерборд', 'lbContent'],
+    ['modalStats', '📊 Статистика', 'statsContent'],
+    ['modalPets', '🐾 Питомцы', 'petsContent'],
+    ['modalPrestige', '♻️ Престиж', 'prestigeContent'],
+    ['modalNewYear', '🎁 Подарок 31 декабря', 'nyContent']
+  ];
+  const app = document.getElementById('app');
+  ids.forEach(([id, title, contentId]) => {
+    if (document.getElementById(id)) return;
+    const div = document.createElement('div');
+    div.className = 'modal';
+    div.id = id;
+    div.innerHTML = `<div class="modal-sheet"><div class="modal-header"><div class="modal-title">${title}</div><button class="modal-close" data-close>✕</button></div><div id="${contentId}"></div></div>`;
+    app.appendChild(div);
+  });
+
+  // друзья
+  const friends = document.getElementById('friendsContent');
+  if (friends) {
+    friends.innerHTML = `
+      <div class="card-list">
+        <div class="card"><span class="card-ico">🔗</span><div class="card-info"><div class="card-name">Создать дуэль</div><div class="card-desc">Получи код и отправь другу</div></div><button class="card-btn buy" id="createDuelBtn">Создать</button></div>
+        <div class="card"><span class="card-ico">🎯</span><div class="card-info"><div class="card-name">Войти по коду</div></div><input id="duelCodeInput" class="login-field" style="margin:0;max-width:130px" placeholder="TAP-XXXX-XXXX"><button class="card-btn buy" id="joinDuelBtn">Войти</button></div>
+        <div class="card"><span class="card-ico">📋</span><div class="card-info"><div class="card-name">Мой код</div><div class="card-desc" id="myDuelCode">—</div></div><button class="card-btn" id="copyCodeBtn">Копировать</button></div>
+      </div>`;
+    document.getElementById('createDuelBtn')?.addEventListener('click', createDuel);
+    document.getElementById('joinDuelBtn')?.addEventListener('click', joinDuel);
+    document.getElementById('copyCodeBtn')?.addEventListener('click', () => copyToClipboard(document.getElementById('myDuelCode')?.textContent || ''));
+  }
+
+  // мини-игры
+  const mg = document.getElementById('mgContent');
+  if (mg) {
+    mg.innerHTML = `
+      <div class="card-list">
+        <div class="card"><span class="card-ico">🎈</span><div class="card-info"><div class="card-name">Шарики</div><div class="card-desc">Лопай шарики • рекорд: ${state.balloonBest || 0}</div></div><button class="card-btn buy" id="mgBalloonBtn">Играть</button></div>
+        <div class="card"><span class="card-ico">🎯</span><div class="card-info"><div class="card-name">Тир</div><div class="card-desc">Стреляй по мишеням • рекорд: ${state.targetBest || 0}</div></div><button class="card-btn buy" id="mgTargetBtn">Играть</button></div>
+        <div class="card"><span class="card-ico">🧠</span><div class="card-info"><div class="card-name">Саймон</div><div class="card-desc">Повтори последовательность • рекорд: ${state.simonBest || 0}</div></div><button class="card-btn buy" id="mgSimonBtn">Играть</button></div>
+      </div>`;
+    document.getElementById('mgBalloonBtn')?.addEventListener('click', () => { closeAllModals(); startBalloonGame('balloon'); });
+    document.getElementById('mgTargetBtn')?.addEventListener('click', () => { closeAllModals(); startBalloonGame('target'); });
+    document.getElementById('mgSimonBtn')?.addEventListener('click', () => { closeAllModals(); startSimon(); });
+  }
+
+  // колесо
+  const wheel = document.getElementById('wheelContent');
+  if (wheel) {
+    wheel.innerHTML = `
+      <div class="card-list">
+        <div class="card"><span class="card-ico">🎡</span><div class="card-info"><div class="card-name">Крутить колесо</div><div class="card-desc">Раз в минуту — приз гарантирован</div></div><button class="card-btn buy" id="spinWheelBtn">Крутить</button></div>
+      </div>`;
+    document.getElementById('spinWheelBtn')?.addEventListener('click', spinWheel);
+  }
+
+  // рулетка
+  const roulette = document.getElementById('rouletteContent');
+  if (roulette) {
+    roulette.innerHTML = `
+      <div class="card-list">
+        <div class="card"><span class="card-ico">🎰</span><div class="card-info"><div class="card-name">Крутить рулетку</div><div class="card-desc">Стоимость: 5 💎. Дубликаты → монеты</div></div><button class="card-btn buy" id="spinRouletteBtn">Крутить</button></div>
+      </div>`;
+    document.getElementById('spinRouletteBtn')?.addEventListener('click', spinRoulette);
+  }
+}
+
+// --- Модалка Престижа ---
+function renderPrestigeModal() {
+  const box = document.getElementById('prestigeContent');
+  if (!box) return;
+  const p = state.prestige || 0;
+  box.innerHTML = `
+    <div class="card-list">
+      <div class="card">
+        <span class="card-ico">♻️</span>
+        <div class="card-info">
+          <div class="card-name">Текущий престиж: ${p}</div>
+          <div class="card-desc">Бонус к доходу: x${(1 + p * 0.1).toFixed(1)} • Требуется 10 уровень</div>
+        </div>
+        <button class="card-btn buy" id="prestigeDoBtn">Сделать</button>
+      </div>
+      <div class="card-desc" style="padding:8px">Престиж сбрасывает монеты, уровень, улучшения и навыки, но даёт постоянный бонус +10% за каждый престиж.</div>
+    </div>`;
+  document.getElementById('prestigeDoBtn')?.addEventListener('click', () => {
+    doPrestige();
+    renderPrestigeModal();
+  });
+}
+
+// --- Модалка подарка 31 декабря ---
+function openNewYearModal() {
+  const box = document.getElementById('nyContent');
+  if (!box) return;
+  const now = new Date();
+  let ny = new Date(now.getFullYear(), 11, 31);
+  if (now > ny) ny = new Date(now.getFullYear() + 1, 11, 31);
+  const diff = ny - now;
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  const isNY = now.getMonth() === 11 && now.getDate() === 31;
+  const claimed = state.newYearGiftGiven;
+
+  box.innerHTML = `
+    <div class="card-list">
+      <div class="card">
+        <span class="card-ico">🎁</span>
+        <div class="card-info">
+          <div class="card-name">Новогодний подарок</div>
+          <div class="card-desc">${claimed ? 'Уже получено' : (isNY ? 'Сегодня 31 декабря! Забирай!' : 'До подарка: ' + days + 'д ' + hours + 'ч ' + mins + 'м')}</div>
+        </div>
+        <button class="card-btn ${isNY && !claimed ? 'buy' : 'disabled'}" id="nyClaimBtn">${claimed ? 'Получено' : (isNY ? 'Забрать' : 'Ждём')}</button>
+      </div>
+      <div class="card-desc" style="padding:8px">Подарок доступен только 31 декабря: +1000 🪙 и +10 💎.</div>
+    </div>`;
+  document.getElementById('nyClaimBtn')?.addEventListener('click', () => {
+    claimNewYearGift();
+    openNewYearModal();
+  });
+}
+
+// --- Обновление счётчика в карточке «Ещё» ---
+function updateNYCountdownMore() {
+  const el = document.getElementById('nyCountdownMore');
+  if (!el) return;
+  const now = new Date();
+  let ny = new Date(now.getFullYear(), 11, 31);
+  if (now > ny) ny = new Date(now.getFullYear() + 1, 11, 31);
+  const diff = ny - now;
+  const days = Math.floor(diff / 86400000);
+  el.textContent = state.newYearGiftGiven ? 'Получено ✅' : 'Через ' + days + ' дн.';
+}
+
+// ============================================================
+// ГЛАВНАЯ ИНИЦИАЛИЗАЦИЯ
+// ============================================================
+function initGame() {
+  // создаём динамические модалки
+  createExtraModals();
+
+  // загрузка и визуал
+  loadLocal();
+  currentLang = state.lang || 'ru';
+  applyLang();
+  applyVisuals();
+  renderLight();
+
+  // бонусы и ежедневное
+  giveWelcomeBonus();
+  checkDaily();
+  generateQuests();
+  updateNYCountdownMore();
+
+  // слушатели
+  setupTabs();
+  setupMore();
+  setupModalsClose();
+
+  // тик игры
+  startGameTick();
+  applyOfflineIncome();
+
+  // PWA
+  setupManifest();
+  setupServiceWorker();
+  setupInstall();
+
+  // кнопка тапа
+  const tapBtn = document.getElementById('tapButton');
+  if (tapBtn) {
+    tapBtn.addEventListener('click', (e) => {
+      handleTap(e);
+      if (bossActive) damageBoss(getEffectivePerTap());
+    });
+    tapBtn.addEventListener('touchstart', () => { startHold(); }, { passive: true });
+    tapBtn.addEventListener('touchend', () => { stopHold(); }, { passive: true });
+    tapBtn.addEventListener('mousedown', startHold);
+    tapBtn.addEventListener('mouseup', stopHold);
+  }
+
+  // настройки
+  document.getElementById('btnSettings')?.addEventListener('click', () => {
+    renderSettings();
+    openModal('modalSettings');
+  });
+
+  // вкладки пути
+  document.querySelectorAll('#pathTabs .modal-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      pathTab = tab.dataset.ptab;
+      document.querySelectorAll('#pathTabs .modal-tab').forEach(x => x.classList.toggle('active', x === tab));
+      renderPath();
+    });
+  });
+
+  // делегирование кликов по карточкам
+  document.addEventListener('click', (e) => {
+    const el = e.target;
+    if (el.dataset.upgrade) buyUpgrade(el.dataset.upgrade);
+    if (el.dataset.skill) buySkill(el.dataset.skill);
+    if (el.dataset.skin) buySkin(el.dataset.skin);
+    if (el.dataset.theme) buyTheme(el.dataset.theme);
+    if (el.dataset.playsound) {
+      const m = soundMap[el.dataset.playsound];
+      if (m) { initAudio(); playSound(m.f, m.d, m.t, 0.2); }
+    }
+    if (el.dataset.setsound) setSound(el.dataset.setsound);
+    if (el.dataset.craft) doCraft(el.dataset.craft);
+    if (el.dataset.pet) buyOrActivatePet(el.dataset.pet);
+    if (el.dataset.quest) claimQuest(el.dataset.quest);
+    if (el.dataset.buycoins) mockBuy(parseInt(el.dataset.buycoins), false);
+    if (el.dataset.buygems) mockBuy(parseInt(el.dataset.buygems), true);
+  });
+
+  // закрытие мини-игр
+  document.getElementById('mgClose')?.addEventListener('click', () => {
+    finishMinigame();
+    document.getElementById('minigameOverlay')?.classList.remove('open');
+  });
+
+  // благодарность
+  document.getElementById('tyClose')?.addEventListener('click', () => {
+    document.getElementById('thankYouScreen')?.classList.remove('open');
+  });
+
+  // splash через 1.5 сек
+  setTimeout(() => {
+    const splash = document.getElementById('splash');
+    if (splash) splash.classList.add('hide');
+  }, 1500);
+
+  // запуск авторизации
+  initLogin();
+  startAuthListener();
+
+  // back-кнопка
+  history.pushState(null, '', location.href);
+}
+
+// --- Запуск при загрузке страницы ---
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initGame);
+} else {
+  initGame();
+}
+
+// --- Сохранение при уходе/сворачивании ---
+window.addEventListener('beforeunload', () => {
+  forceSave();
+  syncToFirebase();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { forceSave(); syncToFirebase(); }
+});
+
+// --- Разблокировка звука при первом касании ---
+document.addEventListener('pointerdown', () => {
+  initAudio();
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+}, { passive: true });
+
+// --- Звук на кнопках ---
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.card-btn, .login-btn, .nav-btn, .icon-btn');
+  if (btn) {
+    initAudio();
+    playSound(660, 0.05, 'sine', 0.12);
+  }
+});
+
+</script>
+</body>
+</html>
