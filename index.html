@@ -1238,3 +1238,395 @@ function copyToClipboard(text) {
     showToast('Скопировано!');
   } catch(e) {}
   }
+// ============================================================
+// ЧАСТЬ 6: Ядро игры (тапы, крит, комбо, бонусы, эффекты)
+// ============================================================
+
+let rageUntil = 0;
+let holdActive = false;
+let holdTimer = null;
+let idleTimer = null;
+let lastTapTime = 0;
+let comboResetTimer = null;
+
+// --- Бонусы навыков ---
+function getSkillBonus() {
+  return {
+    crit: state.skillCrit || 0,
+    combo: state.skillCombo || 0,
+    auto: state.skillAuto || 0,
+    luck: state.luck || 0,
+    chest: state.skillChest || 0
+  };
+}
+
+// --- День/ночь по МСК ---
+function isNightMSK() {
+  const now = new Date();
+  const mskHour = (now.getUTCHours() + 3) % 24;
+  return mskHour >= 22 || mskHour < 6;
+}
+
+// --- Погода / стихии ---
+let activeWeather = null;
+let weatherUntil = 0;
+function checkWeather() {
+  const now = Date.now();
+  if (activeWeather && now > weatherUntil) {
+    activeWeather = null;
+    showToast('Погода успокоилась');
+  }
+  if (!activeWeather && Math.random() < 0.01) {
+    activeWeather = weathers[Math.floor(Math.random() * weathers.length)];
+    weatherUntil = now + 60000;
+    showToast(activeWeather.ico + ' ' + activeWeather.name);
+  }
+}
+
+// --- Проклятия ---
+let activeCurse = null;
+let curseUntil = 0;
+function checkCurse() {
+  const now = Date.now();
+  if (activeCurse && now > curseUntil) {
+    activeCurse = null;
+    showToast('Проклятие снято');
+  }
+  if (!activeCurse && Math.random() < 0.005) {
+    activeCurse = curses[Math.floor(Math.random() * curses.length)];
+    curseUntil = now + 90000;
+    showToast(activeCurse.ico + ' ' + activeCurse.name + ' (-25%)');
+  }
+}
+
+// --- Режим Ярости ---
+let nextRageAt = Date.now() + 60000;
+function checkRage() {
+  const now = Date.now();
+  if (now >= nextRageAt && now > rageUntil) {
+    rageUntil = now + 10000;
+    nextRageAt = now + 300000;
+    const btn = document.getElementById('tapButton');
+    if (btn) btn.classList.add('rage');
+    showToast('🔥 РЕЖИМ ЯРОСТИ! x2 доход');
+    setTimeout(() => {
+      if (btn) btn.classList.remove('rage');
+    }, 10000);
+  }
+}
+
+// --- Золотая мишень ---
+function spawnGoldenTarget() {
+  if (document.getElementById('goldenTarget')) return;
+  const area = document.getElementById('tapArea');
+  if (!area) return;
+  const el = document.createElement('div');
+  el.id = 'goldenTarget';
+  el.textContent = '🎯';
+  el.style.left = rnd(10, 70) + '%';
+  el.style.top = rnd(15, 60) + '%';
+  el.onclick = () => {
+    const bonus = Math.max(10, Math.floor(getEffectivePerTap() * 20));
+    state.coins += bonus;
+    state.totalCoins += bonus;
+    showToast('🎯 +' + fmt(bonus));
+    playSound(900, 0.12, 'triangle', 0.2);
+    vibrate(30);
+    el.remove();
+    scheduleSave();
+    renderLight();
+  };
+  area.appendChild(el);
+  setTimeout(() => { if (el.parentNode) el.remove(); }, 8000);
+}
+
+// --- Метеорит ---
+function spawnMeteor() {
+  if (document.getElementById('meteor')) return;
+  const area = document.getElementById('tapArea');
+  if (!area) return;
+  const el = document.createElement('div');
+  el.id = 'meteor';
+  el.textContent = '☄️';
+  el.style.left = rnd(10, 70) + '%';
+  el.style.top = rnd(10, 50) + '%';
+  el.onclick = () => {
+    const bonus = Math.max(20, Math.floor(getEffectivePerTap() * 50));
+    state.coins += bonus;
+    state.totalCoins += bonus;
+    showToast('☄️ +' + fmt(bonus));
+    playSound(200, 0.2, 'sawtooth', 0.25);
+    vibrate(50);
+    el.remove();
+    scheduleSave();
+    renderLight();
+  };
+  area.appendChild(el);
+  setTimeout(() => { if (el.parentNode) el.remove(); }, 6000);
+}
+
+// --- Сундук с тапов ---
+function spawnChest() {
+  if (document.getElementById('chestDrop')) return;
+  const area = document.getElementById('tapArea');
+  if (!area) return;
+  const el = document.createElement('div');
+  el.id = 'chestDrop';
+  el.textContent = '🎁';
+  el.style.left = rnd(10, 70) + '%';
+  el.style.top = rnd(15, 60) + '%';
+  el.onclick = () => {
+    state.chestsOpened = (state.chestsOpened || 0) + 1;
+    const reward = Math.max(50, Math.floor(getEffectivePerTap() * 30));
+    state.coins += reward;
+    state.totalCoins += reward;
+    if (Math.random() < 0.1) state.gems += 1;
+    showToast('🎁 Сундук: +' + fmt(reward));
+    playSound(1000, 0.2, 'triangle', 0.2);
+    vibrate(40);
+    el.remove();
+    scheduleSave();
+    renderLight();
+    checkAchievements();
+  };
+  area.appendChild(el);
+  setTimeout(() => { if (el.parentNode) el.remove(); }, 8000);
+}
+
+// --- Рыбка ---
+function spawnFish() {
+  if (document.getElementById('fishBonus')) return;
+  const area = document.getElementById('tapArea');
+  if (!area) return;
+  const el = document.createElement('div');
+  el.id = 'fishBonus';
+  el.textContent = '🐟';
+  el.style.top = rnd(30, 70) + '%';
+  el.onclick = () => {
+    const reward = Math.max(10, Math.floor(getEffectivePerTap() * 15));
+    state.coins += reward;
+    state.totalCoins += reward;
+    showToast('🐟 +' + fmt(reward));
+    playSound(700, 0.1, 'sine', 0.2);
+    el.remove();
+    scheduleSave();
+    renderLight();
+  };
+  area.appendChild(el);
+  setTimeout(() => { if (el.parentNode) el.remove(); }, 8000);
+}
+
+// --- Фейк-кнопка ---
+function spawnFakeButton() {
+  if (document.getElementById('fakeBtn')) return;
+  const area = document.getElementById('tapArea');
+  if (!area) return;
+  const el = document.createElement('div');
+  el.id = 'fakeBtn';
+  el.textContent = '👆';
+  el.style.cssText = 'position:absolute;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer;z-index:16;left:' + rnd(10,70) + '%;top:' + rnd(15,60) + '%;';
+  el.onclick = () => {
+    state.coins = Math.max(0, state.coins - 50);
+    state.totalCoins = Math.max(0, state.totalCoins - 50);
+    showToast('❌ Фейк! −50 очков');
+    vibrate(60);
+    el.remove();
+    scheduleSave();
+    renderLight();
+  };
+  area.appendChild(el);
+  setTimeout(() => { if (el.parentNode) el.remove(); }, 5000);
+}
+
+// --- Частицы ---
+function spawnParticles(x, y, count = 3) {
+  if (!state.animations) return;
+  const area = document.getElementById('tapArea');
+  if (!area) return;
+  const rect = area.getBoundingClientRect();
+  const icons = ['🪙', '💫', '✨', '💎'];
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.textContent = icons[Math.floor(Math.random() * icons.length)];
+    p.style.left = (x - rect.left) + 'px';
+    p.style.top = (y - rect.top) + 'px';
+    p.style.setProperty('--dx', rnd(-60, 60) + 'px');
+    p.style.setProperty('--dy', rnd(-80, -20) + 'px');
+    area.appendChild(p);
+    setTimeout(() => p.remove(), 750);
+  }
+}
+
+// --- Комбо-бейдж ---
+function updateComboBadge() {
+  const el = document.getElementById('comboBadge');
+  if (!el) return;
+  const c = state.combo || 0;
+  if (c >= 30) { el.textContent = '🔥 x5'; el.classList.add('show'); }
+  else if (c >= 20) { el.textContent = '⚡ x3'; el.classList.add('show'); }
+  else if (c >= 10) { el.textContent = '✨ x2'; el.classList.add('show'); }
+  else { el.classList.remove('show'); }
+}
+
+// --- Эффективные значения ---
+function getEffectivePerTap() {
+  let base = 1 + (state.upgrades?.tapPower || 0);
+  if (state.prestige) base *= (1 + state.prestige * 0.1);
+  if (isNightMSK()) base *= 0.7;
+  if (activeWeather && activeWeather.effect === 'tap') base *= activeWeather.mult;
+  if (activeCurse) base *= 0.75;
+  if (Date.now() < rageUntil) base *= 2;
+  return base;
+}
+function getEffectiveAutoIncome() {
+  let base = (state.upgrades?.autoTap || 0) * 1;
+  // питомцы
+  if (state.activePets && state.activePets.length) {
+    state.activePets.forEach(pid => {
+      const p = pets.find(x => x.id === pid);
+      if (p) base += p.bonus;
+    });
+  }
+  if (state.prestige) base *= (1 + state.prestige * 0.1);
+  if (isNightMSK()) base *= 1.5;
+  if (activeWeather && activeWeather.effect === 'auto') base *= activeWeather.mult;
+  if (activeCurse) base *= 0.75;
+  return base;
+}
+
+// --- Главный обработчик тапа ---
+function handleTap(e) {
+  initAudio();
+  const now = Date.now();
+  const tapBonus = getEffectivePerTap();
+  const skill = getSkillBonus();
+
+  const isCrit = Math.random() < (state.critChance + skill.crit * 0.02);
+  let amount = tapBonus * (isCrit ? 5 : 1);
+
+  // комбо
+  if (now - lastTapTime < 1000) {
+    state.combo = (state.combo || 0) + 1;
+  } else {
+    state.combo = 1;
+  }
+  lastTapTime = now;
+  if (state.combo > (state.comboMax || 0)) state.comboMax = state.combo;
+
+  let comboMult = 1;
+  if (state.combo >= 30) comboMult = 5;
+  else if (state.combo >= 20) comboMult = 3;
+  else if (state.combo >= 10) comboMult = 2;
+  amount *= comboMult;
+  updateComboBadge();
+
+  clearTimeout(comboResetTimer);
+  comboResetTimer = setTimeout(() => {
+    state.combo = 0;
+    updateComboBadge();
+  }, 2500);
+
+  state.coins += amount;
+  state.totalCoins += amount;
+  state.taps++;
+  addXP(isCrit ? 5 : 1);
+
+  if (isCrit) {
+    const roll = Math.random();
+    if (roll < 0.3) { state.coins += Math.floor(amount * 0.2); }
+    else if (roll < 0.5) { addXP(5); }
+    else if (roll < 0.55) { spawnChest(); }
+    showToast('💥 КРИТ x5!');
+    playSound(1000, 0.1, 'square', 0.2);
+    vibrate(30);
+  } else {
+    playActiveSound();
+    vibrate(8);
+  }
+
+  // частицы
+  if (e && e.touches) spawnParticles(e.touches[0].clientX, e.touches[0].clientY);
+  else if (e && e.clientX) spawnParticles(e.clientX, e.clientY);
+
+  // шансы
+  if (Math.random() < (0.01 + skill.chest * 0.005)) spawnChest();
+  if (Math.random() < 0.005) spawnGoldenTarget();
+  if (Math.random() < 0.003) spawnMeteor();
+
+  // Konami
+  if (now - (state.konamiLast || 0) < 500) {
+    state.konamiCount = (state.konamiCount || 0) + 1;
+  } else {
+    state.konamiCount = 1;
+  }
+  state.konamiLast = now;
+  if (state.konamiCount === 10) {
+    state.gems += 5;
+    showToast('🎉 Konami! +5 💎');
+    playSound(1200, 0.3, 'triangle', 0.25);
+    state.konamiCount = 0;
+  }
+
+  // подколы при простое
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => {
+    showToast(t('idleTease'));
+  }, 30000);
+
+  scheduleSave();
+  renderLight();
+  checkAchievements();
+  checkQuests('taps', 1);
+}
+
+// --- Авто-тап при удержании (400 мс задержка) ---
+function startHold() {
+  if (holdActive) return;
+  holdActive = true;
+  const btn = document.getElementById('tapButton');
+  if (btn) btn.classList.add('hold');
+  clearTimeout(holdTimer);
+  holdTimer = setTimeout(() => {
+    if (!holdActive) return;
+    showToast(t('holdHint'), 1000);
+    const iv = setInterval(() => {
+      if (!holdActive) { clearInterval(iv); return; }
+      state.coins += getEffectivePerTap();
+      state.totalCoins += getEffectivePerTap();
+      state.taps++;
+      addXP(1);
+      renderLight();
+      scheduleSave();
+    }, 200);
+    holdTimer = iv;
+  }, 400);
+}
+function stopHold() {
+  holdActive = false;
+  const btn = document.getElementById('tapButton');
+  if (btn) btn.classList.remove('hold');
+  clearTimeout(holdTimer);
+  clearInterval(holdTimer);
+  holdTimer = null;
+}
+
+// --- Тик игры (каждую секунду) ---
+let gameTickTimer = null;
+function startGameTick() {
+  clearInterval(gameTickTimer);
+  gameTickTimer = setInterval(() => {
+    checkWeather();
+    checkCurse();
+    checkRage();
+    const auto = getEffectiveAutoIncome();
+    if (auto > 0) {
+      state.coins += auto;
+      state.totalCoins += auto;
+    }
+    if (Math.random() < 0.033) spawnFish();
+    if (Math.random() < 0.004) spawnFakeButton();
+    renderLight();
+  }, 1000);
+  }
+  
