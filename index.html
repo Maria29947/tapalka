@@ -2904,6 +2904,143 @@ document.head.appendChild(tapBtnStyle);
   });
   observer.observe(document.body, { childList: true, subtree: true });
 })();
+  // ============================================================
+// ПАТЧ v17.2: темы за уровни/престиж + подарок 31 дек
+// ============================================================
+
+// --- 1. Проверка доступа к теме (уровень / престиж) ---
+function themeRequirement(th) {
+  // праздничные — за престиж + дата
+  if (th.holiday) {
+    const needPrestige = th.id === 'halloween' ? 3 : th.id === 'newyear' ? 5 : 2;
+    return { type: 'prestige', value: needPrestige, holiday: th.holiday };
+  }
+  // обычные — за уровень
+  const idx = themes.findIndex(t => t.id === th.id);
+  const needLevel = Math.max(2, idx * 2); // 2, 4, 6... уровень
+  return { type: 'level', value: needLevel };
+}
+
+function canUnlockTheme(th) {
+  const req = themeRequirement(th);
+  if (req.type === 'prestige') {
+    if ((state.prestige || 0) < req.value) {
+      showToast('Нужен престиж ' + req.value);
+      return false;
+    }
+    // праздничная — проверяем дату (за 14 дней до / в день)
+    if (req.holiday) {
+      const now = new Date();
+      const [mm, dd] = req.holiday.split('-').map(Number);
+      const hDate = new Date(now.getFullYear(), mm - 1, dd);
+      const diff = (hDate - now) / (24 * 60 * 60 * 1000);
+      if (diff > 14 && diff < 300) {
+        showToast('Праздничная тема доступна с ' + req.holiday);
+        return false;
+      }
+    }
+    return true;
+  }
+  // уровень
+  if ((state.level || 1) < req.value) {
+    showToast('Нужен ' + req.value + ' уровень');
+    return false;
+  }
+  return true;
+}
+
+// --- 2. Покупка/выбор темы: сначала проверка, потом выбор ---
+function buyThemeNew(id) {
+  const th = themes.find(x => x.id === id);
+  if (!th) return;
+  // уже куплена — просто выбираем
+  if (state.themesOwned.includes(id)) { setTheme(id); return; }
+  if (!canUnlockTheme(th)) return;
+  // открываем бесплатно (за уровень/престиж)
+  state.themesOwned.push(id);
+  showToast('Тема открыта: ' + th.name);
+  playSound(700, 0.1, 'triangle', 0.2);
+  vibrate(15);
+  scheduleSave();
+  render();
+  if (typeof checkAchievements === 'function') checkAchievements();
+}
+
+// --- 3. Переопределяем buyTheme через window (без дубля в модуле) ---
+window.buyTheme = buyThemeNew;
+
+// --- 4. Обновляем renderThemesList: показываем требования вместо цены ---
+window.renderThemesList = function() {
+  let html = '<div class="card-list">';
+  themes.forEach(th => {
+    const owned = state.themesOwned.includes(th.id);
+    const active = state.theme === th.id;
+    const req = themeRequirement(th);
+    let status;
+    if (owned) status = active ? 'Выбран' : 'Выбрать';
+    else if (req.type === 'level') status = 'Ур. ' + req.value;
+    else status = 'Престиж ' + req.value + (req.holiday ? ' 🎉' : '');
+    html += `
+      <div class="card ${!owned ? 'locked' : ''}">
+        <span class="card-ico" style="width:34px;height:34px;border-radius:8px;background:${th.grad}"></span>
+        <div class="card-info">
+          <div class="card-name">${th.name}${th.holiday ? ' 🎉' : ''} ${active ? '✅' : ''}</div>
+          <div class="card-desc">${owned ? (th.holiday ? 'Праздничная' : 'Доступна') : status}</div>
+        </div>
+        <button class="card-btn ${owned ? (active ? 'disabled' : '') : 'buy'}" data-theme="${th.id}">${owned ? (active ? 'Выбран' : 'Выбрать') : 'Открыть'}</button>
+      </div>`;
+  });
+  html += '</div>';
+  return html;
+};
+
+// --- 5. Карточка подарка 31 дек в «Ещё» ---
+(function addNewYearCard() {
+  const observer = new MutationObserver(() => {
+    const box = document.getElementById('moreContent');
+    if (!box) return;
+    if (document.getElementById('nyCard')) return;
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.id = 'nyCard';
+    card.innerHTML = `
+      <span class="card-ico">🎁</span>
+      <div class="card-info">
+        <div class="card-name">Подарок 31 декабря</div>
+        <div class="card-desc" id="nyCountdown">—</div>
+      </div>
+      <button class="card-btn disabled" id="nyBtn">Ждём</button>
+    `;
+    box.appendChild(card);
+    // отсчёт до 31 декабря
+    const cd = document.getElementById('nyCountdown');
+    const btn = document.getElementById('nyBtn');
+    function updateCd() {
+      const now = new Date();
+      let ny = new Date(now.getFullYear(), 11, 31);
+      if (now > ny) ny = new Date(now.getFullYear() + 1, 11, 31);
+      const diff = ny - now;
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff % 86400000) / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      if (cd) cd.textContent = 'До подарка: ' + days + 'д ' + hours + 'ч ' + mins + 'м';
+      const isNY = now.getMonth() === 11 && now.getDate() === 31;
+      if (btn) {
+        if (isNY && !state.newYearGiftGiven) {
+          btn.textContent = 'Забрать';
+          btn.className = 'card-btn buy';
+          btn.onclick = () => { claimNewYearGift(); updateCd(); };
+        } else if (state.newYearGiftGiven) {
+          btn.textContent = 'Получено';
+          btn.className = 'card-btn disabled';
+        }
+      }
+    }
+    updateCd();
+    setInterval(updateCd, 60000);
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+})();
 </script>
 </body>
 </html>
