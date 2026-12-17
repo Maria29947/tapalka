@@ -3019,6 +3019,38 @@ window.buyTheme = buyThemeNew;
   });
   observer.observe(document.body, { childList: true, subtree: true });
 })();
+  // --- Кнопка Престиж в «Ещё» (v17.2b) ---
+(function addPrestigeCard() {
+  const observer = new MutationObserver(() => {
+    const box = document.getElementById('moreContent');
+    if (!box) return;
+    if (document.getElementById('prestigeCard')) return;
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.id = 'prestigeCard';
+    card.innerHTML = `
+      <span class="card-ico">♻️</span>
+      <div class="card-info">
+        <div class="card-name">Престиж</div>
+        <div class="card-desc" id="prestigeDesc">Сбросить прогресс и получить бонус x1.0</div>
+      </div>
+      <button class="card-btn buy" id="prestigeBtn">Сделать</button>
+    `;
+    box.appendChild(card);
+    const desc = document.getElementById('prestigeDesc');
+    const btn = document.getElementById('prestigeBtn');
+    function updatePrestigeCard() {
+      const p = state.prestige || 0;
+      if (desc) desc.textContent = 'Престиж ' + p + ' • бонус x' + (1 + p * 0.1).toFixed(1) + ' • нужен 10 ур.';
+    }
+    updatePrestigeCard();
+    btn.onclick = () => {
+      doPrestige();
+      updatePrestigeCard();
+    };
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+})();
 </script>
 </body>
 </html>
