@@ -2614,9 +2614,14 @@ function initGame() {
   const tapBtn = document.getElementById('tapButton');
   if (tapBtn) {
     tapBtn.addEventListener('click', (e) => {
-      handleTap(e);
-      if (bossActive) damageBoss(getEffectivePerTap());
-    });
+  handleTap(e);
+  initAudio();
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  const _skin = skins.find(s => s.id === state.skin) || skins[0];
+  const _map = soundMap[state.selectedSound] || soundMap[_skin.sound] || soundMap.default;
+  playSound(_map.f, _map.d, _map.t, 0.2);
+  if (bossActive) damageBoss(getEffectivePerTap());
+});
     tapBtn.addEventListener('touchstart', (e) => { e.preventDefault(); startHold(); });
     tapBtn.addEventListener('touchend', (e) => { e.preventDefault(); stopHold(); });
     tapBtn.addEventListener('mousedown', startHold);
