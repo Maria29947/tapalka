@@ -2453,3 +2453,241 @@ function finishSimon() {
   checkAchievements();
   checkQuests('minigame', 1);
             }
+  // ============================================================
+// ЧАСТЬ 9: Статистика, настройки, вкладки, back-кнопка,
+// online/offline, шеринг, радио, PWA, welcome-бонус
+// ============================================================
+
+// --- Статистика ---
+function renderStats() {
+  const box = document.getElementById('statsContent');
+  if (!box) return;
+  box.innerHTML = `
+    <div class="card-list">
+      <div class="card"><span class="card-ico">🪙</span><div class="card-info"><div class="card-name">Всего монет</div><div class="card-desc">${fmt(state.totalCoins || 0)}</div></div></div>
+      <div class="card"><span class="card-ico">👆</span><div class="card-info"><div class="card-name">Тапов</div><div class="card-desc">${fmt(state.taps || 0)}</div></div></div>
+      <div class="card"><span class="card-ico">⭐</span><div class="card-info"><div class="card-name">Уровень</div><div class="card-desc">${state.level || 1}</div></div></div>
+      <div class="card"><span class="card-ico">💎</span><div class="card-info"><div class="card-name">Кристаллы</div><div class="card-desc">${fmt(state.gems || 0)}</div></div></div>
+      <div class="card"><span class="card-ico">👹</span><div class="card-info"><div class="card-name">Боссов побеждено</div><div class="card-desc">${state.bossDefeated || 0}</div></div></div>
+      <div class="card"><span class="card-ico">♻️</span><div class="card-info"><div class="card-name">Престиж</div><div class="card-desc">${state.prestige || 0}</div></div></div>
+      <div class="card"><span class="card-ico">🎮</span><div class="card-info"><div class="card-name">Мини-игр сыграно</div><div class="card-desc">${state.minigamesPlayed || 0}</div></div></div>
+      <div class="card"><span class="card-ico">🎈</span><div class="card-info"><div class="card-name">Рекорд (шарики)</div><div class="card-desc">${state.balloonBest || 0}</div></div></div>
+      <div class="card"><span class="card-ico">🎯</span><div class="card-info"><div class="card-name">Рекорд (тир)</div><div class="card-desc">${state.targetBest || 0}</div></div></div>
+      <div class="card"><span class="card-ico">🧠</span><div class="card-info"><div class="card-name">Рекорд (Саймон)</div><div class="card-desc">${state.simonBest || 0}</div></div></div>
+    </div>`;
+}
+
+// --- Настройки ---
+function renderSettings() {
+  const box = document.getElementById('settingsContent');
+  if (!box) return;
+  box.innerHTML = `
+    <div class="card-list">
+      <div class="card"><span class="card-ico">🎵</span><div class="card-info"><div class="card-name">${t('music')}</div><div class="card-desc">Тихий эмбиент</div></div><button class="card-btn ${bgMusicOn ? 'buy' : 'disabled'}" id="setMusicBtn">${bgMusicOn ? 'Вкл' : 'Выкл'}</button></div>
+      <div class="card"><span class="card-ico">🔊</span><div class="card-info"><div class="card-name">${t('soundOn')}</div><div class="card-desc">Звуки игры</div></div><button class="card-btn ${state.soundOn ? 'buy' : 'disabled'}" id="setSoundOn">${state.soundOn ? t('soundOn') : t('soundOff')}</button></div>
+      <div class="card"><span class="card-ico">📳</span><div class="card-info"><div class="card-name">${t('vibrate')}</div><div class="card-desc">Вибрация при тапе</div></div><button class="card-btn ${state.vibrate ? 'buy' : 'disabled'}" id="setVibrate">${state.vibrate ? t('soundOn') : t('soundOff')}</button></div>
+      <div class="card"><span class="card-ico">🎞️</span><div class="card-info"><div class="card-name">${t('animations')}</div><div class="card-desc">Анимации и частицы</div></div><button class="card-btn ${state.animations ? 'buy' : 'disabled'}" id="setAnim">${state.animations ? t('soundOn') : t('soundOff')}</button></div>
+      <div class="card"><span class="card-ico">🌿</span><div class="card-info"><div class="card-name">${t('ecoMode')}</div><div class="card-desc">Меньше частиц фона</div></div><button class="card-btn ${state.ecoMode ? 'buy' : 'disabled'}" id="setEco">${state.ecoMode ? t('soundOn') : t('soundOff')}</button></div>
+      <div class="card"><span class="card-ico">🌐</span><div class="card-info"><div class="card-name">Язык</div><div class="card-desc">RU / EN</div></div><button class="card-btn" id="setLang">${currentLang.toUpperCase()}</button></div>
+      <div class="card"><span class="card-ico">📤</span><div class="card-info"><div class="card-name">${t('exportData')}</div><div class="card-desc">Скопировать JSON прогресса</div></div><button class="card-btn" id="doExport">Экспорт</button></div>
+      <div class="card"><span class="card-ico">📥</span><div class="card-info"><div class="card-name">${t('importData')}</div><div class="card-desc">Вставить JSON ниже</div></div><button class="card-btn" id="doImport">Импорт</button></div>
+      <div class="card"><span class="card-ico">🚪</span><div class="card-info"><div class="card-name">${t('logout')}</div><div class="card-desc">Выйти из аккаунта</div></div><button class="card-btn" id="doLogoutBtn">Выйти</button></div>
+      <div class="card"><span class="card-ico">🗑️</span><div class="card-info"><div class="card-name">${t('resetData')}</div><div class="card-desc">Удалить прогресс навсегда</div></div><button class="card-btn" id="doReset">Сброс</button></div>
+    </div>
+    <textarea id="ioArea" placeholder="JSON для импорта/экспорта"></textarea>
+  `;
+  const musicBtn = document.getElementById('setMusicBtn');
+  if (musicBtn) musicBtn.onclick = () => { toggleBgMusic(); renderSettings(); };
+  const soundBtn = document.getElementById('setSoundOn');
+  if (soundBtn) soundBtn.onclick = () => { state.soundOn = !state.soundOn; scheduleSave(); renderSettings(); };
+  const vibBtn = document.getElementById('setVibrate');
+  if (vibBtn) vibBtn.onclick = () => { state.vibrate = !state.vibrate; scheduleSave(); renderSettings(); };
+  const animBtn = document.getElementById('setAnim');
+  if (animBtn) animBtn.onclick = () => { state.animations = !state.animations; scheduleSave(); renderSettings(); };
+  const ecoBtn = document.getElementById('setEco');
+  if (ecoBtn) ecoBtn.onclick = () => { state.ecoMode = !state.ecoMode; scheduleSave(); applyVisuals(); renderSettings(); };
+  const langBtn = document.getElementById('setLang');
+  if (langBtn) langBtn.onclick = () => { currentLang = currentLang === 'ru' ? 'en' : 'ru'; state.lang = currentLang; applyLang(); renderSettings(); };
+  const expBtn = document.getElementById('doExport');
+  if (expBtn) expBtn.onclick = () => { const ta = document.getElementById('ioArea'); if (ta) ta.value = JSON.stringify(state); showToast('Экспортировано'); };
+  const impBtn = document.getElementById('doImport');
+  if (impBtn) impBtn.onclick = () => {
+    const ta = document.getElementById('ioArea');
+    if (!ta || !ta.value.trim()) { showToast('Вставь JSON'); return; }
+    try {
+      const data = JSON.parse(ta.value);
+      state = Object.assign({}, state, data);
+      applyVisuals(); renderLight(); scheduleSave();
+      showToast('Импортировано!');
+    } catch(e) { showToast('Ошибка JSON'); }
+  };
+  const loBtn = document.getElementById('doLogoutBtn');
+  if (loBtn) loBtn.onclick = () => { doLogout(); };
+  const resetBtn = document.getElementById('doReset');
+  if (resetBtn) resetBtn.onclick = () => {
+    if (!confirm('Сбросить весь прогресс?')) return;
+    localStorage.removeItem(SAVE_KEY);
+    location.reload();
+  };
+}
+
+// --- Вкладки и модалки ---
+function openModal(id) {
+  const m = document.getElementById(id);
+  if (m) m.classList.add('open');
+}
+function closeAllModals() {
+  document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open'));
+}
+
+// --- Обработчики вкладок ---
+function setupTabs() {
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.onclick = () => {
+      const tab = btn.dataset.tab;
+      activeTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
+      if (tab === 'shop') { renderShop(); openModal('modalShop'); }
+      else if (tab === 'skills') { renderSkills(); openModal('modalSkills'); }
+      else if (tab === 'path') { renderPath(); openModal('modalPath'); }
+      else if (tab === 'quests') { renderQuests(); openModal('modalQuests'); }
+      else if (tab === 'more') { openModal('modalMore'); }
+    };
+  });
+}
+
+// --- Обработчики модалок «Ещё» ---
+function setupMore() {
+  document.getElementById('moreContent')?.addEventListener('click', (e) => {
+    const card = e.target.closest('[data-open]');
+    if (!card) return;
+    const kind = card.dataset.open;
+    closeAllModals();
+    if (kind === 'achievements') { openModal('modalAchievements'); renderAchievements(); }
+    else if (kind === 'calendar') { openModal('modalCalendar'); openCalendar(); }
+    else if (kind === 'craft') { openModal('modalCraft'); renderCraft(); }
+    else if (kind === 'minigames') { openModal('modalMinigames'); }
+    else if (kind === 'wheel') { openModal('modalWheel'); spinWheel(); }
+    else if (kind === 'roulette') { openModal('modalRoulette'); spinRoulette(); }
+    else if (kind === 'friends') { openModal('modalFriends'); }
+    else if (kind === 'leaderboard') { openModal('modalLeaderboard'); subscribeLeaderboard(); }
+    else if (kind === 'stats') { openModal('modalStats'); renderStats(); }
+    else if (kind === 'pets') { openModal('modalPets'); renderPets(); }
+    else if (kind === 'prestige') { openModal('modalPrestige'); renderPrestigeModal(); }
+    else if (kind === 'newyear') { openModal('modalNewYear'); openNewYearModal(); }
+  });
+}
+
+// --- Закрытие модалок ---
+function setupModalsClose() {
+  document.querySelectorAll('.modal').forEach(m => {
+    m.addEventListener('click', (e) => {
+      if (e.target === m || e.target.hasAttribute('data-close')) {
+        m.classList.remove('open');
+        if (m.id === 'modalLeaderboard') unsubscribeLeaderboard();
+      }
+    });
+  });
+}
+
+// --- Back-кнопка Android ---
+window.addEventListener('popstate', () => {
+  if (document.querySelector('.modal.open')) {
+    closeAllModals();
+    history.pushState(null, '', location.href);
+  } else if (document.getElementById('minigameOverlay')?.classList.contains('open')) {
+    finishMinigame();
+    history.pushState(null, '', location.href);
+  } else if (!document.getElementById('loginScreen')?.classList.contains('hidden')) {
+    history.pushState(null, '', location.href);
+  }
+});
+
+// --- Online/offline ---
+window.addEventListener('online', () => {
+  document.getElementById('offlineNotice')?.classList.remove('show');
+  showToast('Онлайн');
+});
+window.addEventListener('offline', () => {
+  document.getElementById('offlineNotice')?.classList.add('show');
+});
+
+// --- Шеринг ---
+async function shareGame() {
+  const text = 'Играю в Тапалку! Мой рекорд: ' + fmt(state.totalCoins || 0) + ' 🪙. Попробуй!';
+  try {
+    if (navigator.share) await navigator.share({ title:'Тапалка', text, url: location.href });
+    else copyToClipboard(location.href);
+  } catch(e) {}
+}
+
+// --- Радио (простая музыка через Web Audio) ---
+let radioPlaying = false;
+let radioTimer = null;
+function toggleRadio() {
+  radioPlaying = !radioPlaying;
+  if (radioPlaying) {
+    initAudio();
+    const notes = [262, 330, 392, 523, 392, 330];
+    let i = 0;
+    radioTimer = setInterval(() => {
+      if (!state.soundOn) return;
+      playSound(notes[i % notes.length], 0.4, 'sine', 0.08);
+      i++;
+    }, 500);
+    showToast('📻 Радио играет');
+  } else {
+    clearInterval(radioTimer);
+    showToast('📻 Радио выключено');
+  }
+}
+
+// --- PWA ---
+function setupManifest() {
+  const link = document.getElementById('manifest-link');
+  if (link) link.href = './manifest.json';
+}
+function setupServiceWorker() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+}
+let deferredPrompt = null;
+function setupInstall() {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    const btn = document.getElementById('installBtn');
+    if (btn) btn.classList.add('show');
+  });
+  const btn = document.getElementById('installBtn');
+  if (btn) btn.onclick = async () => {
+    if (!deferredPrompt) { showToast('Установка недоступна'); return; }
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    btn.classList.remove('show');
+  };
+  const btn2 = document.getElementById('btnInstall');
+  if (btn2) btn2.onclick = () => { if (btn) btn.click(); };
+}
+
+// --- Welcome-бонус ---
+function giveWelcomeBonus() {
+  if (state.welcomeGiven) return;
+  state.welcomeGiven = true;
+  state.coins += 10;
+  state.totalCoins += 10;
+  showToast(t('welcomeBonus'));
+  scheduleSave();
+}
+
+// --- Инициализация входа ---
+function initLogin() {
+  setLoginMode('login');
+  document.getElementById('tabLogin')?.addEventListener('click', () => setLoginMode('login'));
+  document.getElementById('tabRegister')?.addEventListener('click', () => setLoginMode('register'));
+  document.getElementById('loginSubmit')?.addEventListener('click', doLogin);
+  document.getElementById('forgotPass')?.addEventListener('click', doForgot);
+  document.getElementById('guestPlay')?.addEventListener('click', doGuest);
+      }
