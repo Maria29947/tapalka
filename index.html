@@ -1629,4 +1629,421 @@ function startGameTick() {
     renderLight();
   }, 1000);
   }
-  
+  // ============================================================
+// ЧАСТЬ 7: Экономика — магазин, навыки, путь, крафт,
+// питомцы, рулетка, колесо, престиж, оффлайн-доход
+// ============================================================
+
+// --- Цена улучшения ---
+function getUpgradeCost(u) {
+  const lvl = state.upgrades[u.id] || 0;
+  return Math.floor(u.base * Math.pow(u.mult, lvl));
+}
+
+// --- Купить улучшение ---
+function buyUpgrade(id) {
+  const u = upgrades.find(x => x.id === id);
+  if (!u) return;
+  const cost = getUpgradeCost(u);
+  if (state.coins < cost) { showToast('Не хватает монет'); return; }
+  state.coins -= cost;
+  state.upgrades[id] = (state.upgrades[id] || 0) + 1;
+  showToast('Куплено: ' + u.name);
+  playSound(600, 0.1, 'triangle', 0.2);
+  vibrate(15);
+  scheduleSave();
+  render();
+  checkAchievements();
+}
+
+// --- Рендер магазина ---
+function renderShop() {
+  const box = document.getElementById('shopContent');
+  if (!box) return;
+  let html = '<div class="card-list">';
+  upgrades.forEach(u => {
+    const lvl = state.upgrades[u.id] || 0;
+    const cost = getUpgradeCost(u);
+    const canBuy = state.coins >= cost;
+    html += `
+      <div class="card">
+        <span class="card-ico">${u.ico}</span>
+        <div class="card-info">
+          <div class="card-name">${u.name} <span style="opacity:.6">Ур. ${lvl}</span></div>
+          <div class="card-desc">${u.desc} • Цена: ${fmt(cost)} 🪙</div>
+        </div>
+        <button class="card-btn ${canBuy ? 'buy' : ''}" data-upgrade="${u.id}">Купить</button>
+      </div>`;
+  });
+  html += '</div>';
+  html += '<div style="margin-top:16px"><div class="modal-title" style="font-size:15px;margin-bottom:8px">' + t('buyCoinsTitle') + '</div>';
+  html += '<div class="card-desc" style="margin-bottom:8px">' + t('buyCoinsDesc') + '</div>';
+  html += '<div class="card-list">';
+  html += '<div class="card"><span class="card-ico">🪙</span><div class="card-info"><div class="card-name">500 монет</div></div><button class="card-btn buy" data-buycoins="500">Купить</button></div>';
+  html += '<div class="card"><span class="card-ico">🪙</span><div class="card-info"><div class="card-name">2000 монет</div></div><button class="card-btn buy" data-buycoins="2000">Купить</button></div>';
+  html += '<div class="card"><span class="card-ico">💎</span><div class="card-info"><div class="card-name">10 кристаллов</div></div><button class="card-btn buy" data-buygems="10">Купить</button></div>';
+  html += '</div></div>';
+  box.innerHTML = html;
+}
+
+// --- Покупка монет/кристаллов (демо) ---
+function mockBuy(amount, isGems) {
+  if (isGems) state.gems += amount;
+  else { state.coins += amount; state.totalCoins += amount; }
+  showToast('🎉 +' + fmt(amount) + (isGems ? ' 💎' : ' 🪙'));
+  playSound(800, 0.15, 'triangle', 0.2);
+  vibrate(20);
+  scheduleSave();
+  renderLight();
+  renderShop();
+}
+
+// ============================================================
+// НАВЫКИ
+// ============================================================
+function getSkillCost(s) {
+  const lvl = state.skills[s.id] || 0;
+  return Math.floor(s.baseCost * Math.pow(1.6, lvl));
+}
+function buySkill(id) {
+  const s = skills.find(x => x.id === id);
+  if (!s) return;
+  const lvl = state.skills[id] || 0;
+  if (lvl >= s.max) { showToast('Максимум'); return; }
+  const cost = getSkillCost(s);
+  if (state.coins < cost) { showToast('Не хватает монет'); return; }
+  state.coins -= cost;
+  state.skills[id] = lvl + 1;
+  if (id === 'skillCrit') state.skillCrit = (state.skillCrit || 0) + 1;
+  if (id === 'skillCombo') state.skillCombo = (state.skillCombo || 0) + 1;
+  if (id === 'skillAuto') state.skillAuto = (state.skillAuto || 0) + 1;
+  if (id === 'skillLuck') state.luck = (state.luck || 0) + 1;
+  if (id === 'skillChest') state.skillChest = (state.skillChest || 0) + 1;
+  showToast('Навык улучшен: ' + s.name);
+  playSound(650, 0.1, 'triangle', 0.2);
+  vibrate(15);
+  scheduleSave();
+  render();
+  checkAchievements();
+}
+function renderSkills() {
+  const box = document.getElementById('skillsContent');
+  if (!box) return;
+  let html = '<div class="card-list">';
+  skills.forEach(s => {
+    const lvl = state.skills[s.id] || 0;
+    const cost = getSkillCost(s);
+    const maxed = lvl >= s.max;
+    html += `
+      <div class="card">
+        <span class="card-ico">${s.ico}</span>
+        <div class="card-info">
+          <div class="card-name">${s.name} <span style="opacity:.6">Ур. ${lvl}/${s.max}</span></div>
+          <div class="card-desc">${s.desc}${maxed ? ' • МАКС' : ' • ' + fmt(cost) + ' 🪙'}</div>
+        </div>
+        <button class="card-btn ${maxed ? 'disabled' : 'buy'}" data-skill="${s.id}">${maxed ? 'Макс' : 'Купить'}</button>
+      </div>`;
+  });
+  html += '</div>';
+  box.innerHTML = html;
+}
+
+// ============================================================
+// ПУТЬ (скины / темы / звуки)
+// ============================================================
+let pathTab = 'skins';
+
+function buySkin(id) {
+  const s = skins.find(x => x.id === id);
+  if (!s) return;
+  if (state.skinsOwned.includes(id)) { setSkin(id); return; }
+  if (state.coins < s.price) { showToast('Не хватает монет'); return; }
+  state.coins -= s.price;
+  state.skinsOwned.push(id);
+  if (s.theme && !state.themesOwned.includes(s.theme)) state.themesOwned.push(s.theme);
+  showToast('Скин куплен: ' + s.name);
+  playSound(700, 0.1, 'triangle', 0.2);
+  vibrate(15);
+  scheduleSave();
+  render();
+  checkAchievements();
+}
+
+// требование к теме (уровень / престиж + праздник)
+function themeRequirement(th) {
+  if (th.holiday) {
+    const needPrestige = th.id === 'halloween' ? 3 : 5;
+    return { type: 'prestige', value: needPrestige, holiday: th.holiday };
+  }
+  const idx = themes.findIndex(t => t.id === th.id);
+  return { type: 'level', value: Math.max(2, idx * 2) };
+}
+function canUnlockTheme(th) {
+  const req = themeRequirement(th);
+  if (req.type === 'prestige') {
+    if ((state.prestige || 0) < req.value) { showToast('Нужен престиж ' + req.value); return false; }
+    return true;
+  }
+  if ((state.level || 1) < req.value) { showToast('Нужен ' + req.value + ' уровень'); return false; }
+  return true;
+}
+function buyTheme(id) {
+  const th = themes.find(x => x.id === id);
+  if (!th) return;
+  if (state.themesOwned.includes(id)) { setTheme(id); return; }
+  if (!canUnlockTheme(th)) return;
+  state.themesOwned.push(id);
+  showToast('Тема открыта: ' + th.name);
+  playSound(700, 0.1, 'triangle', 0.2);
+  vibrate(15);
+  scheduleSave();
+  render();
+  checkAchievements();
+}
+
+function renderSkinsList() {
+  let html = '<div class="card-list">';
+  skins.forEach(s => {
+    const owned = state.skinsOwned.includes(s.id);
+    const active = state.skin === s.id;
+    html += `
+      <div class="card ${!owned ? 'locked' : ''}">
+        <span class="card-ico">${s.ico}</span>
+        <div class="card-info">
+          <div class="card-name">${s.name} ${active ? '✅' : ''}</div>
+          <div class="card-desc">${owned ? s.desc : s.price + ' 🪙'}</div>
+        </div>
+        <button class="card-btn ${owned ? (active ? 'disabled' : '') : 'buy'}" data-skin="${s.id}">${owned ? (active ? 'Выбран' : 'Выбрать') : 'Купить'}</button>
+      </div>`;
+  });
+  html += '</div>';
+  return html;
+}
+function renderThemesList() {
+  let html = '<div class="card-list">';
+  themes.forEach(th => {
+    const owned = state.themesOwned.includes(th.id);
+    const active = state.theme === th.id;
+    const req = themeRequirement(th);
+    let status;
+    if (owned) status = active ? 'Выбран' : 'Выбрать';
+    else if (req.type === 'level') status = 'Ур. ' + req.value;
+    else status = 'Престиж ' + req.value + (req.holiday ? ' 🎉' : '');
+    html += `
+      <div class="card ${!owned ? 'locked' : ''}">
+        <span class="card-ico" style="width:34px;height:34px;border-radius:8px;background:${th.grad}"></span>
+        <div class="card-info">
+          <div class="card-name">${th.name}${th.holiday ? ' 🎉' : ''} ${active ? '✅' : ''}</div>
+          <div class="card-desc">${owned ? (th.holiday ? 'Праздничная' : 'Доступна') : status}</div>
+        </div>
+        <button class="card-btn ${owned ? (active ? 'disabled' : '') : ''}" data-theme="${th.id}">${owned ? (active ? 'Выбран' : 'Выбрать') : 'Открыть'}</button>
+      </div>`;
+  });
+  html += '</div>';
+  return html;
+}
+function renderSoundsList() {
+  let html = '<div class="card-list">';
+  Object.keys(soundMap).forEach(key => {
+    const active = state.selectedSound === key;
+    html += `
+      <div class="card">
+        <span class="card-ico">🔊</span>
+        <div class="card-info">
+          <div class="card-name">Звук «${key}» ${active ? '✅' : ''}</div>
+          <div class="card-desc">Нажми ▶ чтобы послушать</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="card-btn" data-playsound="${key}">▶</button>
+          <button class="card-btn ${active ? 'disabled' : ''}" data-setsound="${key}">${active ? 'Выбран' : 'Выбрать'}</button>
+        </div>
+      </div>`;
+  });
+  html += '</div>';
+  return html;
+}
+function renderPath() {
+  const box = document.getElementById('pathContent');
+  if (!box) return;
+  if (pathTab === 'skins') box.innerHTML = renderSkinsList();
+  else if (pathTab === 'themes') box.innerHTML = renderThemesList();
+  else box.innerHTML = renderSoundsList();
+}
+
+// ============================================================
+// КРАФТ
+// ============================================================
+function renderCraft() {
+  const box = document.getElementById('craftContent');
+  if (!box) return;
+  let html = '<div class="card-list">';
+  recipes.forEach(r => {
+    const can = Object.keys(r.in).every(k => (state.resources?.[k] || 0) >= r.in[k]);
+    html += `
+      <div class="card">
+        <span class="card-ico">${resources[r.outItem]?.ico || '🔨'}</span>
+        <div class="card-info">
+          <div class="card-name">${r.name}</div>
+          <div class="card-desc">Нужно: ${Object.entries(r.in).map(([k,v]) => v + ' ' + (resources[k]?.ico || k)).join(', ')}</div>
+        </div>
+        <button class="card-btn ${can ? 'buy' : 'disabled'}" data-craft="${r.id}">Скрафтить</button>
+      </div>`;
+  });
+  html += '</div>';
+  box.innerHTML = html;
+}
+function doCraft(id) {
+  const r = recipes.find(x => x.id === id);
+  if (!r) return;
+  if (!state.resources) state.resources = {};
+  for (const k in r.in) {
+    if ((state.resources[k] || 0) < r.in[k]) { showToast('Не хватает ресурсов'); return; }
+  }
+  for (const k in r.in) state.resources[k] = (state.resources[k] || 0) - r.in[k];
+  state.resources[r.outItem] = (state.resources[r.outItem] || 0) + r.outQty;
+  state.craftsDone = (state.craftsDone || 0) + 1;
+  showToast('Скрафчено: ' + r.name);
+  playSound(600, 0.1, 'triangle', 0.2);
+  scheduleSave();
+  renderCraft();
+  checkAchievements();
+}
+
+// ============================================================
+// ПИТОМЦЫ
+// ============================================================
+function renderPets() {
+  const box = document.getElementById('petsContent');
+  if (!box) return;
+  let html = '<div class="card-list">';
+  pets.forEach(p => {
+    const owned = state.petsOwned.includes(p.id);
+    const active = state.activePets.includes(p.id);
+    html += `
+      <div class="card ${!owned ? 'locked' : ''}">
+        <span class="card-ico">${p.ico}</span>
+        <div class="card-info">
+          <div class="card-name">${p.name} ${active ? '✅' : ''}</div>
+          <div class="card-desc">${owned ? '+' + p.bonus + ' к авто' : p.price + ' 🪙'}</div>
+        </div>
+        <button class="card-btn ${owned ? '' : 'buy'}" data-pet="${p.id}">${owned ? (active ? 'Активен' : 'Активировать') : 'Купить'}</button>
+      </div>`;
+  });
+  html += '</div>';
+  box.innerHTML = html;
+}
+function buyOrActivatePet(id) {
+  const p = pets.find(x => x.id === id);
+  if (!p) return;
+  if (!state.petsOwned.includes(id)) {
+    if (state.coins < p.price) { showToast('Не хватает монет'); return; }
+    state.coins -= p.price;
+    state.petsOwned.push(id);
+    showToast('Питомец куплен: ' + p.name);
+  } else {
+    if (state.activePets.includes(id)) {
+      state.activePets = state.activePets.filter(x => x !== id);
+      showToast('Питомец снят');
+    } else {
+      if (state.activePets.length >= 5) { showToast('Максимум 5 питомцев'); return; }
+      state.activePets.push(id);
+      showToast('Питомец активен: ' + p.name);
+    }
+  }
+  scheduleSave();
+  renderPets();
+  checkAchievements();
+}
+
+// ============================================================
+// РУЛЕТКА СКИНОВ
+// ============================================================
+function spinRoulette() {
+  const now = Date.now();
+  if (now - (state.lastRoulette || 0) < 10000) { showToast('Подожди немного'); return; }
+  if (state.gems < 5) { showToast('Нужно 5 💎'); return; }
+  state.gems -= 5;
+  state.lastRoulette = now;
+  state.rouletteSpins = (state.rouletteSpins || 0) + 1;
+  const pool = skins.filter(s => !state.skinsOwned.includes(s.id));
+  if (pool.length && Math.random() < 0.3) {
+    const reward = pool[Math.floor(Math.random() * pool.length)];
+    state.skinsOwned.push(reward.id);
+    if (reward.theme && !state.themesOwned.includes(reward.theme)) state.themesOwned.push(reward.theme);
+    showToast('🎰 Новый скин: ' + reward.name);
+  } else {
+    const amount = Math.floor(rnd(100, 500));
+    state.coins += amount;
+    state.totalCoins += amount;
+    showToast('🎰 Дубликат → +' + fmt(amount) + ' 🪙');
+  }
+  playSound(900, 0.15, 'triangle', 0.2);
+  vibrate(20);
+  scheduleSave();
+  renderLight();
+  checkAchievements();
+}
+
+// ============================================================
+// КОЛЕСО УДАЧИ
+// ============================================================
+function spinWheel() {
+  const now = Date.now();
+  if (now - (state.lastWheel || 0) < 60000) { showToast('Колесо раз в минуту'); return; }
+  state.lastWheel = now;
+  state.wheelSpins = (state.wheelSpins || 0) + 1;
+  const prizes = [
+    { name:'100 монет', fn:() => { state.coins += 100; state.totalCoins += 100; } },
+    { name:'500 монет', fn:() => { state.coins += 500; state.totalCoins += 500; } },
+    { name:'10 кристаллов', fn:() => { state.gems += 10; } },
+    { name:'XP +50', fn:() => addXP(50) }
+  ];
+  const prize = prizes[Math.floor(Math.random() * prizes.length)];
+  prize.fn();
+  showToast('🎡 ' + prize.name);
+  playSound(800, 0.2, 'triangle', 0.25);
+  vibrate(20);
+  scheduleSave();
+  renderLight();
+  checkAchievements();
+}
+
+// ============================================================
+// ПРЕСТИЖ
+// ============================================================
+function doPrestige() {
+  if (state.level < 10) { showToast('Нужен 10 уровень'); return; }
+  state.prestige = (state.prestige || 0) + 1;
+  state.coins = 0;
+  state.level = 1;
+  state.xp = 0;
+  state.upgrades = {};
+  state.skills = {};
+  state.skinsOwned = state.skinsOwned.filter(s => s === 'default');
+  state.skin = 'default';
+  state.theme = 'dark';
+  showToast('♻️ Престиж! Бонус x' + (1 + state.prestige * 0.1).toFixed(1));
+  playSound(500, 0.3, 'sawtooth', 0.25);
+  vibrate(50);
+  scheduleSave();
+  applyVisuals();
+  renderLight();
+  checkAchievements();
+}
+
+// ============================================================
+// ОФФЛАЙН-ДОХОД (лимит 2 часа)
+// ============================================================
+function applyOfflineIncome() {
+  if (!state.lastSave) return;
+  const now = Date.now();
+  const diff = Math.min(now - state.lastSave, 2 * 60 * 60 * 1000);
+  const seconds = Math.floor(diff / 1000);
+  const auto = getEffectiveAutoIncome();
+  if (seconds > 10 && auto > 0) {
+    const income = auto * seconds;
+    state.coins += income;
+    state.totalCoins += income;
+    showToast('💤 Оффлайн-доход: +' + fmt(income));
+  }
+    }
