@@ -2081,7 +2081,7 @@ function startBossFight() {
     if (!bossActive) return;
     bossTimeLeft--;
     if (timerEl) timerEl.textContent = '⏱ ' + Math.max(0, bossTimeLeft) + 'с';
-    if (bossTimeLeft <= 0) endBossFight(false);
+    if (bossTimeLeft <= 0) (window.endBossFight || endBossFight)(false);
   }, 1000);
 }
 function damageBoss(amount) {
@@ -2089,7 +2089,7 @@ function damageBoss(amount) {
   bossHp -= amount;
   const fillEl = document.getElementById('bossHpFill');
   if (fillEl) fillEl.style.width = Math.max(0, (bossHp / bossCurrent.hp) * 100) + '%';
-  if (bossHp <= 0) endBossFight(true);
+  if (bossHp <= 0) (window.endBossFight || endBossFight)(true);
 }
 function endBossFight(win) {
   bossActive = false;
