@@ -2653,7 +2653,7 @@ tapBtn.addEventListener('touchend', (e) => { stopHold(); }, { passive: true });
     if (el.dataset.upgrade) buyUpgrade(el.dataset.upgrade);
     if (el.dataset.skill) buySkill(el.dataset.skill);
     if (el.dataset.skin) buySkin(el.dataset.skin);
-    if (el.dataset.theme) buyTheme(el.dataset.theme);
+    if (el.dataset.theme) buyThemeNew(el.dataset.theme);
     if (el.dataset.playsound) {
       const m = soundMap[el.dataset.playsound];
       if (m) { initAudio(); playSound(m.f, m.d, m.t, 0.2); }
@@ -2968,32 +2968,37 @@ function buyThemeNew(id) {
 
 // --- 3. Переопределяем buyTheme через window (без дубля в модуле) ---
 window.buyTheme = buyThemeNew;
+  
+// --- 4b. Костыль: правим темы после отрисовки (без правки Части 6) ---
+(function fixThemesDisplay() {
+  const observer = new MutationObserver(() => {
+    const box = document.getElementById('pathContent');
+    if (!box) return;
+    // ищем карточки тем (по data-theme)
+    box.querySelectorAll('[data-theme]').forEach(btn => {
+      const id = btn.dataset.theme;
+      const th = themes.find(x => x.id === id);
+      if (!th) return;
+      const card = btn.closest('.card');
+      if (!card) return;
+      const owned = state.themesOwned.includes(id);
+      const active = state.theme === id;
+      const desc = card.querySelector('.card-desc');
+      const req = themeRequirement(th);
 
-// --- 4. Обновляем renderThemesList: показываем требования вместо цены ---
-window.renderThemesList = function() {
-  let html = '<div class="card-list">';
-  themes.forEach(th => {
-    const owned = state.themesOwned.includes(th.id);
-    const active = state.theme === th.id;
-    const req = themeRequirement(th);
-    let status;
-    if (owned) status = active ? 'Выбран' : 'Выбрать';
-    else if (req.type === 'level') status = 'Ур. ' + req.value;
-    else status = 'Престиж ' + req.value + (req.holiday ? ' 🎉' : '');
-    html += `
-      <div class="card ${!owned ? 'locked' : ''}">
-        <span class="card-ico" style="width:34px;height:34px;border-radius:8px;background:${th.grad}"></span>
-        <div class="card-info">
-          <div class="card-name">${th.name}${th.holiday ? ' 🎉' : ''} ${active ? '✅' : ''}</div>
-          <div class="card-desc">${owned ? (th.holiday ? 'Праздничная' : 'Доступна') : status}</div>
-        </div>
-        <button class="card-btn ${owned ? (active ? 'disabled' : '') : 'buy'}" data-theme="${th.id}">${owned ? (active ? 'Выбран' : 'Выбрать') : 'Открыть'}</button>
-      </div>`;
+      // меняем описание (цена → требование)
+      if (desc && !owned) {
+        if (req.type === 'level') desc.textContent = 'Ур. ' + req.value;
+        else desc.textContent = 'Престиж ' + req.value + (req.holiday ? ' 🎉' : '');
+      }
+      // меняем текст кнопки
+      if (!owned) btn.textContent = 'Открыть';
+      else if (active) btn.textContent = 'Выбран';
+      else btn.textContent = 'Выбрать';
+    });
   });
-  html += '</div>';
-  return html;
-};
-
+  observer.observe(document.body, { childList: true, subtree: true });
+})();
 // --- 5. Карточка подарка 31 дек в «Ещё» ---
 (function addNewYearCard() {
   const observer = new MutationObserver(() => {
