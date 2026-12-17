@@ -916,3 +916,108 @@ function onLevelUp(newLevel) {
   playSound(880, 0.15, 'triangle', 0.2);
   vibrate(30);
                          }
+  // ============================================================
+// ЧАСТЬ 4: Визуал (темы, атмосфера, смена скина → фона), звуки
+// ============================================================
+
+let atmosphereTheme = null;
+
+// --- Генерация частиц фона под тему ---
+function generateAtmosphere() {
+  const theme = themes.find(th => th.id === state.theme) || themes[0];
+  if (atmosphereTheme === theme.id) return;
+  atmosphereTheme = theme.id;
+  const box = document.getElementById('atmosphere');
+  if (!box) return;
+  box.innerHTML = '';
+  const count = state.ecoMode ? 12 : 34;
+  const shapes = ['●', '✦', '✧', '★', '·'];
+  for (let i = 0; i < count; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'atmo-dot';
+    const size = rnd(6, 16);
+    dot.style.width = size + 'px';
+    dot.style.height = size + 'px';
+    dot.style.left = rnd(0, 100) + '%';
+    dot.style.color = theme.atmo;
+    dot.style.fontSize = size + 'px';
+    dot.style.opacity = rnd(0.15, 0.5);
+    dot.style.animationDuration = rnd(8, 20) + 's';
+    dot.style.animationDelay = rnd(0, 8) + 's';
+    dot.textContent = shapes[Math.floor(Math.random() * shapes.length)];
+    box.appendChild(dot);
+  }
+}
+
+// --- Применить визуал (фон, кнопка, частицы, язык) ---
+function applyVisuals() {
+  const theme = themes.find(th => th.id === state.theme) || themes[0];
+  document.body.style.background = theme.grad;
+  const app = document.getElementById('app');
+  if (app) app.style.background = theme.grad;
+  const btn = document.getElementById('tapButton');
+  if (btn) {
+    const skin = skins.find(s => s.id === state.skin) || skins[0];
+    btn.textContent = skin.ico;
+  }
+  generateAtmosphere();
+  const hint = document.getElementById('tapHint');
+  if (hint) hint.textContent = t('tap');
+  applyLang();
+}
+
+// --- Выбор темы (если открыта) ---
+function setTheme(themeId) {
+  const th = themes.find(x => x.id === themeId);
+  if (!th) return;
+  if (!state.themesOwned.includes(themeId)) {
+    showToast(t('locked'));
+    return;
+  }
+  state.theme = themeId;
+  applyVisuals();
+  scheduleSave();
+  showToast('Тема: ' + th.name);
+  vibrate(10);
+}
+
+// --- Выбор скина (АВТОМАТИЧЕСКИ меняет фон на привязанную тему) ---
+function setSkin(id) {
+  if (!state.skinsOwned.includes(id)) return;
+  state.skin = id;
+  const sk = skins.find(s => s.id === id);
+  if (sk) {
+    state.selectedSound = sk.sound || 'default';
+    if (sk.theme && !state.themesOwned.includes(sk.theme)) {
+      state.themesOwned.push(sk.theme);
+    }
+    if (sk.theme) state.theme = sk.theme;
+  }
+  applyVisuals();
+  scheduleSave();
+  showToast('Скин: ' + (sk ? sk.name : id));
+  vibrate(10);
+  render();
+}
+
+// ============================================================
+// ЗВУК: активный / выбор
+// ============================================================
+function getActiveSound() {
+  const skin = skins.find(s => s.id === state.skin) || skins[0];
+  return soundMap[skin.sound] || soundMap.default;
+}
+function setSound(soundId) {
+  const map = soundMap[soundId];
+  if (!map) return;
+  state.selectedSound = soundId;
+  scheduleSave();
+  initAudio();
+  playSound(map.f, map.d, map.t, 0.2);
+  showToast('Звук выбран: ' + soundId);
+}
+function playActiveSound() {
+  const snd = getActiveSound();
+  const map = soundMap[state.selectedSound] || snd;
+  playSound(map.f, map.d, map.t, 0.12);
+            }
