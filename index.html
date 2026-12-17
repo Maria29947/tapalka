@@ -1021,3 +1021,220 @@ function playActiveSound() {
   const map = soundMap[state.selectedSound] || snd;
   playSound(map.f, map.d, map.t, 0.12);
             }
+  // ============================================================
+// ЧАСТЬ 5: Firebase Auth, лидерборд, друзья, дуэли
+// ============================================================
+
+let loginMode = 'login'; // 'login' | 'register'
+
+function setLoginMode(mode) {
+  loginMode = mode;
+  const tabL = document.getElementById('tabLogin');
+  const tabR = document.getElementById('tabRegister');
+  const btn = document.getElementById('loginSubmit');
+  if (tabL) tabL.classList.toggle('active', mode === 'login');
+  if (tabR) tabR.classList.toggle('active', mode === 'register');
+  if (btn) btn.textContent = mode === 'login' ? t('login') : t('register');
+}
+function showLoginError(msg) {
+  const el = document.getElementById('loginError');
+  if (el) el.textContent = msg || '';
+}
+
+// --- Вход / регистрация / восстановление ---
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  showLoginError('');
+  if (!email || !pass) { showLoginError('Заполни email и пароль'); return; }
+  try {
+    if (loginMode === 'login') {
+      await signInWithEmailAndPassword(auth, email, pass);
+    } else {
+      await createUserWithEmailAndPassword(auth, email, pass);
+    }
+  } catch(e) {
+    const map = {
+      'auth/invalid-email': 'Неверный email',
+      'auth/user-not-found': 'Пользователь не найден',
+      'auth/wrong-password': 'Неверный пароль',
+      'auth/email-already-in-use': 'Email уже занят',
+      'auth/weak-password': 'Пароль слишком короткий (мин. 6)'
+    };
+    showLoginError(map[e.code] || e.message || t('error'));
+  }
+}
+async function doForgot() {
+  const email = document.getElementById('loginEmail').value.trim();
+  if (!email) { showLoginError('Введи email для восстановления'); return; }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    showLoginError('Письмо отправлено на ' + email);
+  } catch(e) {
+    showLoginError(e.message || t('error'));
+  }
+}
+function doGuest() {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('gameScreen').classList.add('active');
+  loadLocal();
+  applyVisuals();
+  renderLight();
+}
+
+// --- Загрузка прогресса из Firebase ---
+async function loadFromFirebase(uid) {
+  try {
+    const snap = await get(ref(db, 'users/' + uid));
+    if (snap.exists()) {
+      const data = snap.val();
+      if (data && data.state) {
+        state = Object.assign({}, state, data.state);
+        applyVisuals();
+        renderLight();
+        showToast('Прогресс загружен из облака');
+      }
+    }
+  } catch(e) { console.warn('loadFromFirebase error', e); }
+}
+
+// --- Удаление/пометка неактивных аккаунтов (30 дней) ---
+async function checkInactiveAccounts() {
+  try {
+    const snap = await get(ref(db, 'users'));
+    if (!snap.exists()) return;
+    const all = snap.val();
+    const now = Date.now();
+    const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
+    for (const uid in all) {
+      const u = all[uid];
+      if (u && u.state && u.state.lastActive && (now - u.state.lastActive > THIRTY_DAYS)) {
+        await update(ref(db, 'users/' + uid), { inactive: true });
+      }
+    }
+  } catch(e) { console.warn('checkInactive error', e); }
+}
+
+// --- Слушатель авторизации ---
+function startAuthListener() {
+  onAuthStateChanged(auth, async (user) => {
+    const loginEl = document.getElementById('loginScreen');
+    const gameEl = document.getElementById('gameScreen');
+    if (user) {
+      if (loginEl) loginEl.classList.add('hidden');
+      if (gameEl) gameEl.classList.add('active');
+      await loadFromFirebase(user.uid);
+      startSyncTimer();
+      checkInactiveAccounts();
+    } else {
+      if (loginEl) loginEl.classList.remove('hidden');
+      if (gameEl) gameEl.classList.remove('active');
+    }
+  });
+}
+
+// --- Выход ---
+async function doLogout() {
+  try {
+    await syncToFirebase();
+    await signOut(auth);
+    showToast('Вышли из аккаунта');
+  } catch(e) { showToast(t('error')); }
+}
+
+// ============================================================
+// ЛИДЕРБОРД
+// ============================================================
+let leaderboardUnsub = null;
+let leaderboardData = [];
+
+function sortLeaderboard(arr) {
+  return arr.slice().sort((a, b) => (b.score || 0) - (a.score || 0));
+}
+function renderLeaderboard() {
+  const box = document.getElementById('lbContent');
+  if (!box) return;
+  if (!leaderboardData.length) {
+    box.innerHTML = '<div class="card-desc">Пока никого нет. Будь первым!</div>';
+    return;
+  }
+  const sorted = sortLeaderboard(leaderboardData);
+  box.innerHTML = sorted.slice(0, 50).map((u, i) => `
+    <div class="card">
+      <span class="card-ico">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '#' + (i+1)}</span>
+      <div class="card-info">
+        <div class="card-name">${(u.name || 'Игрок').replace(/[<>&]/g, '')}</div>
+        <div class="card-desc">Ур. ${u.level || 1} • ${fmt(u.taps || 0)} тапов</div>
+      </div>
+      <div style="font-weight:800">${fmt(u.score || 0)}</div>
+    </div>
+  `).join('');
+}
+function subscribeLeaderboard() {
+  if (leaderboardUnsub) return;
+  try {
+    const q = query(ref(db, 'leaderboard'), orderByChild('score'), limitToLast(100));
+    leaderboardUnsub = onValue(q, (snap) => {
+      const val = snap.val();
+      leaderboardData = val ? Object.values(val) : [];
+      renderLeaderboard();
+    });
+  } catch(e) { console.warn('subscribeLeaderboard error', e); }
+}
+function unsubscribeLeaderboard() {
+  if (leaderboardUnsub) { leaderboardUnsub(); leaderboardUnsub = null; }
+}
+
+// ============================================================
+// ДРУЗЬЯ И ДУЭЛИ
+// ============================================================
+function generateDuelCode() {
+  const part = () => Math.random().toString(36).substring(2, 6).toUpperCase();
+  return 'TAP-' + part() + '-' + part();
+}
+async function createDuel() {
+  try {
+    const user = auth.currentUser;
+    if (!user) { showToast('Войди в аккаунт'); return; }
+    const code = generateDuelCode();
+    await set(ref(db, 'duels/' + code), {
+      creator: user.uid,
+      creatorName: user.email ? user.email.split('@')[0] : 'Игрок',
+      score: Math.floor(state.totalCoins || 0),
+      ts: Date.now()
+    });
+    showToast('Код дуэли: ' + code);
+    const inp = document.getElementById('duelCodeInput');
+    if (inp) inp.value = code;
+  } catch(e) { showToast(t('error')); }
+}
+async function joinDuel() {
+  const inp = document.getElementById('duelCodeInput');
+  if (!inp) return;
+  const code = inp.value.trim().toUpperCase();
+  if (!code) { showToast('Введи код'); return; }
+  try {
+    const snap = await get(ref(db, 'duels/' + code));
+    if (!snap.exists()) { showToast('Дуэль не найдена'); return; }
+    const d = snap.val();
+    const myScore = Math.floor(state.totalCoins || 0);
+    if (myScore > (d.score || 0)) {
+      showToast('🏆 Ты победил! ' + fmt(myScore) + ' vs ' + fmt(d.score || 0));
+    } else {
+      showToast('Ты проиграл: ' + fmt(myScore) + ' vs ' + fmt(d.score || 0));
+    }
+  } catch(e) { showToast(t('error')); }
+}
+
+function copyToClipboard(text) {
+  try {
+    if (navigator.clipboard) navigator.clipboard.writeText(text);
+    else {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    showToast('Скопировано!');
+  } catch(e) {}
+  }
