@@ -4948,6 +4948,104 @@ document.addEventListener('click', (e) => {
   setTimeout(addDuelButton, 1500);
   setInterval(addDuelButton, 3000);
 })();
+  // ============================================================
+// ПАТЧ v18.23: ДЕНЬ / НОЧЬ ПО МСК (доход ×2 ночью, тапы слабее)
+// ============================================================
+(function addDayNightPatch() {
+  if (typeof state !== "object" || !state) return;
+  if (state.dayNight === undefined) state.dayNight = true;
+
+  // Получить текущий час по МСК
+  function getMoscowHour() {
+    const now = new Date();
+    const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+    const msk = new Date(utc + 3 * 3600000); // UTC+3
+    return msk.getHours();
+  }
+
+  function isNight() {
+    const h = getMoscowHour();
+    return h >= 22 || h < 6;
+  }
+
+  // Показать индикатор в шапке
+  function showIndicator() {
+    let el = document.getElementById("dayNightIndicator");
+    if (!el) {
+      const header = document.querySelector(".header") || document.querySelector("header");
+      if (!header) return;
+      el = document.createElement("div");
+      el.id = "dayNightIndicator";
+      el.style.cssText = "font-size:12px;opacity:.8;margin:2px 0;text-align:center;";
+      header.appendChild(el);
+    }
+    if (state.dayNight === false) { el.textContent = ""; return; }
+    const night = isNight();
+    el.textContent = night ? "🌙 Ночь (доход ×2, тапы ×0.7)" : "☀️ День (обычный режим)";
+  }
+
+  // Применить фон
+  function applyDayNight() {
+    if (state.dayNight === false) {
+      document.body.classList.remove("is-night");
+      return;
+    }
+    const night = isNight();
+    if (night) document.body.classList.add("is-night");
+    else document.body.classList.remove("is-night");
+  }
+
+  // CSS для ночи (если нет)
+  if (!document.getElementById("dayNightStyle")) {
+    const st = document.createElement("style");
+    st.id = "dayNightStyle";
+    st.textContent = `
+      body.is-night { filter: brightness(0.75) hue-rotate(15deg); transition: filter 1s ease; }
+      body.is-night #tapButton, body.is-night #tapBtn { box-shadow: 0 0 40px rgba(56,189,248,.8) !important; }
+    `;
+    document.head.appendChild(st);
+  }
+
+  // Переключение
+  let lastWasNight = null;
+  function checkDayNight() {
+    if (state.dayNight === false) { showIndicator(); return; }
+    const night = isNight();
+    applyDayNight();
+    showIndicator();
+    if (lastWasNight !== null && night !== lastWasNight) {
+      showToast(night ? "🌙 Ночь: доход ×2, тапы слабее" : "☀️ День: обычный режим", 3500);
+      if (typeof forceSave === "function") forceSave();
+    }
+    lastWasNight = night;
+  }
+
+  // Кнопка вкл/выкл в "Ещё"
+  function addToggle() {
+    const panelMore = document.getElementById("panel-more") || document.querySelector('[data-panel="more"]');
+    if (!panelMore || document.getElementById("dayNightToggleBtn")) return;
+    const wrap = document.createElement("div");
+    wrap.className = "roulette";
+    wrap.style.cssText = "padding:14px;border-radius:14px;border:2px solid #38bdf8;background:rgba(56,189,248,.1);text-align:center;margin-bottom:10px;";
+    wrap.innerHTML = `
+      <h3 style="margin-bottom:8px;font-size:14px;">🌙 День / Ночь</h3>
+      <p style="font-size:11px;opacity:.7;margin-bottom:8px;">Ночью (22:00–06:00 МСК) доход ×2, тапы слабее</p>
+      <button id="dayNightToggleBtn" style="padding:10px 20px;border-radius:10px;border:none;background:#38bdf8;color:#000;font-weight:800;font-size:14px;cursor:pointer;">День/ночь: ВКЛ</button>
+    `;
+    panelMore.appendChild(wrap);
+    const btn = wrap.querySelector("#dayNightToggleBtn");
+    btn.textContent = "День/ночь: " + (state.dayNight === false ? "ВЫКЛ" : "ВКЛ");
+    btn.onclick = () => {
+      state.dayNight = state.dayNight === false ? true : false;
+      btn.textContent = "День/ночь: " + (state.dayNight ? "ВКЛ" : "ВЫКЛ");
+      checkDayNight();
+      if (typeof scheduleSave === "function") scheduleSave();
+    };
+  }
+
+  setTimeout(() => { addToggle(); checkDayNight(); }, 1500);
+  setInterval(() => { addToggle(); checkDayNight(); }, 5000);
+})();
 </script>
 </body>
 </html>
