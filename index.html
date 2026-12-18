@@ -4035,6 +4035,128 @@ document.addEventListener('click', (e) => {
   // Старт
   setTimeout(renderPetsAroundButton, 1000);
 })();
+  // ============================================================
+// ПАТЧ v18.10: ПИТОМЦЫ — ТОЛЬКО ВЫБРАННЫЙ (через модалку)
+// ============================================================
+(function fixPetsPatch() {
+  const PETS = [
+    { id: "cat", emoji: "🐱", name: "Котик", bonus: 1 },
+    { id: "dog", emoji: "🐶", name: "Собачка", bonus: 2 },
+    { id: "dragon", emoji: "🐉", name: "Дракончик", bonus: 5 },
+    { id: "phoenix", emoji: "🔥", name: "Феникс", bonus: 10 },
+    { id: "unicorn", emoji: "🦄", name: "Единорог", bonus: 20 }
+  ];
+
+  function getActivePet() {
+    if (typeof state === "object" && state) {
+      // Ищем активного по флагу activePet (id) или petActive (имя)
+      const id = state.activePet || state.activePetId || null;
+      if (id) return PETS.find(p => p.id === id) || null;
+    }
+    return null;
+  }
+
+  function renderPetAroundButton() {
+    const btn = document.getElementById("tapButton") || document.getElementById("tapBtn");
+    if (!btn) return;
+    const container = document.getElementById("petContainer");
+    if (!container) return;
+
+    const pet = getActivePet();
+    container.innerHTML = "";
+    if (!pet) return; // не выбран — пусто
+
+    const rect = btn.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const radius = rect.width / 2 + 40;
+    const angle = -Math.PI / 2; // сверху
+    const x = cx + Math.cos(angle) * radius;
+    const y = cy + Math.sin(angle) * radius;
+
+    const el = document.createElement("div");
+    el.textContent = pet.emoji;
+    el.title = pet.name + " (+" + pet.bonus + " /сек)";
+    el.style.cssText = `
+      position:fixed;
+      left:${x - 20}px;
+      top:${y - 20}px;
+      font-size:42px;
+      pointer-events:none;
+      filter:drop-shadow(0 0 10px rgba(251,191,36,.9));
+      animation:petFloat 2.2s ease-in-out infinite;
+      z-index:8;
+    `;
+    container.appendChild(el);
+  }
+
+  // Перерисовывать каждые 2 сек
+  setInterval(renderPetAroundButton, 2000);
+  window.addEventListener("resize", renderPetAroundButton);
+  window.addEventListener("scroll", renderPetAroundButton, true);
+  setTimeout(renderPetAroundButton, 1000);
+
+  // Перехват кнопок "Активировать" в модалке питомцев
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const card = btn.closest(".pet-card, .card, div");
+    if (!card) return;
+    const txt = card.textContent || "";
+    const pet = PETS.find(p => txt.includes(p.name));
+    if (pet && btn.textContent.trim().toLowerCase().includes("активир")) {
+      if (typeof state === "object" && state) {
+        state.activePet = pet.id;
+        if (typeof scheduleSave === "function") scheduleSave();
+        if (typeof forceSave === "function") forceSave();
+        renderPetAroundButton();
+      }
+    }
+  });
+})();
+  // ============================================================
+// ПАТЧ v18.11: ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ В НАСТРОЙКАХ
+// ============================================================
+(function addPrivacyPatch() {
+  // Создаём модалку, если нет
+  if (!document.getElementById("privacyModal")) {
+    const modal = document.createElement("div");
+    modal.id = "privacyModal";
+    modal.className = "modal-overlay hidden";
+    modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:300;display:flex;align-items:center;justify-content:center;padding:20px;";
+    modal.innerHTML = `
+      <div style="background:#1e1b4b;border-radius:16px;border:2px solid #4f46e5;padding:20px;max-width:360px;width:100%;max-height:80vh;overflow-y:auto;color:#fff;">
+        <h3 style="margin-bottom:12px;font-size:17px;color:#a78bfa;">📜 Политика конфиденциальности</h3>
+        <p style="font-size:13px;line-height:1.5;margin-bottom:10px;"><b>1. Что мы собираем</b><br>Email (для входа), имя игрока, очки, статистика.</p>
+        <p style="font-size:13px;line-height:1.5;margin-bottom:10px;"><b>2. Где хранятся данные</b><br>Локально (localStorage) + Firebase (Auth + Realtime Database).</p>
+        <p style="font-size:13px;line-height:1.5;margin-bottom:10px;"><b>3. Как удалить</b><br>Сброс прогресса в ⚙️ или выход из аккаунта. Неактивные 30 дней — удаляются.</p>
+        <p style="font-size:13px;line-height:1.5;margin-bottom:10px;"><b>4. Реклама и покупки</b><br>Внутриигровые покупки — Google Play. Реклама — Google AdMob.</p>
+        <p style="font-size:13px;line-height:1.5;margin-bottom:10px;"><b>5. Возраст</b><br>3+.</p>
+        <p style="font-size:13px;line-height:1.5;margin-bottom:10px;"><b>6. Контакты</b><br>support@tapalka-game.com</p>
+        <button id="privacyCloseBtn" style="width:100%;padding:12px;border-radius:10px;border:none;background:#a78bfa;color:#000;font-weight:800;font-size:14px;cursor:pointer;margin-top:10px;">Закрыть</button>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    const closeBtn = modal.querySelector("#privacyCloseBtn");
+    if (closeBtn) closeBtn.onclick = () => modal.classList.add("hidden");
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
+  }
+
+  // Кнопка "Политика" в "Ещё"
+  const panelMore = document.getElementById("panel-more") || document.querySelector('[data-panel="more"]');
+  if (panelMore && !document.getElementById("privacyBtn")) {
+    const btnWrap = document.createElement("div");
+    btnWrap.className = "roulette";
+    btnWrap.style.cssText = "padding:14px;border-radius:14px;border:2px solid #a78bfa;background:rgba(167,139,250,.1);text-align:center;margin-bottom:10px;";
+    btnWrap.innerHTML = `
+      <h3 style="margin-bottom:8px;font-size:14px;">📜 Политика</h3>
+      <button id="privacyBtn" style="padding:10px 20px;border-radius:10px;border:none;background:#a78bfa;color:#000;font-weight:800;font-size:14px;cursor:pointer;">Открыть политику</button>
+    `;
+    panelMore.appendChild(btnWrap);
+    const btn = btnWrap.querySelector("#privacyBtn");
+    if (btn) btn.onclick = () => document.getElementById("privacyModal").classList.remove("hidden");
+  }
+})();
 </script>
 </body>
 </html>
