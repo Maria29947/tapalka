@@ -4238,6 +4238,40 @@ document.addEventListener('click', (e) => {
     }
   };
 })(); 
+  // ============================================================
+// ПАТЧ v18.13: ЗАКРЫТИЕ МОДАЛКИ ПОЛИТИКИ
+// ============================================================
+(function fixPrivacyClose() {
+  const closeModal = () => {
+    const m = document.getElementById("privacyModal");
+    if (m) { m.classList.add("hidden"); m.style.display = "none"; }
+  };
+  // Клик по любой кнопке внутри модалки с текстом "Закрыть"
+  document.addEventListener("click", (e) => {
+    const m = document.getElementById("privacyModal");
+    if (!m || m.classList.contains("hidden")) return;
+    const btn = e.target.closest("button");
+    if (btn && /закрыть|close/i.test(btn.textContent || "")) {
+      closeModal();
+      return;
+    }
+    // Клик по фону (не по содержимому)
+    if (e.target === m) {
+      closeModal();
+    }
+  });
+  // На случай, если модалка создаётся динамически
+  setInterval(() => {
+    const m = document.getElementById("privacyModal");
+    if (m) {
+      const btn = m.querySelector("button");
+      if (btn && !btn._privacyBound) {
+        btn._privacyBound = true;
+        btn.addEventListener("click", closeModal);
+      }
+    }
+  }, 1000);
+})();
 </script>
 </body>
 </html>
