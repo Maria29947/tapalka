@@ -3827,6 +3827,110 @@ document.addEventListener('click', (e) => {
   tryHide();
   setInterval(tryHide, 1000);
 })();
+  // ============================================================
+// ПАТЧ v18.9: ПИТОМЦЫ ВОКРУГ КНОПКИ (самодостаточный)
+// ============================================================
+(function initPetsPatch() {
+  // Список питомцев (можно менять)
+  const PETS = [
+    { id: "cat", emoji: "🐱", name: "Кот", bonus: 5 },
+    { id: "dog", emoji: "🐶", name: "Пёс", bonus: 10 },
+    { id: "frog", emoji: "🐸", name: "Жаба", bonus: 15 },
+    { id: "fox", emoji: "🦊", name: "Лис", bonus: 25 },
+    { id: "panda", emoji: "🐼", name: "Панда", bonus: 50 }
+  ];
+
+  // Если в state нет pets — создаём
+  if (typeof state === "object" && state !== null) {
+    if (!Array.isArray(state.pets)) state.pets = [];
+    if (!state.activePet) state.activePet = null;
+  }
+
+  // Найти кнопку тапа
+  function findTapButton() {
+    return document.getElementById("tapButton") || document.getElementById("tapBtn");
+  }
+
+  // Создать/получить контейнер питомцев
+  function getPetContainer() {
+    let c = document.getElementById("petContainer");
+    if (!c) {
+      c = document.createElement("div");
+      c.id = "petContainer";
+      c.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden;";
+      document.body.appendChild(c);
+    }
+    return c;
+  }
+
+  // Отрисовать питомцев вокруг кнопки
+  function renderPetsAroundButton() {
+    const btn = findTapButton();
+    if (!btn) return;
+    const container = getPetContainer();
+    const rect = btn.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const radius = rect.width / 2 + 30;
+
+    // Каких питомцев показывать: если есть state.pets — берём их, иначе всех
+    let active = [];
+    if (typeof state === "object" && state && Array.isArray(state.pets) && state.pets.length > 0) {
+      active = state.pets.map(id => PETS.find(p => p.id === id)).filter(Boolean);
+    } else {
+      active = PETS.slice(0, 3); // по умолчанию 3
+    }
+    // Если выбран один активный — показываем его
+    if (typeof state === "object" && state && state.activePet) {
+      const one = PETS.find(p => p.id === state.activePet);
+      if (one) active = [one];
+    }
+
+    container.innerHTML = "";
+    active.forEach((pet, i) => {
+      const angle = (Math.PI * 2 / active.length) * i;
+      const x = cx + Math.cos(angle) * radius;
+      const y = cy + Math.sin(angle) * radius;
+      const el = document.createElement("div");
+      el.className = "pet-float";
+      el.textContent = pet.emoji;
+      el.title = pet.name + " (+" + pet.bonus + " /сек)";
+      el.style.cssText = `
+        position:fixed;
+        left:${x - 18}px;
+        top:${y - 18}px;
+        font-size:36px;
+        pointer-events:none;
+        filter:drop-shadow(0 0 8px rgba(167,139,250,.8));
+        animation:petFloat 2.5s ease-in-out infinite;
+        animation-delay:${i * 0.3}s;
+        z-index:8;
+      `;
+      container.appendChild(el);
+    });
+  }
+
+  // CSS-анимация плавания
+  if (!document.getElementById("petFloatStyle")) {
+    const st = document.createElement("style");
+    st.id = "petFloatStyle";
+    st.textContent = `
+      @keyframes petFloat {
+        0%,100% { transform: translateY(0) scale(1); }
+        50% { transform: translateY(-8px) scale(1.1); }
+      }
+    `;
+    document.head.appendChild(st);
+  }
+
+  // Перерисовывать при изменении размера / скролла / каждые 2 сек
+  window.addEventListener("resize", renderPetsAroundButton);
+  window.addEventListener("scroll", renderPetsAroundButton, true);
+  setInterval(renderPetsAroundButton, 2000);
+
+  // Старт
+  setTimeout(renderPetsAroundButton, 1000);
+})();
 </script>
 </body>
 </html>
