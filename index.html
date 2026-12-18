@@ -3812,6 +3812,21 @@ document.addEventListener('click', (e) => {
     setTimeout(applySkinBg, 50);
   };
 })();
+  // ============================================================
+// ПАТЧ v18.8: скрыть дублирующую карточку "Босс" в списке «Ещё»
+// ============================================================
+(function hideDuplicateBossCard() {
+  const tryHide = () => {
+    document.querySelectorAll('.card').forEach(card => {
+      const nameEl = card.querySelector('.card-name');
+      if (nameEl && nameEl.textContent.trim() === 'Босс') {
+        card.style.display = 'none';
+      }
+    });
+  };
+  tryHide();
+  setInterval(tryHide, 1000);
+})();
 </script>
 </body>
 </html>
