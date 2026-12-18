@@ -5286,6 +5286,33 @@ document.addEventListener('click', (e) => {
 }, true);
 
 console.log('✅ v18.25: Большая политика конфиденциальности подключена');
+// === v18.25-FIX: принудительная замена политики на большую (11 пунктов) ===
+setTimeout(() => {
+  // Найти все кнопки/элементы, которые открывают старую политику
+  const buttons = Array.from(document.querySelectorAll('button, .btn, [role="button"]'));
+  const privacyBtns = buttons.filter(b => {
+    const t = (b.textContent || '').toLowerCase();
+    return t.includes('открыть политику') || t.includes('open privacy') || t.includes('политика') && t.includes('открыть');
+  });
+
+  privacyBtns.forEach(btn => {
+    // Убираем старые обработчики, клонируя кнопку
+    const clone = btn.cloneNode(true);
+    btn.parentNode.replaceChild(clone, btn);
+    clone.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      // Удаляем старую модалку, если открыта
+      ['privacyModal', 'privacy-modal', 'modalPrivacy', 'policyModal'].forEach(id => {
+        const m = document.getElementById(id);
+        if (m) m.remove();
+      });
+      window.openPrivacyModal();
+    }, true);
+  });
+
+  console.log('✅ v18.25-FIX: кнопки политики перехвачены:', privacyBtns.length);
+}, 1500);
 </script>
 </body>
 </html>
