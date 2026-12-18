@@ -4272,6 +4272,213 @@ document.addEventListener('click', (e) => {
     }
   }, 1000);
 })();
+  // ============================================================
+// ПАТЧ v18.14: ЭНЕРГИЯ (опционально в ⚙️)
+// ============================================================
+(function addEnergyPatch() {
+  if (typeof state !== "object" || !state) return;
+  if (state.energyEnabled === undefined) state.energyEnabled = false;
+  if (state.energy === undefined) state.energy = 100;
+  if (state.energyMax === undefined) state.energyMax = 100;
+
+  // Стили для полоски энергии
+  if (!document.getElementById("energyStyle")) {
+    const st = document.createElement("style");
+    st.id = "energyStyle";
+    st.textContent = `
+      #energyBarWrap { width:100%; max-width:300px; height:10px; background:rgba(255,255,255,.15); border-radius:6px; margin:4px auto; overflow:hidden; display:none; }
+      #energyBar { height:100%; background:linear-gradient(90deg,#fbbf24,#f97316); width:100%; transition:width .3s; }
+      #energyText { font-size:11px; opacity:.8; text-align:center; margin-bottom:4px; display:none; }
+    `;
+    document.head.appendChild(st);
+  }
+
+  // Добавляем полоску энергии в шапку (после level-bar-wrap)
+  function ensureEnergyUI() {
+    const header = document.querySelector(".header") || document.querySelector("header");
+    if (!header) return;
+    if (!document.getElementById("energyBarWrap")) {
+      const wrap = document.createElement("div");
+      wrap.id = "energyBarWrap";
+      wrap.innerHTML = `<div id="energyBar"></div>`;
+      header.appendChild(wrap);
+      const txt = document.createElement("div");
+      txt.id = "energyText";
+      header.appendChild(txt);
+    }
+    // Кнопка в ⚙️ (в "Ещё")
+    const panelMore = document.getElementById("panel-more") || document.querySelector('[data-panel="more"]');
+    if (panelMore && !document.getElementById("energyToggleBtn")) {
+      const wrap = document.createElement("div");
+      wrap.className = "roulette";
+      wrap.style.cssText = "padding:14px;border-radius:14px;border:2px solid #fbbf24;background:rgba(251,191,36,.1);text-align:center;margin-bottom:10px;";
+      wrap.innerHTML = `
+        <h3 style="margin-bottom:8px;font-size:14px;">⚡ Энергия</h3>
+        <p style="font-size:11px;opacity:.7;margin-bottom:8px;">Тапы тратят энергию, восстанавливается со временем</p>
+        <button id="energyToggleBtn" style="padding:10px 20px;border-radius:10px;border:none;background:#fbbf24;color:#000;font-weight:800;font-size:14px;cursor:pointer;">Энергия: ВЫКЛ</button>
+      `;
+      panelMore.appendChild(wrap);
+      const btn = wrap.querySelector("#energyToggleBtn");
+      btn.onclick = () => {
+        state.energyEnabled = !state.energyEnabled;
+        btn.textContent = "Энергия: " + (state.energyEnabled ? "ВКЛ" : "ВЫКЛ");
+        if (typeof scheduleSave === "function") scheduleSave();
+        updateEnergyUI();
+      };
+    }
+  }
+
+  function updateEnergyUI() {
+    const wrap = document.getElementById("energyBarWrap");
+    const bar = document.getElementById("energyBar");
+    const txt = document.getElementById("energyText");
+    if (!wrap || !bar || !txt) return;
+    if (!state.energyEnabled) {
+      wrap.style.display = "none";
+      txt.style.display = "none";
+      return;
+    }
+    wrap.style.display = "block";
+    txt.style.display = "block";
+    const pct = Math.max(0, Math.min(100, (state.energy / state.energyMax) * 100));
+    bar.style.width = pct + "%";
+    txt.textContent = `⚡ ${Math.floor(state.energy)} / ${state.energyMax}`;
+  }
+
+  // Восстановление энергии (2/сек)
+  setInterval(() => {
+    if (state.energyEnabled && state.energy < state.energyMax) {
+      state.energy = Math.min(state.energyMax, state.energy + 2);
+      updateEnergyUI();
+    }
+  }, 1000);
+
+  // Проверка при тапе: перехватываем событие на кнопке
+  document.addEventListener("pointerdown", (e) => {
+    if (!state.energyEnabled) return;
+    const btn = e.target.closest("#tapButton, #tapBtn");
+    if (!btn) return;
+    if (state.energy < 1) {
+      e.stopPropagation();
+      e.preventDefault();
+      if (typeof showToast === "function") showToast("⚡ Энергия закончилась! Жди...");
+      return;
+    }
+    state.energy -= 1;
+    updateEnergyUI();
+  }, true);
+
+  setTimeout(ensureEnergyUI, 1000);
+  setTimeout(updateEnergyUI, 1200);
+  setInterval(ensureEnergyUI, 3000);
+})();
+  // ============================================================
+// ПАТЧ v18.17: ЭВОЛЮЦИЯ СКИНОВ (3 стадии для каждого)
+// ============================================================
+(function addSkinEvolutionV2() {
+  if (typeof state !== "object" || !state) return;
+
+  // Стадии по тапам
+  function getStage() {
+    const t = state.totalTaps || 0;
+    if (t >= 1000) return 2;
+    if (t >= 100) return 1;
+    return 0;
+  }
+  const STAGE_NAMES = ["Обычный", "Усиленный", "Максимальный"];
+
+  // Цвета/градиенты для каждого скина (3 стадии)
+  const EVOLUTION = {
+    "default":  ["radial-gradient(circle at 30% 30%,#a78bfa,#6d28d9)", "radial-gradient(circle at 30% 30%,#c4b5fd,#7c3aed)", "radial-gradient(circle at 30% 30%,#fff,#a78bfa)"],
+    "blue":     ["radial-gradient(circle at 30% 30%,#60a5fa,#2563eb)", "radial-gradient(circle at 30% 30%,#93c5fd,#3b82f6)", "radial-gradient(circle at 30% 30%,#fff,#60a5fa)"],
+    "fire":     ["radial-gradient(circle at 30% 30%,#fb923c,#b91c1c)", "radial-gradient(circle at 30% 30%,#60a5fa,#1e3a8a)", "radial-gradient(circle at 30% 30%,#fff,#93c5fd)"], // огонь → синий огонь → белый огонь
+    "gold":     ["radial-gradient(circle at 30% 30%,#fde047,#b45309)", "radial-gradient(circle at 30% 30%,#fff7ae,#d97706)", "radial-gradient(circle at 30% 30%,#fff,#fbbf24)"],
+    "rainbow":  ["linear-gradient(45deg,#f87171,#fbbf24,#34d399,#60a5fa,#a78bfa,#f472b6)", "linear-gradient(45deg,#fff,#fbbf24,#f472b6,#a78bfa)", "linear-gradient(45deg,#fff,#e0f2fe,#fff,#fef08a)"],
+    "matrix":   ["radial-gradient(circle at 30% 30%,#16a34a,#000)", "radial-gradient(circle at 30% 30%,#4ade80,#052e16)", "radial-gradient(circle at 30% 30%,#d1fae5,#16a34a)"],
+    "divine":   ["radial-gradient(circle at 50% 30%,#fff,#e5e7eb)", "radial-gradient(circle at 50% 30%,#fff,#fef08a)", "radial-gradient(circle at 50% 30%,#fff,#fde047)"],
+    "newyear":  ["radial-gradient(circle at 35% 30%,rgba(255,255,255,.5),rgba(147,197,253,.3) 40%,rgba(59,130,246,.6))", "radial-gradient(circle at 35% 30%,rgba(255,255,255,.7),rgba(147,197,253,.5) 40%,rgba(59,130,246,.8))", "radial-gradient(circle at 35% 30%,rgba(255,255,255,.9),rgba(147,197,253,.7) 40%,rgba(59,130,246,1))"]
+  };
+
+  // Свечение для каждой стадии
+  const GLOW = [
+    "0 10px 40px rgba(124,58,237,.6)",
+    "0 0 25px rgba(251,191,36,.9), 0 0 50px rgba(251,191,36,.5)",
+    "0 0 40px rgba(251,191,36,1), 0 0 80px rgba(244,114,182,.8), 0 0 120px rgba(56,189,248,.6)"
+  ];
+
+  let lastStage = -1;
+  let lastSkin = null;
+
+  function applyEvolution() {
+    const btn = document.getElementById("tapButton") || document.getElementById("tapBtn");
+    if (!btn) return;
+    const skin = state.skin || "default";
+    const stage = getStage();
+    const colors = EVOLUTION[skin] || EVOLUTION["default"];
+    btn.style.background = colors[stage];
+    btn.style.boxShadow = GLOW[stage];
+    // Текст внутри кнопки (если есть)
+    const emoji = ["🔥","❄️","⚡","👑","🌟","💠","✨","🎄"][Math.min(stage,7)] || "";
+    if (stage !== lastStage || skin !== lastSkin) {
+      lastStage = stage;
+      lastSkin = skin;
+      if (stage > 0) {
+        showToast(`🎨 Скин эволюционировал: ${STAGE_NAMES[stage]} (${skin})!`, 3500);
+      }
+      if (typeof forceSave === "function") forceSave();
+    }
+  }
+
+  // Кнопка в "Ещё"
+  function addEvolutionButton() {
+    const panelMore = document.getElementById("panel-more") || document.querySelector('[data-panel="more"]');
+    if (!panelMore) return;
+    if (document.getElementById("evolutionBtnWrap")) return;
+
+    const wrap = document.createElement("div");
+    wrap.id = "evolutionBtnWrap";
+    wrap.className = "roulette";
+    wrap.style.cssText = "padding:14px;border-radius:14px;border:2px solid #f472b6;background:rgba(244,114,182,.1);text-align:center;margin-bottom:10px;";
+    wrap.innerHTML = `
+      <h3 style="margin-bottom:8px;font-size:14px;">🎨 Эволюция скина</h3>
+      <p id="evolutionInfo" style="font-size:12px;opacity:.8;margin-bottom:8px;">Загрузка...</p>
+      <button id="evolutionShowBtn" style="padding:10px 20px;border-radius:10px;border:none;background:#f472b6;color:#000;font-weight:800;font-size:14px;cursor:pointer;">Показать стадию</button>
+    `;
+    panelMore.appendChild(wrap);
+
+    document.getElementById("evolutionShowBtn").onclick = () => {
+      const st = getStage();
+      const taps = state.totalTaps || 0;
+      const next = st < 2 ? [100, 1000][st] : null;
+      let txt = `Текущая: ${STAGE_NAMES[st]} (${taps} тапов).`;
+      if (next) txt += ` До след.: ${next - taps} тапов.`;
+      else txt += " Максимум!";
+      showToast(txt, 4000);
+      updateEvolutionInfo();
+    };
+
+    updateEvolutionInfo();
+  }
+
+  function updateEvolutionInfo() {
+    const info = document.getElementById("evolutionInfo");
+    if (!info) return;
+    const st = getStage();
+    const taps = state.totalTaps || 0;
+    const next = st < 2 ? [100, 1000][st] : null;
+    if (next) {
+      const pct = Math.min(100, Math.round(((taps - (st===0?0:100)) / (next - (st===0?0:100))) * 100));
+      info.textContent = `${STAGE_NAMES[st]} — ${taps} тапов (до след.: ${pct}%)`;
+    } else {
+      info.textContent = `${STAGE_NAMES[st]} — ${taps} тапов. МАКСИМУМ!`;
+    }
+  }
+
+  // Инициализация
+  setTimeout(addEvolutionButton, 1500);
+  setTimeout(applyEvolution, 2000);
+  setInterval(() => { addEvolutionButton(); applyEvolution(); updateEvolutionInfo(); }, 2000);
+})();
 </script>
 </body>
 </html>
