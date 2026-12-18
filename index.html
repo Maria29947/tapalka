@@ -4753,6 +4753,60 @@ document.addEventListener('click', (e) => {
 }, true);
 
 console.log('✅ v19.5: кнопки политики жёстко перехвачены → всегда 2026, 13 пунктов, реальная почта');
+// ============================================================
+// v19.6 — НОВОГОДНИЙ ПОДАРОК С ОТСЧЁТОМ (шарик 🎄)
+// ============================================================
+
+window.ensureNewYearBall = function() {
+  const tapArea = document.getElementById('tapArea');
+  if (!tapArea) return;
+  if (document.getElementById('nyBall')) return;
+
+  // Показываем шарик только если до НГ < 30 дней или после 1 декабря
+  const now = new Date();
+  const ny = new Date(now.getFullYear() + 1, 0, 1);
+  const diff = ny - now;
+  const days = Math.floor(diff / 86400000);
+  if (days > 30) return;
+
+  const ball = document.createElement('div');
+  ball.id = 'nyBall';
+  ball.style.cssText = `
+    position:absolute; top:12px; left:50%; transform:translateX(-50%);
+    background:linear-gradient(135deg,#dc2626,#16a34a);
+    color:#fff; padding:8px 16px; border-radius:20px;
+    font-size:13px; font-weight:700; cursor:pointer;
+    border:2px solid #fbbf24; z-index:25;
+    box-shadow:0 0 20px rgba(251,191,36,0.6);
+    animation:nyPulse 1.5s ease-in-out infinite;
+    display:flex; align-items:center; gap:6px;
+  `;
+  ball.innerHTML = `<span style="font-size:18px;">🎄</span> <span id="nyCountdown">${days}д</span>`;
+  ball.onclick = () => (typeof openNewYearModal === 'function' ? openNewYearModal() : openGiftModal());
+  tapArea.appendChild(ball);
+
+  if (!document.getElementById('nyPulseStyle')) {
+    const style = document.createElement('style');
+    style.id = 'nyPulseStyle';
+    style.textContent = `@keyframes nyPulse { 0%,100%{transform:translateX(-50%) scale(1);} 50%{transform:translateX(-50%) scale(1.06);} }`;
+    document.head.appendChild(style);
+  }
+
+  // Обновление отсчёта каждые 60 сек
+  setInterval(() => {
+    const el = document.getElementById('nyCountdown');
+    if (!el) return;
+    const now2 = new Date();
+    const ny2 = new Date(now2.getFullYear() + 1, 0, 1);
+    const d = Math.floor((ny2 - now2) / 86400000);
+    const h = Math.floor(((ny2 - now2) % 86400000) / 3600000);
+    el.textContent = `${d}д ${h}ч`;
+  }, 60000);
+};
+
+setTimeout(() => {
+  if (typeof ensureNewYearBall === 'function') ensureNewYearBall();
+}, 3000);
 </script>
 </body>
 </html>
