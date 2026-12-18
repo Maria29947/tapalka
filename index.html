@@ -4479,6 +4479,475 @@ document.addEventListener('click', (e) => {
   setTimeout(applyEvolution, 2000);
   setInterval(() => { addEvolutionButton(); applyEvolution(); updateEvolutionInfo(); }, 2000);
 })();
+  // ============================================================
+// ПАТЧ v18.18: ПЕРЕЛИВАНИЕ КНОПКИ (анимация для всех стадий)
+// ============================================================
+(function addShimmerPatch() {
+  if (!document.getElementById("shimmerStyle")) {
+    const st = document.createElement("style");
+    st.id = "shimmerStyle";
+    st.textContent = `
+      #tapButton, #tapBtn {
+        background-size: 200% 200% !important;
+        animation: shimmerTap 3s ease-in-out infinite !important;
+      }
+      @keyframes shimmerTap {
+        0%   { background-position: 0% 50%; }
+        50%  { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+      }
+    `;
+    document.head.appendChild(st);
+  }
+})();
+  // ============================================================
+// ПАТЧ v18.19: МИШЕНЬ + АДАПТИВНАЯ СЛОЖНОСТЬ + ПАМЯТЬ КНОПКИ
+// ============================================================
+(function addThreeFixes() {
+  if (typeof state !== "object" || !state) return;
+
+  // ---------- 1. ЗОЛОТАЯ МИШЕНЬ ----------
+  function spawnGoldenTarget() {
+    if (document.getElementById("goldenTarget")) return;
+    const target = document.createElement("div");
+    target.id = "goldenTarget";
+    target.textContent = "🎯";
+    target.style.cssText = `
+      position:fixed;
+      left:${10 + Math.random() * (window.innerWidth - 80)}px;
+      top:${100 + Math.random() * (window.innerHeight - 200)}px;
+      font-size:56px;
+      cursor:pointer;
+      z-index:95;
+      filter:drop-shadow(0 0 15px #fbbf24);
+      animation:goldenPulse .6s ease-in-out infinite alternate;
+    `;
+    document.body.appendChild(target);
+    target.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      state.activeBuffs = state.activeBuffs || [];
+      state.activeBuffs.push({ type: "tap_x10", label: "x10 ТАП (мишень)", until: Date.now() + 30000 });
+      showToast("🎯 Золотая мишень! ×10 к тапу на 30 сек!", 3500);
+      playSound("chest");
+      vibrate([50,50,50]);
+      target.remove();
+      if (typeof forceSave === "function") forceSave();
+    });
+    setTimeout(() => { if (target.parentNode) target.remove(); }, 3000);
+  }
+  if (!document.getElementById("goldenStyle")) {
+    const st = document.createElement("style");
+    st.id = "goldenStyle";
+    st.textContent = `@keyframes goldenPulse { 0%{transform:scale(1);} 100%{transform:scale(1.2);} }`;
+    document.head.appendChild(st);
+  }
+  // Спавним раз в ~90 сек (если не во время боя с боссом)
+  setInterval(() => {
+    if (document.getElementById("bossFight")?.classList.contains("hidden") !== false) {
+      if (Math.random() < 0.4) spawnGoldenTarget();
+    }
+  }, 45000);
+
+  // ---------- 2. АДАПТИВНАЯ СЛОЖНОСТЬ ----------
+  let tapStreakStart = Date.now();
+  let lastTapCheck = Date.now();
+  if (!state.adaptiveMult) state.adaptiveMult = 1;
+
+  function updateAdaptive() {
+    const now = Date.now();
+    const idle = now - lastTapCheck;
+    if (idle > 15000) {
+      // отдых — сбрасываем
+      if (state.adaptiveMult !== 1) {
+        state.adaptiveMult = 1;
+        showToast("🧘 Баланс восстановлен (×1)", 2500);
+      }
+      tapStreakStart = now;
+    } else {
+      const sessionMin = (now - tapStreakStart) / 60000;
+      let newMult = 1;
+      if (sessionMin >= 3) newMult = 2;
+      else if (sessionMin >= 2) newMult = 1.5;
+      else if (sessionMin >= 1) newMult = 1.25;
+      if (newMult !== state.adaptiveMult) {
+        state.adaptiveMult = newMult;
+        showToast(`📈 Адаптивная сложность: ×${newMult} (тапы сильнее, но...)...`, 3000);
+      }
+    }
+  }
+  document.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("#tapButton, #tapBtn")) lastTapCheck = Date.now();
+  }, true);
+  setInterval(updateAdaptive, 5000);
+
+  // ---------- 3. ПАМЯТЬ КНОПКИ (пульсация в такт тапам) ----------
+  let lastTapTime = 0;
+  let tapInterval = 600;
+  let pulseTimer = null;
+  function pulseTapButton() {
+    const btn = document.getElementById("tapButton") || document.getElementById("tapBtn");
+    if (!btn) return;
+    btn.style.transition = "transform 0.15s ease";
+    btn.style.transform = "scale(1.05)";
+    setTimeout(() => { btn.style.transform = ""; }, 150);
+  }
+  document.addEventListener("pointerdown", (e) => {
+    if (!e.target.closest("#tapButton, #tapBtn")) return;
+    const now = Date.now();
+    tapInterval = now - lastTapTime;
+    lastTapTime = now;
+    pulseTapButton();
+  }, true);
+  // Если тапаешь быстро (интервал < 800 мс) — кнопка начинает пульсировать сама
+  setInterval(() => {
+    const now = Date.now();
+    if (now - lastTapTime < 800 && lastTapTime > 0) {
+      pulseTapButton();
+    }
+  }, 400);
+
+  // ---------- 4. Применение адаптивной сложности к тапу ----------
+  // Перехватываем handleTap через обёртку (если функция глобальная)
+  // Проще: показываем множитель в тосте, но реально влияет через state.adaptiveMult
+  // Если хочешь, чтобы множитель влиял на очки — нужно встроить в handleTap.
+  // Пока: только уведомление + отображение.
+})();
+  // ============================================================
+// ПАТЧ v18.20: АДАПТИВНАЯ СЛОЖНОСТЬ — ВЛИЯЕТ НА ОЧКИ
+// ============================================================
+(function addAdaptiveMultToTap() {
+  if (typeof state !== "object" || !state) return;
+  if (!state.adaptiveMult) state.adaptiveMult = 1;
+
+  // Обёртка handleTap: если это глобальная функция — переопределим
+  const origHandleTap = window.handleTap;
+  if (typeof origHandleTap === "function") {
+    window.handleTap = function(e) {
+      // Применяем множитель до вызова оригинала
+      if (state.adaptiveMult && state.adaptiveMult !== 1) {
+        const mult = state.adaptiveMult;
+        // Временно усиливаем perTap
+        const origPerTap = state.perTap;
+        state.perTap = Math.round(state.perTap * mult);
+        try { origHandleTap.call(this, e); }
+        finally { state.perTap = origPerTap; }
+      } else {
+        origHandleTap.call(this, e);
+      }
+    };
+  }
+
+  // Показать текущий множитель в шапке (под "за тап")
+  function showAdaptiveBadge() {
+    const perTapEl = document.getElementById("perTap");
+    if (!perTapEl) return;
+    if (!document.getElementById("adaptiveBadge")) {
+      const b = document.createElement("span");
+      b.id = "adaptiveBadge";
+      b.style.cssText = "margin-left:6px;padding:2px 6px;border-radius:8px;background:rgba(251,191,36,.2);color:#fbbf24;font-size:11px;font-weight:700;";
+      b.textContent = "";
+      perTapEl.appendChild(b);
+    }
+    const b = document.getElementById("adaptiveBadge");
+    if (state.adaptiveMult > 1) {
+      b.textContent = `📈 ×${state.adaptiveMult}`;
+      b.style.display = "inline-block";
+    } else {
+      b.style.display = "none";
+    }
+  }
+  setInterval(showAdaptiveBadge, 2000);
+})();
+  // ============================================================
+// ПАТЧ v18.21: КЛАНЫ / КООП / ТУРНИР / ЕЖЕДНЕВНЫЙ БОСС
+// ============================================================
+(function addPvPModals() {
+  if (typeof state !== "object" || !state) return;
+
+  // ---------- Общая функция модалки ----------
+  function openModal(id, title, html) {
+    let m = document.getElementById(id);
+    if (!m) {
+      m = document.createElement("div");
+      m.id = id;
+      m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:400;display:flex;align-items:center;justify-content:center;padding:20px;";
+      document.body.appendChild(m);
+    }
+    m.innerHTML = `
+      <div style="background:#1e1b4b;border-radius:16px;border:2px solid #4f46e5;padding:20px;max-width:360px;width:100%;max-height:85vh;overflow-y:auto;color:#fff;">
+        <h3 style="margin-bottom:12px;font-size:17px;color:#a78bfa;">${title}</h3>
+        <div id="${id}Content">${html}</div>
+        <button id="${id}Close" style="width:100%;padding:12px;border-radius:10px;border:none;background:#a78bfa;color:#000;font-weight:800;font-size:14px;cursor:pointer;margin-top:12px;">Закрыть</button>
+      </div>
+    `;
+    m.style.display = "flex";
+    m.querySelector(`#${id}Close`).onclick = () => m.style.display = "none";
+    m.onclick = (e) => { if (e.target === m) m.style.display = "none"; };
+    return m;
+  }
+
+  // ---------- КНОПКИ В "ЕЩЁ" ----------
+  function addPvPButtons() {
+    const panelMore = document.getElementById("panel-more") || document.querySelector('[data-panel="more"]');
+    if (!panelMore) return;
+    if (document.getElementById("pvpBlockWrap")) return;
+
+    const wrap = document.createElement("div");
+    wrap.id = "pvpBlockWrap";
+    wrap.className = "roulette";
+    wrap.style.cssText = "padding:14px;border-radius:14px;border:2px solid #38bdf8;background:rgba(56,189,248,.1);text-align:center;margin-bottom:10px;";
+    wrap.innerHTML = `
+      <h3 style="margin-bottom:8px;font-size:14px;">⚔️ PvP / Социальное</h3>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <button id="btnClans" style="padding:10px;border-radius:10px;border:none;background:#38bdf8;color:#000;font-weight:800;font-size:13px;cursor:pointer;">🏰 Кланы</button>
+        <button id="btnCoop" style="padding:10px;border-radius:10px;border:none;background:#34d399;color:#000;font-weight:800;font-size:13px;cursor:pointer;">🤝 Кооп-режим</button>
+        <button id="btnTournament" style="padding:10px;border-radius:10px;border:none;background:#f472b6;color:#fff;font-weight:800;font-size:13px;cursor:pointer;">🏆 Турнирная сетка</button>
+        <button id="btnDailyBoss" style="padding:10px;border-radius:10px;border:none;background:#f87171;color:#fff;font-weight:800;font-size:13px;cursor:pointer;">👹 Ежедневный босс</button>
+      </div>
+    `;
+    panelMore.appendChild(wrap);
+
+    // Кланы
+    document.getElementById("btnClans").onclick = () => {
+      const myCode = state.name ? encodeURIComponent(JSON.stringify({ n: state.name, s: Math.floor(state.score), t: state.totalTaps })) : "";
+      const html = `
+        <p style="font-size:12px;opacity:.8;margin-bottom:8px;">Введи код клана (например, FIRE) — сумма очков всех участников.</p>
+        <input id="clanCodeInput" placeholder="Код клана (FIRE)" style="width:100%;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;margin-bottom:8px;font-size:14px;">
+        <button id="clanJoinBtn" style="width:100%;padding:10px;border-radius:8px;border:none;background:#38bdf8;color:#000;font-weight:800;margin-bottom:8px;cursor:pointer;">Войти в клан</button>
+        <div id="clanResult" style="font-size:13px;min-height:20px;"></div>
+        <p style="font-size:11px;opacity:.6;margin-top:8px;">Мой код для клана:</p>
+        <div style="font-family:monospace;font-size:10px;background:#0f172a;padding:6px;border-radius:8px;word-break:break-all;margin-bottom:6px;">${myCode}</div>
+      `;
+      openModal("clanModal", "🏰 Кланы", html);
+      document.getElementById("clanJoinBtn").onclick = () => {
+        const code = (document.getElementById("clanCodeInput").value || "").trim().toUpperCase();
+        if (!code) return;
+        const res = document.getElementById("clanResult");
+        res.textContent = `✅ Ты в клане "${code}". Твой вклад: ${Math.floor(state.score)} очков.`;
+        state.clan = code;
+        if (typeof scheduleSave === "function") scheduleSave();
+      };
+    };
+
+    // Кооп
+    document.getElementById("btnCoop").onclick = () => {
+      const html = `
+        <p style="font-size:12px;opacity:.8;margin-bottom:8px;">Два игрока по очереди тапают 30 сек. Кто больше — тот победил.</p>
+        <input id="coopName" placeholder="Имя второго игрока" style="width:100%;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;margin-bottom:8px;font-size:14px;">
+        <button id="coopStartBtn" style="width:100%;padding:10px;border-radius:8px;border:none;background:#34d399;color:#000;font-weight:800;cursor:pointer;">Начать забег (30 сек)</button>
+        <div id="coopResult" style="font-size:13px;min-height:20px;margin-top:8px;"></div>
+      `;
+      openModal("coopModal", "🤝 Кооп-режим", html);
+      document.getElementById("coopStartBtn").onclick = () => {
+        const name2 = (document.getElementById("coopName").value || "").trim() || "Игрок 2";
+        const res = document.getElementById("coopResult");
+        let score1 = 0, score2 = 0, phase = 1;
+        res.textContent = "Игрок 1 тапает 30 сек...";
+        let timeLeft = 30;
+        const timer = setInterval(() => {
+          timeLeft--;
+          res.textContent = `${phase === 1 ? "Игрок 1" : name2}: ${timeLeft} сек`;
+          if (timeLeft <= 0) {
+            if (phase === 1) {
+              score1 = Math.floor(state.score);
+              phase = 2;
+              timeLeft = 30;
+              res.textContent = `Игрок 1: ${score1} очков. Теперь ${name2} тапает 30 сек...`;
+            } else {
+              score2 = Math.floor(state.score);
+              clearInterval(timer);
+              res.textContent = `🏆 Итог: Игрок 1 — ${score1}, ${name2} — ${score2}. Победитель: ${score1 > score2 ? "Игрок 1" : score2 > score1 ? name2 : "Ничья"}!`;
+            }
+          }
+        }, 1000);
+      };
+    };
+
+    // Турнир
+    document.getElementById("btnTournament").onclick = () => {
+      const html = `
+        <p style="font-size:12px;opacity:.8;margin-bottom:8px;">Введи коды результатов друзей (через запятую) — построим сетку.</p>
+        <textarea id="tourInput" placeholder="Код1, Код2, Код3, Код4" style="width:100%;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;margin-bottom:8px;font-size:12px;min-height:80px;"></textarea>
+        <button id="tourBuildBtn" style="width:100%;padding:10px;border-radius:8px;border:none;background:#f472b6;color:#fff;font-weight:800;cursor:pointer;">Построить сетку</button>
+        <div id="tourResult" style="font-size:13px;min-height:20px;margin-top:8px;white-space:pre-line;"></div>
+      `;
+      openModal("tournamentModal", "🏆 Турнирная сетка", html);
+      document.getElementById("tourBuildBtn").onclick = () => {
+        const raw = (document.getElementById("tourInput").value || "").split(",").map(s => s.trim()).filter(Boolean);
+        const players = [];
+        raw.forEach(code => {
+          try {
+            const d = JSON.parse(decodeURIComponent(code));
+            if (d.n && d.s !== undefined) players.push({ name: d.n, score: d.s });
+          } catch(e) {}
+        });
+        if (players.length < 2) { document.getElementById("tourResult").textContent = "Нужно минимум 2 валидных кода."; return; }
+        players.sort((a,b)=>b.score-a.score);
+        let out = "🏆 Топ игроков:\n";
+        players.forEach((p,i) => out += `${i+1}. ${p.name} — ${p.score}\n`);
+        document.getElementById("tourResult").textContent = out;
+      };
+    };
+
+    // Ежедневный босс
+    document.getElementById("btnDailyBoss").onclick = () => {
+      const today = new Date().toDateString();
+      const seed = today.split("").reduce((a,c)=>a+c.charCodeAt(0),0);
+      const bossNames = ["Тень", "Кристальный голем", "Огненный демон", "Ледяной титан", "Лесной дух"];
+      const bossName = bossNames[seed % bossNames.length];
+      const bossHp = 100000 + (seed % 1000) * 1000;
+      const html = `
+        <p style="font-size:12px;opacity:.8;margin-bottom:8px;">Ежедневный босс (генерация по дате). Соревнуйся с друзьями, кто нанесёт больше урона.</p>
+        <div style="font-size:15px;font-weight:800;color:#f87171;margin-bottom:6px;">👹 ${bossName}</div>
+        <div style="font-size:12px;opacity:.7;margin-bottom:10px;">HP: ${bossHp}</div>
+        <p style="font-size:12px;opacity:.7;">Твой урон: ${Math.floor(state.score)}</p>
+        <p style="font-size:12px;opacity:.7;margin-top:8px;">Сегодня: ${today}</p>
+      `;
+      openModal("dailyBossModal", "👹 Ежедневный босс", html);
+    };
+  }
+
+  setTimeout(addPvPButtons, 1500);
+  setInterval(addPvPButtons, 3000);
+})();
+  // ============================================================
+// ПАТЧ v18.22: ДУЭЛЬ НА 60 СЕКУНД (кто больше натапает)
+// ============================================================
+(function addTimedDuelPatch() {
+  if (typeof state !== "object" || !state) return;
+
+  // ---------- Кнопка в "Ещё" ----------
+  function addDuelButton() {
+    const panelMore = document.getElementById("panel-more") || document.querySelector('[data-panel="more"]');
+    if (!panelMore) return;
+    if (document.getElementById("duelTimerBtn")) return;
+
+    const wrap = document.createElement("div");
+    wrap.className = "roulette";
+    wrap.style.cssText = "padding:14px;border-radius:14px;border:2px solid #f87171;background:rgba(248,113,113,.1);text-align:center;margin-bottom:10px;";
+    wrap.innerHTML = `
+      <h3 style="margin-bottom:8px;font-size:14px;">⚔️ Дуэль на 60 секунд</h3>
+      <p style="font-size:11px;opacity:.7;margin-bottom:8px;">Кто больше натапает за минуту</p>
+      <button id="duelTimerBtn" style="padding:10px 20px;border-radius:10px;border:none;background:#f87171;color:#fff;font-weight:800;font-size:14px;cursor:pointer;">Начать дуэль</button>
+    `;
+    panelMore.appendChild(wrap);
+
+    document.getElementById("duelTimerBtn").onclick = openDuelModal;
+  }
+
+  // ---------- Модалка дуэли ----------
+  function openDuelModal() {
+    let m = document.getElementById("duelModal");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "duelModal";
+      m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;";
+      document.body.appendChild(m);
+    }
+    m.innerHTML = `
+      <div style="background:#1e1b4b;border-radius:16px;border:2px solid #f87171;padding:20px;max-width:380px;width:100%;max-height:85vh;overflow-y:auto;color:#fff;">
+        <h3 style="margin-bottom:12px;font-size:18px;color:#f87171;">⚔️ Дуэль на 60 сек</h3>
+        <p style="font-size:12px;opacity:.8;margin-bottom:10px;">Введи код друга (или свой, чтобы начать первым):</p>
+        <input id="duelCodeInput" placeholder="Код друга..." style="width:100%;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;margin-bottom:8px;font-size:13px;">
+        <button id="duelStartBtn" style="width:100%;padding:12px;border-radius:10px;border:none;background:#f87171;color:#fff;font-weight:800;font-size:14px;cursor:pointer;margin-bottom:8px;">🎯 Начать забег (60 сек)</button>
+        <div id="duelStatus" style="font-size:13px;min-height:22px;color:#fbbf24;margin-bottom:8px;"></div>
+        <div id="duelTimer" style="font-size:32px;font-weight:900;color:#34d399;text-align:center;margin-bottom:8px;"></div>
+        <button id="duelTapBtn" style="width:100%;padding:20px;border-radius:50%;border:none;background:radial-gradient(circle at 30% 30%,#f87171,#b91c1c);color:#fff;font-size:22px;font-weight:900;cursor:pointer;display:none;margin-bottom:10px;">ТАП!</button>
+        <div id="duelResult" style="font-size:14px;font-weight:700;text-align:center;min-height:22px;color:#34d399;"></div>
+        <button id="duelCloseBtn" style="width:100%;padding:12px;border-radius:10px;border:none;background:#a78bfa;color:#000;font-weight:800;font-size:14px;cursor:pointer;margin-top:10px;">Закрыть</button>
+      </div>
+    `;
+    m.style.display = "flex";
+    m.querySelector("#duelCloseBtn").onclick = () => m.style.display = "none";
+    m.onclick = (e) => { if (e.target === m) m.style.display = "none"; };
+
+    const startBtn = document.getElementById("duelStartBtn");
+    const tapBtn = document.getElementById("duelTapBtn");
+    const timerEl = document.getElementById("duelTimer");
+    const statusEl = document.getElementById("duelStatus");
+    const resultEl = document.getElementById("duelResult");
+    const codeInput = document.getElementById("duelCodeInput");
+
+    let duelActive = false;
+    let duelTaps = 0;
+    let duelTimeLeft = 60;
+    let duelInterval = null;
+    let opponentScore = null;
+    let opponentName = "Друг";
+
+    startBtn.onclick = () => {
+      if (duelActive) return;
+      // Проверяем, введён ли код друга
+      const raw = (codeInput.value || "").trim();
+      if (raw) {
+        try {
+          const d = JSON.parse(decodeURIComponent(raw));
+          if (d.s !== undefined) {
+            opponentScore = d.s;
+            opponentName = d.n || "Друг";
+            statusEl.textContent = `Соперник: ${opponentName} (${opponentScore} очков). Начинаем!`;
+          }
+        } catch(e) { statusEl.textContent = "Код друга не распознан — играем без него."; }
+      } else {
+        statusEl.textContent = "Играем без кода друга (потом отправишь свой код).";
+      }
+      duelActive = true;
+      duelTaps = 0;
+      duelTimeLeft = 60;
+      startBtn.style.display = "none";
+      tapBtn.style.display = "block";
+      timerEl.textContent = "60";
+      resultEl.textContent = "";
+      duelInterval = setInterval(() => {
+        duelTimeLeft--;
+        timerEl.textContent = duelTimeLeft;
+        if (duelTimeLeft <= 0) {
+          clearInterval(duelInterval);
+          duelActive = false;
+          tapBtn.style.display = "none";
+          startBtn.style.display = "block";
+          startBtn.textContent = "🔄 Повторить";
+          finishDuel();
+        }
+      }, 1000);
+    };
+
+    tapBtn.onpointerdown = (e) => {
+      e.preventDefault();
+      if (!duelActive) return;
+      duelTaps++;
+      if (navigator.vibrate) navigator.vibrate(5);
+      timerEl.textContent = `${duelTaps} тапов / ${duelTimeLeft} сек`;
+    };
+
+    function finishDuel() {
+      const myCode = encodeURIComponent(JSON.stringify({ n: state.name || "Игрок", s: duelTaps, t: duelTaps }));
+      let txt = `🏁 Результат: ${duelTaps} тапов.\n`;
+      if (opponentScore !== null) {
+        if (duelTaps > opponentScore) txt += `🏆 Ты победил! ${duelTaps} vs ${opponentScore}`;
+        else if (duelTaps < opponentScore) txt += `😢 Ты проиграл: ${duelTaps} vs ${opponentScore}`;
+        else txt += `🤝 Ничья: ${duelTaps} vs ${opponentScore}`;
+      } else {
+        txt += `Отправь свой код другу, чтобы он сыграл:`;
+      }
+      resultEl.textContent = txt;
+      const codeEl = document.createElement("div");
+      codeEl.style.cssText = "font-family:monospace;font-size:10px;background:#0f172a;padding:6px;border-radius:8px;word-break:break-all;margin-top:8px;color:#fbbf24;";
+      codeEl.textContent = myCode;
+      resultEl.appendChild(codeEl);
+      const copyBtn = document.createElement("button");
+      copyBtn.textContent = "📋 Копировать код";
+      copyBtn.style.cssText = "width:100%;padding:8px;border-radius:8px;border:none;background:#34d399;color:#000;font-weight:800;font-size:13px;cursor:pointer;margin-top:8px;";
+      copyBtn.onclick = () => {
+        navigator.clipboard?.writeText(myCode).then(()=>showToast("📋 Скопировано!")).catch(()=>showToast("Ошибка копирования"));
+      };
+      resultEl.appendChild(copyBtn);
+    }
+  }
+
+  setTimeout(addDuelButton, 1500);
+  setInterval(addDuelButton, 3000);
+})();
 </script>
 </body>
 </html>
