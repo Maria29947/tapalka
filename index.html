@@ -4354,6 +4354,337 @@ document.addEventListener('visibilitychange', () => {
     }, 500);
   }
 });
+  // ============================================================
+// ПАТЧ v19.2 — РЕДКИЕ СОБЫТИЯ (чтобы не бесили)
+// ============================================================
+
+// ---------- КУЛДАУНЫ (в миллисекундах) ----------
+const COOLDOWNS = {
+  chest: 5 * 60 * 1000,       // 5 минут
+  fish: 4 * 60 * 1000,        // 4 минуты
+  meteor: 4 * 60 * 1000,      // 4 минуты
+  golden: 3 * 60 * 1000,      // 3 минуты
+  fake: 5 * 60 * 1000,        // 5 минут
+  weather: 10 * 60 * 1000,    // 10 минут
+  gift: 10 * 60 * 1000        // 10 минут (если где-то всплывал)
+};
+
+let lastSpawnTimes = {
+  chest: 0,
+  fish: 0,
+  meteor: 0,
+  golden: 0,
+  fake: 0,
+  weather: 0,
+  gift: 0
+};
+
+function canSpawn(type) {
+  const now = Date.now();
+  const cd = COOLDOWNS[type] || 60000;
+  if (now - (lastSpawnTimes[type] || 0) < cd) return false;
+  lastSpawnTimes[type] = now;
+  return true;
+}
+
+// ---------- ПЕРЕОПРЕДЕЛЯЕМ СПАВНЫ (с кулдауном) ----------
+// Сундук
+const _origSpawnChest = window.spawnChest;
+window.spawnChest = function() {
+  if (!canSpawn('chest')) return;
+  // Шанс 20% — даже если кулдаун прошёл, не всегда спавним
+  if (Math.random() > 0.2) return;
+  if (typeof _origSpawnChest === 'function') _origSpawnChest.call(this);
+};
+
+// Рыбка
+const _origSpawnFish = window.spawnFish;
+window.spawnFish = function() {
+  if (!canSpawn('fish')) return;
+  if (Math.random() > 0.4) return;
+  if (typeof _origSpawnFish === 'function') _origSpawnFish.call(this);
+};
+
+// Метеорит
+const _origSpawnMeteor = window.spawnMeteor;
+window.spawnMeteor = function() {
+  if (!canSpawn('meteor')) return;
+  if (Math.random() > 0.35) return;
+  if (typeof _origSpawnMeteor === 'function') _origSpawnMeteor.call(this);
+};
+
+// Золотая мишень
+const _origSpawnGolden = window.spawnGoldenTarget;
+window.spawnGoldenTarget = function() {
+  if (!canSpawn('golden')) return;
+  if (Math.random() > 0.35) return;
+  if (typeof _origSpawnGolden === 'function') _origSpawnGolden.call(this);
+};
+
+// Фейк-кнопка
+const _origSpawnFake = window.spawnFakeButton;
+window.spawnFakeButton = function() {
+  if (!canSpawn('fake')) return;
+  if (Math.random() > 0.25) return;
+  if (typeof _origSpawnFake === 'function') _origSpawnFake.call(this);
+};
+
+// ---------- УБИРАЕМ ВСПЛЫВАЮЩИЙ ПОДАРОК С ЭКРАНА ----------
+// Если где-то спавнится "gift" на tapArea — отключаем
+window.spawnGiftOnScreen = function() { /* отключено */ };
+
+// ---------- ПЕРЕЗАПУСК ТАЙМЕРОВ С РЕДКИМИ ИНТЕРВАЛАМИ ----------
+setTimeout(() => {
+  // Останавливаем старые таймеры
+  ['goldenTimer', 'meteorTimer', 'fishTimer', 'fakeTimer', 'weatherTimer'].forEach(name => {
+    try { if (window[name]) { clearInterval(window[name]); window[name] = null; } } catch (e) {}
+  });
+
+  // Золотая мишень — проверка раз в 3 минуты
+  window.goldenTimer = setInterval(() => {
+    if (state.goldenTargetActive) return;
+    if (canSpawn('golden')) {
+      if (typeof spawnGoldenTarget === 'function') spawnGoldenTarget();
+    }
+  }, COOLDOWNS.golden);
+
+  // Метеорит — раз в 4 минуты
+  window.meteorTimer = setInterval(() => {
+    if (canSpawn('meteor')) {
+      if (typeof spawnMeteor === 'function') spawnMeteor();
+    }
+  }, COOLDOWNS.meteor);
+
+  // Рыбка — раз в 4 минуты
+  window.fishTimer = setInterval(() => {
+    if (canSpawn('fish')) {
+      if (typeof spawnFish === 'function') spawnFish();
+    }
+  }, COOLDOWNS.fish);
+
+  // Фейк-кнопка — раз в 5 минут
+  window.fakeTimer = setInterval(() => {
+    if (canSpawn('fake')) {
+      if (typeof spawnFakeButton === 'function') spawnFakeButton();
+    }
+  }, COOLDOWNS.fake);
+
+  // Погода — раз в 10 минут
+  window.weatherTimer = setInterval(() => {
+    if (!canSpawn('weather')) return;
+    const types = ['clear', 'rain', 'storm', 'snow'];
+    state.weather = types[Math.floor(Math.random() * types.length)];
+    state.weatherTs = Date.now();
+    if (typeof spawnWeatherParticles === 'function') spawnWeatherParticles();
+  }, COOLDOWNS.weather);
+
+  console.log('✅ v19.2: события теперь редкие (сундук 5 мин, рыбка 4, метеор 4, мишень 3, фейк 5, погода 10)');
+}, 2500);
+
+// ---------- УБИРАЕМ ВСПЛЫВАЮЩИЕ ПОДАРКИ (если они есть в DOM) ----------
+// Каждые 5 секунд проверяем и удаляем лишние подарочные элементы
+setInterval(() => {
+  document.querySelectorAll('[data-gift-popup], .gift-popup, .floating-gift').forEach(el => el.remove());
+}, 5000);
+  // ============================================================
+// ПАТЧ v19.3 — ПОЛИТИКА 19.12.2026, ПОДДЕРЖКА, КНОПКА «НАПИСАТЬ»
+// ============================================================
+
+// ---------- РЕАЛЬНАЯ ПОЧТА ПОДДЕРЖКИ ----------
+// ⚠️ Замени на свою почту, когда заведёшь!
+window.SUPPORT_EMAIL = 'tapalka.support@gmail.com';
+
+// ---------- ПОЛИТИКА (финальная, 19.12.2026) ----------
+window.PRIVACY_TEXT_RU = `
+<h3>1. Общие положения</h3>
+<p>Настоящая Политика конфиденциальности (далее — Политика) определяет порядок обработки и защиты персональных данных пользователей игры «Тапалка» (далее — Игра). Политика разработана в соответствии с Федеральным законом от 27.07.2006 № 152-ФЗ «О персональных данных» и требованиями Роскомнадзора РФ.</p>
+
+<h3>2. Оператор персональных данных</h3>
+<p>Оператор: разработчик игры «Тапалка» (Мария, Tapalka Project).<br>
+Контакт для обращений: <b>${'${SUPPORT_EMAIL}'}</b></p>
+
+<h3>3. Какие данные мы собираем</h3>
+<ul>
+<li><b>Email и пароль</b> — при регистрации (хранится в Firebase Authentication, пароль в зашифрованном виде).</li>
+<li><b>Игровой прогресс</b> — монеты, тапы, уровень, скины, темы, достижения, питомцы, настройки (localStorage + Firebase Realtime Database).</li>
+<li><b>Имя игрока и UID</b> — для таблицы лидеров, дуэлей, кланов.</li>
+<li><b>Коды дуэлей/кланов</b> — для совместной игры.</li>
+</ul>
+<p>Мы <b>не собираем</b>: геолокацию, список контактов, фото, микрофон, камеру, IMEI, рекламные идентификаторы (на текущий момент).</p>
+
+<h3>4. Цели обработки</h3>
+<ul>
+<li>Сохранение и синхронизация игрового прогресса между устройствами.</li>
+<li>Отображение таблицы лидеров, дуэлей, кланов.</li>
+<li>Восстановление доступа к аккаунту.</li>
+<li>Улучшение Игры и исправление ошибок.</li>
+</ul>
+
+<h3>5. Правовые основания</h3>
+<p>Обработка осуществляется на основании согласия пользователя (ст. 6 152-ФЗ), которое даётся при регистрации или начале использования Игры.</p>
+
+<h3>6. Где хранятся данные</h3>
+<ul>
+<li><b>Локально</b> — в браузере/устройстве (localStorage, ключ <code>tapgame_v19</code>).</li>
+<li><b>В облаке</b> — Firebase Realtime Database (проект <code>tapalka-ultra</code>, Google LLC). Серверы могут находиться за пределами РФ; передача осуществляется по HTTPS.</li>
+</ul>
+
+<h3>7. Firebase и сторонние сервисы</h3>
+<p>Игра использует Firebase Authentication и Firebase Realtime Database. В будущих версиях (Google Play) возможны Google Play Billing (покупки) и AdMob (реклама) — с собственными политиками Google. Пользователь уведомляется об изменениях в Игре.</p>
+
+<h3>8. Права субъекта персональных данных (152-ФЗ)</h3>
+<ul>
+<li>Получить информацию об обработке своих данных.</li>
+<li>Требовать уточнения, блокирования или уничтожения данных.</li>
+<li>Отозвать согласие на обработку.</li>
+<li>Обжаловать действия оператора в Роскомнадзоре или в суде.</li>
+</ul>
+<p>Для реализации прав напишите на <b>${'${SUPPORT_EMAIL}'}</b>. Срок ответа — до 10 рабочих дней.</p>
+
+<h3>9. Удаление аккаунта и данных</h3>
+<p>Через «Настройки» → «Удалить аккаунт» или по запросу на почту <b>${'${SUPPORT_EMAIL}'}</b>. Данные удаляются в течение 30 дней. Неактивные аккаунты (без входа 30+ дней) могут удаляться автоматически.</p>
+
+<h3>10. Дети</h3>
+<p>Игра не направлена на детей младше 13 лет (или возраста согласия в вашей стране). Мы не собираем сознательно персональные данные детей. Если вы родитель и считаете, что ваш ребёнок предоставил данные — свяжитесь с нами для их удаления. Дети могут играть в Игру без регистрации (режим «Гость»).</p>
+
+<h3>11. Безопасность</h3>
+<p>HTTPS, правила доступа Firebase, ограничение чтения/записи по UID. Ни один метод передачи данных через Интернет не является на 100% безопасным.</p>
+
+<h3>12. Изменения Политики</h3>
+<p>Актуальная версия всегда доступна в Игре: «Настройки» → «Политика конфиденциальности».</p>
+
+<h3>13. Контакты и обращения в Роскомнадзор</h3>
+<p>По вопросам обработки ПДн: <b>${'${SUPPORT_EMAIL}'}</b><br>
+Вы также вправе обратиться в Роскомнадзор РФ (rkn.gov.ru).</p>
+
+<p style="opacity:.7;font-size:12px;margin-top:16px;">© 2026 Тапалка. Все права защищены.</p>
+`;
+
+window.PRIVACY_TEXT_EN = `
+<h3>1. General</h3>
+<p>This Privacy Policy defines how the game "Tap Game" processes personal data, in line with applicable data protection laws.</p>
+
+<h3>2. Data controller</h3>
+<p>Developer: Maria (Tapalka Project).<br>Contact: <b>${'${SUPPORT_EMAIL}'}</b></p>
+
+<h3>3. Data we collect</h3>
+<ul>
+<li><b>Email and password</b> — on registration (Firebase Auth, encrypted).</li>
+<li><b>Game progress</b> — coins, taps, level, skins, themes, achievements, pets, settings (localStorage + Firebase).</li>
+<li><b>Player name and UID</b> — for leaderboard, duels, clans.</li>
+<li><b>Duel/clan codes</b> — for multiplayer.</li>
+</ul>
+<p>We <b>do not collect</b>: location, contacts, photos, microphone, camera, IMEI, advertising IDs (currently).</p>
+
+<h3>4. Purposes</h3>
+<ul>
+<li>Saving and syncing progress.</li>
+<li>Leaderboard, duels, clans.</li>
+<li>Account recovery.</li>
+<li>Improving the Game.</li>
+</ul>
+
+<h3>5. Legal basis</h3>
+<p>Processing is based on user consent given on registration or first use.</p>
+
+<h3>6. Storage</h3>
+<ul>
+<li><b>Locally</b> — localStorage key <code>tapgame_v19</code>.</li>
+<li><b>Cloud</b> — Firebase Realtime Database (project <code>tapalka-ultra</code>, Google LLC), via HTTPS.</li>
+</ul>
+
+<h3>7. Firebase and third parties</h3>
+<p>Firebase Authentication, Firebase Realtime Database. Future Google Play versions may add Billing and AdMob (Google policies).</p>
+
+<h3>8. Your rights</h3>
+<ul>
+<li>Access your data.</li>
+<li>Correct or delete your data.</li>
+<li>Withdraw consent.</li>
+<li>Complain to a supervisory authority.</li>
+</ul>
+<p>Write to <b>${'${SUPPORT_EMAIL}'}</b>. Response within 10 business days.</p>
+
+<h3>9. Account deletion</h3>
+<p>Via "Settings" → "Delete account" or by email <b>${'${SUPPORT_EMAIL}'}</b>. Data deleted within 30 days. Inactive accounts (30+ days) may be deleted automatically.</p>
+
+<h3>10. Children</h3>
+<p>The Game is not directed at children under 13 (or the age of consent in your country). We do not knowingly collect personal data from children. If you are a parent and believe your child provided data — contact us for deletion. Children may play without registration (Guest mode).</p>
+
+<h3>11. Security</h3>
+<p>HTTPS, Firebase rules, UID restrictions. No method is 100% secure.</p>
+
+<h3>12. Policy changes</h3>
+<p>Current version always in the Game: "Settings" → "Privacy Policy".</p>
+
+<h3>13. Contacts</h3>
+<p><b>${'${SUPPORT_EMAIL}'}</b> • Developer: Maria (Tapalka Project)</p>
+
+<p style="opacity:.7;font-size:12px;margin-top:16px;">© 2026 Tap Game. All rights reserved.</p>
+`;
+
+// ---------- ПОЛНЫЙ ПЕРЕОПРЕДЕЛ openPrivacyModal (без старой строки с датой!) ----------
+window.openPrivacyModal = function() {
+  const isEN = (state?.settings?.lang === 'en');
+  let html = isEN ? window.PRIVACY_TEXT_EN : window.PRIVACY_TEXT_RU;
+  // Заменяем ${SUPPORT_EMAIL} на реальную почту
+  html = html.replace(/\$\{SUPPORT_EMAIL\}/g, window.SUPPORT_EMAIL);
+
+  const dateStr = isEN
+    ? '<p><b>Effective date:</b> 19.12.2026 • <b>Version:</b> 2.1</p>'
+    : '<p><b>Дата вступления в силу:</b> 19.12.2026 • <b>Версия:</b> 2.1</p>';
+
+  if (typeof createModal === 'function') {
+    createModal(isEN ? '📜 Privacy Policy' : '📜 Политика конфиденциальности', `
+      <div class="modal-body">
+        ${dateStr}
+        ${html}
+        <div style="margin-top:16px;text-align:center;">
+          <button class="btn btn-secondary" id="btnSupportMail" style="margin-top:8px;">
+            📧 ${isEN ? 'Contact support' : 'Написать в поддержку'}
+          </button>
+        </div>
+      </div>
+    `);
+  }
+  const btnMail = document.getElementById('btnSupportMail');
+  if (btnMail) btnMail.onclick = () => {
+    window.location.href = `mailto:${window.SUPPORT_EMAIL}?subject=${encodeURIComponent('Тапалка — вопрос по политике')}`;
+  };
+};
+
+// ---------- КНОПКА «НАПИСАТЬ В ПОДДЕРЖКУ» В НАСТРОЙКАХ ----------
+window.ensureSupportButton = function() {
+  const modal = document.querySelector('.modal');
+  if (!modal) return;
+  const body = modal.querySelector('.modal-body');
+  if (!body) return;
+  if (document.getElementById('btnSupportSettings')) return;
+  const btn = document.createElement('div');
+  btn.className = 'list-item';
+  btn.innerHTML = `
+    <div class="item-info">
+      <div class="item-title">📧 Поддержка</div>
+      <div class="item-desc">${window.SUPPORT_EMAIL}</div>
+    </div>
+    <button class="item-btn" id="btnSupportSettings">Написать</button>
+  `;
+  body.appendChild(btn);
+  document.getElementById('btnSupportSettings').onclick = () => {
+    window.location.href = `mailto:${window.SUPPORT_EMAIL}?subject=${encodeURIComponent('Тапалка — поддержка')}`;
+  };
+};
+
+// ---------- ПЕРЕХВАТ ОТКРЫТИЯ НАСТРОЕК: ДОБАВЛЯЕМ КНОПКУ ПОДДЕРЖКИ ----------
+const _origOpenSettings = window.openSettingsModal;
+window.openSettingsModal = function() {
+  if (typeof _origOpenSettings === 'function') _origOpenSettings.call(this);
+  setTimeout(() => {
+    window.ensureSupportButton();
+  }, 100);
+};
+
+console.log('✅ v19.3: Политика 2026 (19.12.2026, версия 2.1), поддержка, кнопка «Написать»');
   
 </script>
 </body>
