@@ -5108,12 +5108,184 @@ document.addEventListener('click', (e) => {
   }
     }
 }
+// === v18.25: Большая политика конфиденциальности (чистый код) ===
+window.PRIVACY_TEXT_RU = `
+<h2>Политика конфиденциальности</h2>
+<p><b>Дата вступления в силу:</b> 01.01.2025<br><b>Версия:</b> 1.0</p>
 
-// === v18.25: Большая политика конфиденциальности ===
-const PRIVACY_TEXT_RU = `...`;
-...
+<h3>1. Общие положения</h3>
+<p>Настоящая Политика конфиденциальности описывает, какие данные собирает игра «Тапалка», как они используются, хранятся и защищаются. Используя Игру, вы соглашаетесь с условиями настоящей Политики.</p>
+
+<h3>2. Какие данные мы собираем</h3>
+<ul>
+<li><b>Email и пароль</b> — при регистрации. Пароль хранится в зашифрованном виде на стороне Firebase Authentication.</li>
+<li><b>Игровой прогресс</b> — монеты, тапы, уровень, скины, темы, достижения, питомцы, настройки. Сохраняется локально (localStorage) и синхронизируется с Firebase Realtime Database.</li>
+<li><b>Имя игрока</b> — для отображения в таблице лидеров и дуэлях.</li>
+<li><b>Идентификатор пользователя (UID)</b> — присваивается Firebase при регистрации.</li>
+<li><b>Коды дуэлей и кланов</b> — для совместной игры.</li>
+</ul>
+<p>Мы <b>не собираем</b>: геолокацию, список контактов, фото, микрофон, камеру, IMEI, рекламные идентификаторы (на текущий момент).</p>
+
+<h3>3. Как используются данные</h3>
+<ul>
+<li>Сохранение и синхронизация игрового прогресса между устройствами.</li>
+<li>Отображение таблицы лидеров, дуэлей, кланов.</li>
+<li>Восстановление доступа к аккаунту.</li>
+<li>Улучшение игры и исправление ошибок.</li>
+</ul>
+
+<h3>4. Где хранятся данные</h3>
+<ul>
+<li><b>Локально</b> — в браузере/устройстве (localStorage, ключ <code>tapgame_v18</code>).</li>
+<li><b>В облаке</b> — Firebase Realtime Database (проект <code>tapalka-ultra</code>, Google LLC).</li>
+</ul>
+<p>Передача данных осуществляется по защищённому протоколу HTTPS.</p>
+
+<h3>5. Firebase и сторонние сервисы</h3>
+<ul>
+<li><b>Firebase Authentication</b> — вход по email/паролю и анонимный вход.</li>
+<li><b>Firebase Realtime Database</b> — хранение прогресса, лидерборда, дуэлей.</li>
+</ul>
+<p>В будущих версиях (при публикации в Google Play) могут быть добавлены Google Play Billing (покупки) и AdMob (реклама). Эти сервисы имеют собственные политики конфиденциальности (Google).</p>
+
+<h3>6. Дети</h3>
+<p>Игра не предназначена для детей младше 13 лет. Мы не собираем сознательно данные детей. Если вы родитель и считаете, что ваш ребёнок предоставил данные, свяжитесь с нами для их удаления.</p>
+
+<h3>7. Ваши права</h3>
+<ul>
+<li>Запросить копию своих данных.</li>
+<li>Исправить неточные данные.</li>
+<li>Удалить аккаунт и связанные данные.</li>
+<li>Отказаться от синхронизации (играть локально без аккаунта).</li>
+</ul>
+
+<h3>8. Удаление аккаунта</h3>
+<p>Вы можете удалить аккаунт через «Настройки» → «Удалить аккаунт» или по запросу на почту <b>support@tapalka.example</b>. Данные удаляются в течение 30 дней. Неактивные аккаунты (без входа более 30 дней) также могут быть удалены автоматически.</p>
+
+<h3>9. Безопасность</h3>
+<p>Мы принимаем разумные меры для защиты данных: HTTPS, правила доступа Firebase, ограничение чтения/записи по UID. Однако ни один метод передачи данных через Интернет не является на 100% безопасным.</p>
+
+<h3>10. Изменения политики</h3>
+<p>Мы можем обновлять Политику. Актуальная версия всегда доступна в Игре в разделе «Настройки» → «Политика конфиденциальности».</p>
+
+<h3>11. Контакты</h3>
+<p>По вопросам конфиденциальности: <b>support@tapalka.example</b><br>Разработчик: Мария (Tapalka Project)</p>
+<p style="opacity:0.7;font-size:12px;margin-top:20px;">© 2025 Тапалка. Все права защищены.</p>
+`;
+
+window.PRIVACY_TEXT_EN = `
+<h2>Privacy Policy</h2>
+<p><b>Effective date:</b> 01.01.2025<br><b>Version:</b> 1.0</p>
+
+<h3>1. General</h3>
+<p>This Privacy Policy describes what data the game "Tap Game" collects, how it is used, stored and protected. By using the Game you agree to this Policy.</p>
+
+<h3>2. Data we collect</h3>
+<ul>
+<li><b>Email and password</b> — on registration. Password is stored encrypted by Firebase Authentication.</li>
+<li><b>Game progress</b> — coins, taps, level, skins, themes, achievements, pets, settings. Stored locally (localStorage) and synced with Firebase Realtime Database.</li>
+<li><b>Player name</b> — for leaderboard and duels.</li>
+<li><b>User ID (UID)</b> — assigned automatically by Firebase.</li>
+<li><b>Duel / clan codes</b> — for multiplayer features.</li>
+</ul>
+<p>We <b>do not collect</b>: location, contacts, photos, microphone, camera, IMEI, advertising IDs (currently).</p>
+
+<h3>3. How we use data</h3>
+<ul>
+<li>Saving and syncing game progress across devices.</li>
+<li>Showing leaderboard, duels, clans.</li>
+<li>Account recovery.</li>
+<li>Improving the Game and fixing bugs.</li>
+</ul>
+
+<h3>4. Where data is stored</h3>
+<ul>
+<li><b>Locally</b> — in your browser/device (localStorage key <code>tapgame_v18</code>).</li>
+<li><b>In the cloud</b> — Firebase Realtime Database (project <code>tapalka-ultra</code>, Google LLC).</li>
+</ul>
+<p>Data is transferred via HTTPS.</p>
+
+<h3>5. Firebase and third parties</h3>
+<ul>
+<li><b>Firebase Authentication</b> — email/password and anonymous login.</li>
+<li><b>Firebase Realtime Database</b> — progress, leaderboard, duels.</li>
+</ul>
+<p>Future versions (for Google Play release) may add Google Play Billing and AdMob. These services have their own privacy policies (Google).</p>
+
+<h3>6. Children</h3>
+<p>The Game is not intended for children under 13. We do not knowingly collect data from children. If you are a parent and believe your child provided data, please contact us to delete it.</p>
+
+<h3>7. Your rights</h3>
+<ul>
+<li>Request a copy of your data.</li>
+<li>Correct inaccurate data.</li>
+<li>Delete your account and related data.</li>
+<li>Refuse sync (play locally without an account).</li>
+</ul>
+
+<h3>8. Account deletion</h3>
+<p>You can delete your account via "Settings" → "Delete account" or by email <b>support@tapalka.example</b>. Data is deleted within 30 days. Inactive accounts (no login for 30+ days) may also be deleted automatically.</p>
+
+<h3>9. Security</h3>
+<p>We take reasonable measures: HTTPS, Firebase access rules, UID-based read/write restrictions. However, no method of transmission over the Internet is 100% secure.</p>
+
+<h3>10. Policy changes</h3>
+<p>We may update this Policy. The current version is always available in the Game under "Settings" → "Privacy Policy".</p>
+
+<h3>11. Contacts</h3>
+<p>Privacy questions: <b>support@tapalka.example</b><br>Developer: Maria (Tapalka Project)</p>
+<p style="opacity:0.7;font-size:12px;margin-top:20px;">© 2025 Tap Game. All rights reserved.</p>
+`;
+
+window.openPrivacyModal = function() {
+  const isEN = (typeof state !== 'undefined' && state && state.lang === 'en');
+  const html = isEN ? window.PRIVACY_TEXT_EN : window.PRIVACY_TEXT_RU;
+
+  const old = document.getElementById('privacyModalBig');
+  if (old) old.remove();
+
+  const modal = document.createElement('div');
+  modal.id = 'privacyModalBig';
+  modal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;padding:12px;overflow-y:auto;';
+  modal.innerHTML = `
+    <div style="background:linear-gradient(145deg,#1e1b4b,#0f0c29);color:#e5e7eb;max-width:720px;width:100%;max-height:88vh;overflow-y:auto;border-radius:16px;padding:22px 18px 18px;border:1px solid rgba(124,58,237,0.5);box-shadow:0 0 40px rgba(124,58,237,0.35);font-size:14px;line-height:1.55;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span style="font-size:20px;">📜</span>
+        <button id="privacyBigClose" style="background:#7c3aed;color:#fff;border:none;border-radius:10px;padding:8px 16px;font-weight:700;cursor:pointer;font-size:14px;">${isEN ? 'Close' : 'Закрыть'}</button>
+      </div>
+      <div id="privacyBigContent">${html}</div>
+      <div style="text-align:center;margin-top:16px;">
+        <button id="privacyBigClose2" style="background:#7c3aed;color:#fff;border:none;border-radius:10px;padding:10px 22px;font-weight:700;cursor:pointer;font-size:14px;">${isEN ? 'Close' : 'Закрыть'}</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  modal.querySelectorAll('h2').forEach(h => { h.style.cssText = 'color:#c084fc;font-size:20px;margin:0 0 10px;'; });
+  modal.querySelectorAll('h3').forEach(h => { h.style.cssText = 'color:#a78bfa;font-size:16px;margin:18px 0 6px;'; });
+  modal.querySelectorAll('p').forEach(p => { p.style.cssText = 'margin:6px 0;'; });
+  modal.querySelectorAll('ul').forEach(ul => { ul.style.cssText = 'margin:6px 0 6px 18px;padding:0;'; });
+  modal.querySelectorAll('li').forEach(li => { li.style.cssText = 'margin:4px 0;'; });
+  modal.querySelectorAll('code').forEach(c => { c.style.cssText = 'background:rgba(124,58,237,0.25);padding:1px 5px;border-radius:4px;font-size:12px;'; });
+
+  const close = () => modal.remove();
+  document.getElementById('privacyBigClose').onclick = close;
+  document.getElementById('privacyBigClose2').onclick = close;
+  modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+};
+
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (!t) return;
+  const txt = (t.textContent || '').trim();
+  if (txt === 'Открыть политику' || txt === 'Open privacy policy' || txt === 'Open Privacy Policy') {
+    e.preventDefault();
+    e.stopPropagation();
+    window.openPrivacyModal();
+  }
+}, true);
+
 console.log('✅ v18.25: Большая политика конфиденциальности подключена');
-
 </script>
 </body>
 </html>
