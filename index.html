@@ -1,1 +1,4028 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1e1b4b">
+<title>Тапалка</title>
+<link rel="manifest" href="manifest.json">
+<style>
+/* ============ БАЗА ============ */
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body {
+  width:100%; height:100%; overflow:hidden;
+  font-family:'Segoe UI', system-ui, -apple-system, sans-serif;
+  background:#0f0c29; color:#e5e7eb;
+  user-select:none; -webkit-user-select:none;
+  touch-action:manipulation;
+}
+body { position:relative; }
+#app { width:100%; height:100%; position:relative; overflow:hidden; }
 
+/* ============ ФОН / АТМОСФЕРА ============ */
+#atmosphere {
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:radial-gradient(circle at 50% 30%, #1e1b4b 0%, #0f0c29 70%);
+  transition:background 1s ease;
+}
+#atmosphere.night { background:radial-gradient(circle at 50% 30%, #0a0a1f 0%, #050510 70%); }
+#weatherLayer { position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
+
+/* ============ SPLASH ============ */
+#splash {
+  position:fixed; inset:0; z-index:9999;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background:linear-gradient(145deg,#1e1b4b,#0f0c29);
+  transition:opacity .5s ease, visibility .5s;
+}
+#splash.hidden { opacity:0; visibility:hidden; }
+#splash .logo { font-size:80px; animation:pulse 1.2s infinite; }
+#splash .title { font-size:28px; font-weight:800; margin-top:12px; color:#c084fc; letter-spacing:2px; }
+#splash .sub { font-size:13px; opacity:.6; margin-top:6px; }
+@keyframes pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.12);} }
+
+/* ============ ЭКРАН ЛОГИНА ============ */
+#loginScreen {
+  position:fixed; inset:0; z-index:500;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:24px; background:linear-gradient(145deg,#1e1b4b,#0f0c29);
+}
+#loginScreen.hidden { display:none; }
+#loginScreen h1 { font-size:32px; color:#c084fc; margin-bottom:8px; }
+#loginScreen .subtitle { font-size:14px; opacity:.7; margin-bottom:24px; }
+.login-box { width:100%; max-width:360px; display:flex; flex-direction:column; gap:10px; }
+.login-box input {
+  width:100%; padding:14px 16px; border-radius:12px; border:1px solid rgba(124,58,237,0.4);
+  background:rgba(255,255,255,0.06); color:#fff; font-size:15px; outline:none;
+}
+.login-box input:focus { border-color:#a78bfa; box-shadow:0 0 12px rgba(124,58,237,0.4); }
+.btn {
+  padding:14px 18px; border:none; border-radius:12px;
+  font-size:15px; font-weight:700; cursor:pointer;
+  transition:transform .12s, box-shadow .2s;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.btn:active { transform:scale(0.96); }
+.btn-primary { background:linear-gradient(135deg,#7c3aed,#a855f7); color:#fff; box-shadow:0 4px 14px rgba(124,58,237,0.4); }
+.btn-secondary { background:rgba(255,255,255,0.08); color:#e5e7eb; border:1px solid rgba(255,255,255,0.15); }
+.btn-ghost { background:transparent; color:#a78bfa; border:1px solid rgba(124,58,237,0.4); }
+.btn-danger { background:linear-gradient(135deg,#dc2626,#ef4444); color:#fff; }
+.btn:disabled { opacity:.5; cursor:not-allowed; }
+.login-links { display:flex; justify-content:space-between; margin-top:6px; font-size:13px; }
+.login-links a { color:#a78bfa; text-decoration:none; cursor:pointer; }
+.login-links a:hover { text-decoration:underline; }
+
+/* ============ ЭКРАН ИГРЫ ============ */
+#gameScreen { position:relative; z-index:2; width:100%; height:100%; display:flex; flex-direction:column; }
+#gameScreen.hidden { display:none; }
+
+/* Шапка */
+#topBar {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:8px 12px; background:rgba(15,12,41,0.85); backdrop-filter:blur(8px);
+  border-bottom:1px solid rgba(124,58,237,0.25);
+  flex-shrink:0;
+}
+#topBar .left, #topBar .right { display:flex; align-items:center; gap:8px; }
+#topBar .icon-btn {
+  width:38px; height:38px; border-radius:10px; border:none;
+  background:rgba(124,58,237,0.2); color:#fff; font-size:18px;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition:background .2s, transform .1s;
+}
+#topBar .icon-btn:active { transform:scale(0.9); background:rgba(124,58,237,0.45); }
+#topBar .name-block { display:flex; flex-direction:column; gap:2px; }
+#topBar .name { font-size:13px; font-weight:700; color:#c084fc; }
+#topBar .sync-status { font-size:10px; opacity:.6; }
+#topBar .sync-status.ok { color:#4ade80; opacity:.9; }
+#topBar .sync-status.err { color:#f87171; opacity:.9; }
+
+/* Индикаторы */
+#statsBar {
+  display:flex; justify-content:space-around; align-items:center;
+  padding:8px 12px; background:rgba(30,27,75,0.6); flex-shrink:0;
+  border-bottom:1px solid rgba(124,58,237,0.15);
+}
+.stat-item { display:flex; flex-direction:column; align-items:center; gap:2px; font-size:12px; }
+.stat-item .label { opacity:.6; font-size:10px; text-transform:uppercase; letter-spacing:.5px; }
+.stat-item .value { font-weight:700; color:#fbbf24; font-size:14px; }
+.stat-item .value.gems { color:#67e8f9; }
+.stat-item .value.level { color:#c084fc; }
+.stat-item .value.xp { color:#4ade80; }
+
+/* Основная зона тапа */
+#tapArea {
+  flex:1; position:relative; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; overflow:hidden;
+  padding:20px;
+}
+#tapButton {
+  width:min(68vw, 260px); height:min(68vw, 260px);
+  border-radius:50%; border:none; cursor:pointer;
+  background:radial-gradient(circle at 35% 30%, #a855f7, #7c3aed 45%, #4c1d95 100%);
+  box-shadow:0 0 40px rgba(124,58,237,0.6), inset 0 -8px 20px rgba(0,0,0,0.35), inset 0 6px 14px rgba(255,255,255,0.25);
+  position:relative; display:flex; align-items:center; justify-content:center;
+  font-size:min(24vw, 90px); color:#fff;
+  transition:box-shadow .2s, transform .08s;
+  will-change:transform;
+  z-index:5;
+}
+#tapButton:active { transform:scale(0.94); box-shadow:0 0 60px rgba(168,85,247,0.9), inset 0 -4px 14px rgba(0,0,0,0.4); }
+#tapButton.pulse { animation:tapPulse .4s ease; }
+@keyframes tapPulse { 0%{transform:scale(1);} 30%{transform:scale(1.05);} 100%{transform:scale(1);} }
+#tapButton.shimmer {
+  background-size:200% 200%;
+  animation:shimmerTap 3s linear infinite, glowTap 2s ease-in-out infinite alternate;
+}
+@keyframes shimmerTap { 0%{background-position:0% 50%;} 100%{background-position:200% 50%;} }
+@keyframes glowTap { 0%{box-shadow:0 0 30px rgba(124,58,237,0.5);} 100%{box-shadow:0 0 60px rgba(168,85,247,0.9);} }
+
+/* Волна при тапе */
+.tap-wave {
+  position:absolute; border-radius:50%; pointer-events:none;
+  background:radial-gradient(circle, rgba(168,85,247,0.5), transparent 70%);
+  animation:tapWave .5s ease-out forwards;
+}
+@keyframes tapWave { 0%{width:20px;height:20px;opacity:.8;} 100%{width:180px;height:180px;opacity:0;} }
+
+/* Частицы */
+.particle {
+  position:absolute; pointer-events:none; font-size:18px;
+  animation:particleFly .8s ease-out forwards;
+}
+@keyframes particleFly {
+  0%{opacity:1; transform:translate(0,0) scale(1);}
+  100%{opacity:0; transform:translate(var(--dx), var(--dy)) scale(0.4);}
+}
+
+/* Золотая мишень / метеорит / сундук / рыбка / фейк-кнопка */
+.floating-target {
+  position:absolute; cursor:pointer; z-index:20;
+  display:flex; align-items:center; justify-content:center;
+  font-size:44px; user-select:none;
+  filter:drop-shadow(0 0 12px rgba(255,200,0,0.8));
+  animation:targetFloat 3s ease-in-out infinite;
+  transition:transform .15s;
+}
+.floating-target:active { transform:scale(0.85); }
+@keyframes targetFloat {
+  0%,100%{transform:translateY(0) rotate(0deg);}
+  50%{transform:translateY(-10px) rotate(6deg);}
+}
+.floating-target.golden { font-size:52px; filter:drop-shadow(0 0 16px rgba(255,215,0,1)); }
+.floating-target.meteor { font-size:46px; filter:drop-shadow(0 0 14px rgba(255,100,0,0.9)); }
+.floating-target.chest { font-size:46px; filter:drop-shadow(0 0 14px rgba(255,215,0,0.8)); }
+.floating-target.fish { font-size:42px; filter:drop-shadow(0 0 12px rgba(100,200,255,0.9)); }
+.floating-target.fake {
+  font-size:40px; filter:drop-shadow(0 0 10px rgba(255,0,0,0.7));
+  animation:fakeWobble .8s infinite;
+}
+@keyframes fakeWobble { 0%,100%{transform:rotate(-8deg);} 50%{transform:rotate(8deg);} }
+
+/* Питомец рядом с кнопкой */
+#petDisplay {
+  position:absolute; top:12px; right:12px; z-index:15;
+  display:flex; align-items:center; gap:6px;
+  background:rgba(30,27,75,0.8); padding:6px 10px; border-radius:12px;
+  border:1px solid rgba(124,58,237,0.4); font-size:13px;
+  animation:petBob 2s ease-in-out infinite;
+}
+@keyframes petBob { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-4px);} }
+#petDisplay .pet-icon { font-size:24px; }
+#petDisplay .pet-name { font-weight:700; color:#c084fc; }
+
+/* Комбо-бейдж */
+#comboBadge {
+  position:absolute; top:12px; left:12px; z-index:15;
+  background:linear-gradient(135deg,#f59e0b,#ef4444);
+  color:#fff; padding:6px 14px; border-radius:20px;
+  font-weight:800; font-size:15px;
+  box-shadow:0 0 18px rgba(245,158,11,0.7);
+  display:none; animation:comboGlow 1s infinite alternate;
+}
+#comboBadge.show { display:block; }
+@keyframes comboGlow {
+  0%{box-shadow:0 0 12px rgba(245,158,11,0.6);}
+  100%{box-shadow:0 0 24px rgba(245,158,11,1);}
+}
+
+/* Панель босса */
+#bossPanel {
+  position:absolute; top:0; left:0; right:0; z-index:30;
+  background:linear-gradient(180deg, rgba(127,29,29,0.96), rgba(30,27,75,0.96));
+  padding:10px 14px; transform:translateY(-100%);
+  transition:transform .4s ease;
+  border-bottom:2px solid #ef4444;
+  box-shadow:0 6px 20px rgba(239,68,68,0.4);
+}
+#bossPanel.show { transform:translateY(0); }
+#bossPanel .boss-header { display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:700; color:#fca5a5; }
+#bossPanel .boss-icon { font-size:26px; animation:bossJump .6s infinite alternate; }
+@keyframes bossJump { 0%{transform:translateY(0);} 100%{transform:translateY(-6px);} }
+#bossPanel .hp-bar {
+  width:100%; height:14px; background:rgba(0,0,0,0.5);
+  border-radius:8px; overflow:hidden; margin-top:8px;
+  border:1px solid rgba(239,68,68,0.5);
+}
+#bossPanel .hp-fill {
+  height:100%; background:linear-gradient(90deg,#ef4444,#f97316);
+  transition:width .25s ease;
+  animation:hpBlink 1s infinite;
+}
+@keyframes hpBlink { 0%,100%{opacity:1;} 50%{opacity:.75;} }
+#bossPanel .boss-timer { font-size:12px; opacity:.8; margin-top:4px; text-align:center; }
+
+/* Нижняя навигация (вкладки) */
+#bottomNav {
+  display:flex; justify-content:space-around;
+  background:rgba(15,12,41,0.95); backdrop-filter:blur(8px);
+  border-top:1px solid rgba(124,58,237,0.3);
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+  flex-shrink:0;
+  z-index:40;
+}
+#bottomNav .nav-btn {
+  flex:1; padding:8px 4px; border:none; background:transparent;
+  color:#a78bfa; font-size:20px; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; gap:2px;
+  border-radius:10px; transition:background .2s, transform .1s;
+}
+#bottomNav .nav-btn:active { transform:scale(0.92); background:rgba(124,58,237,0.2); }
+#bottomNav .nav-btn.active { background:rgba(124,58,237,0.35); color:#fff; }
+#bottomNav .nav-btn .nav-label { font-size:9px; opacity:.8; }
+
+/* Эко-режим: отключаем анимации */
+.eco-mode * { animation:none !important; transition:none !important; }
+
+/* ============ МОДАЛКИ ============ */
+.modal {
+  position:fixed; inset:0; z-index:1000;
+  background:rgba(0,0,0,0.75);
+  display:flex; align-items:center; justify-content:center;
+  padding:16px; overflow-y:auto;
+  opacity:0; visibility:hidden;
+  transition:opacity .25s ease, visibility .25s;
+}
+.modal.show { opacity:1; visibility:visible; }
+.modal-box {
+  background:linear-gradient(145deg,#1e1b4b,#0f0c29);
+  border:1px solid rgba(124,58,237,0.5);
+  border-radius:18px; padding:20px;
+  max-width:560px; width:100%;
+  max-height:86vh; overflow-y:auto;
+  box-shadow:0 0 50px rgba(124,58,237,0.4);
+  transform:scale(0.9);
+  transition:transform .25s ease;
+}
+.modal.show .modal-box { transform:scale(1); }
+.modal-header {
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:14px; padding-bottom:10px;
+  border-bottom:1px solid rgba(124,58,237,0.3);
+}
+.modal-header h2 { font-size:19px; color:#c084fc; }
+.modal-close {
+  width:34px; height:34px; border-radius:50%; border:none;
+  background:rgba(124,58,237,0.3); color:#fff; font-size:18px;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition:background .2s, transform .1s;
+}
+.modal-close:active { transform:scale(0.88); background:rgba(124,58,237,0.6); }
+.modal-body { font-size:14px; line-height:1.55; }
+.modal-body h3 { color:#a78bfa; font-size:15px; margin:14px 0 6px; }
+.modal-body p { margin:6px 0; }
+.modal-body ul { margin:6px 0 6px 18px; }
+.modal-body li { margin:3px 0; }
+.modal-body code { background:rgba(124,58,237,0.25); padding:1px 5px; border-radius:4px; font-size:12px; }
+.modal-footer { display:flex; gap:10px; margin-top:16px; justify-content:flex-end; flex-wrap:wrap; }
+
+/* ============ ТОСТ ============ */
+#toast {
+  position:fixed; bottom:80px; left:50%; transform:translateX(-50%) translateY(20px);
+  background:rgba(30,27,75,0.96); color:#fff;
+  padding:12px 20px; border-radius:14px;
+  border:1px solid rgba(124,58,237,0.5);
+  font-size:14px; font-weight:600;
+  opacity:0; visibility:hidden;
+  transition:opacity .3s, transform .3s, visibility .3s;
+  z-index:2000; pointer-events:none; max-width:90vw; text-align:center;
+  box-shadow:0 8px 30px rgba(0,0,0,0.5);
+}
+#toast.show { opacity:1; visibility:visible; transform:translateX(-50%) translateY(0); }
+
+/* ============ ОФФЛАЙН-ЭКРАН ============ */
+#offlineScreen {
+  position:fixed; inset:0; z-index:800;
+  background:rgba(15,12,41,0.96); backdrop-filter:blur(4px);
+  display:none; flex-direction:column; align-items:center; justify-content:center;
+  padding:24px; text-align:center;
+}
+#offlineScreen.show { display:flex; }
+#offlineScreen .offline-icon { font-size:60px; margin-bottom:12px; }
+#offlineScreen h2 { color:#c084fc; margin-bottom:8px; }
+#offlineScreen p { opacity:.8; margin-bottom:16px; max-width:360px; }
+
+/* ============ ПОЛОСКА ЭНЕРГИИ ============ */
+#energyBar {
+  position:absolute; bottom:12px; left:50%; transform:translateX(-50%);
+  width:60%; max-width:320px; height:12px;
+  background:rgba(0,0,0,0.5); border-radius:8px; overflow:hidden;
+  border:1px solid rgba(124,58,237,0.4);
+  display:none; z-index:16;
+}
+#energyBar.show { display:block; }
+#energyFill {
+  height:100%; width:100%;
+  background:linear-gradient(90deg,#22c55e,#eab308,#ef4444);
+  transition:width .3s ease;
+}
+
+/* ============ ПОЛЕ ПОИСКА ЛИДЕРБОРДА ============ */
+.search-input {
+  width:100%; padding:10px 14px; border-radius:10px;
+  border:1px solid rgba(124,58,237,0.4);
+  background:rgba(255,255,255,0.06); color:#fff;
+  font-size:14px; outline:none; margin-bottom:10px;
+}
+.search-input:focus { border-color:#a78bfa; }
+
+/* ============ СПИСКИ (магазин, скины, темы и т.д.) ============ */
+.list-item {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:10px; padding:10px 12px; margin:6px 0;
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:12px;
+  transition:background .2s, border-color .2s;
+}
+.list-item:hover { background:rgba(124,58,237,0.15); border-color:rgba(124,58,237,0.4); }
+.list-item .item-info { flex:1; min-width:0; }
+.list-item .item-title { font-weight:700; font-size:14px; }
+.list-item .item-desc { font-size:12px; opacity:.75; margin-top:2px; }
+.list-item .item-price { font-size:13px; color:#fbbf24; font-weight:700; white-space:nowrap; }
+.list-item .item-btn {
+  padding:8px 14px; border-radius:10px; border:none;
+  background:linear-gradient(135deg,#7c3aed,#a855f7); color:#fff;
+  font-size:12px; font-weight:700; cursor:pointer;
+  transition:transform .1s;
+}
+.list-item .item-btn:active { transform:scale(0.92); }
+.list-item .item-btn:disabled { opacity:.4; cursor:not-allowed; }
+.list-item.owned { border-color:#4ade80; }
+.list-item.selected { border-color:#fbbf24; background:rgba(251,191,36,0.12); }
+
+/* ============ СКИНЫ (превью) ============ */
+.skin-preview {
+  width:44px; height:44px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:22px; flex-shrink:0;
+}
+
+/* ============ ПРОКЛЯТИЯ / БАННЕРЫ ============ */
+#weatherBanner {
+  position:fixed; top:70px; left:50%; transform:translateX(-50%);
+  background:rgba(30,27,75,0.9); padding:8px 16px; border-radius:20px;
+  font-size:13px; font-weight:600; color:#c084fc;
+  border:1px solid rgba(124,58,237,0.4);
+  z-index:60; display:none; pointer-events:none;
+}
+#weatherBanner.show { display:block; }
+
+/* ============ АДАПТИВНАЯ СЛОЖНОСТЬ БЕЙДЖ ============ */
+#adaptiveBadge {
+  display:none; position:absolute; top:6px; right:6px;
+  background:rgba(74,222,128,0.25); color:#4ade80;
+  padding:2px 8px; border-radius:8px; font-size:11px; font-weight:700;
+  border:1px solid rgba(74,222,128,0.5);
+}
+#adaptiveBadge.show { display:inline-block; }
+
+/* ============ НОЧНОЙ БЕЙДЖ ============ */
+#nightBadge {
+  display:none; position:absolute; bottom:-22px; left:50%; transform:translateX(-50%);
+  background:rgba(30,27,75,0.85); color:#93c5fd;
+  padding:2px 8px; border-radius:8px; font-size:10px; font-weight:700;
+  border:1px solid rgba(147,197,253,0.4); white-space:nowrap;
+}
+#nightBadge.show { display:inline-block; }
+
+/* ============ НОВОГОДНЯЯ МОДАЛКА ============ */
+#nyModal .modal-box {
+  background:linear-gradient(145deg,#7f1d1d,#1e1b4b);
+  border-color:#fbbf24;
+}
+#nyCountdown { font-size:36px; font-weight:900; color:#fbbf24; text-align:center; margin:12px 0; }
+#nyGift { font-size:64px; text-align:center; animation:giftWiggle 1.5s infinite; }
+@keyframes giftWiggle { 0%,100%{transform:rotate(-5deg);} 50%{transform:rotate(5deg);} }
+
+/* ============ МИНИ-ИГРЫ ============ */
+.minigame-area {
+  position:relative; width:100%; height:300px;
+  background:rgba(0,0,0,0.3); border-radius:14px;
+  overflow:hidden; margin:10px 0;
+  border:1px solid rgba(124,58,237,0.3);
+}
+.minigame-target {
+  position:absolute; cursor:pointer; font-size:32px;
+  transition:transform .1s;
+}
+.minigame-target:active { transform:scale(0.85); }
+.minigame-timer {
+  text-align:center; font-size:16px; font-weight:700; color:#fbbf24;
+  margin-bottom:8px;
+}
+
+/* ============ ВКЛАДКИ НАВЫКОВ / ПУТИ ============ */
+.tabs {
+  display:flex; gap:6px; margin-bottom:10px; overflow-x:auto;
+  padding-bottom:4px;
+}
+.tab-btn {
+  padding:8px 14px; border-radius:10px; border:none;
+  background:rgba(255,255,255,0.06); color:#a78bfa;
+  font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap;
+  transition:background .2s;
+}
+.tab-btn.active { background:rgba(124,58,237,0.4); color:#fff; }
+
+/* ============ АДАПТИВ ПОД МАЛЕНЬКИЕ ЭКРАНЫ ============ */
+@media (max-height:600px) {
+  #tapButton { width:min(50vw, 180px); height:min(50vw, 180px); }
+  #splash .logo { font-size:60px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- Фон / атмосфера -->
+  <div id="atmosphere"></div>
+  <div id="weatherLayer"></div>
+
+  <!-- SPLASH -->
+  <div id="splash">
+    <div class="logo">👆</div>
+    <div class="title">ТАПАЛКА</div>
+    <div class="sub">v19.0 • загрузка...</div>
+  </div>
+
+  <!-- ЭКРАН ЛОГИНА -->
+  <div id="loginScreen" class="hidden">
+    <h1>👆 Тапалка</h1>
+    <div class="subtitle" id="loginSubtitle">Войди или играй как гость</div>
+    <div class="login-box">
+      <input type="email" id="loginEmail" placeholder="Email" autocomplete="email">
+      <input type="password" id="loginPassword" placeholder="Пароль" autocomplete="current-password">
+      <button class="btn btn-primary" id="btnLogin">Войти</button>
+      <button class="btn btn-secondary" id="btnRegister">Регистрация</button>
+      <button class="btn btn-ghost" id="btnGuest">Играть как гость</button>
+      <div class="login-links">
+        <a id="linkForgot">Забыли пароль?</a>
+        <a id="linkLangToggle">🌐 EN</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЭКРАН ИГРЫ -->
+  <div id="gameScreen" class="hidden">
+    <!-- Шапка -->
+    <div id="topBar">
+      <div class="left">
+        <button class="icon-btn" id="btnMenu" title="Меню">☰</button>
+        <div class="name-block">
+          <span class="name" id="playerName">Игрок</span>
+          <span class="sync-status" id="syncStatus">●</span>
+        </div>
+      </div>
+      <div class="right">
+        <button class="icon-btn" id="btnSettings" title="Настройки">⚙️</button>
+        <button class="icon-btn" id="btnInstall" title="Установить" style="display:none;">📲</button>
+      </div>
+    </div>
+
+    <!-- Индикаторы -->
+    <div id="statsBar">
+      <div class="stat-item">
+        <span class="label">Монеты</span>
+        <span class="value" id="coinsDisplay">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="label">Кристаллы</span>
+        <span class="value gems" id="gemsDisplay">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="label">Уровень</span>
+        <span class="value level" id="levelDisplay">1</span>
+      </div>
+      <div class="stat-item">
+        <span class="label">XP</span>
+        <span class="value xp" id="xpDisplay">0</span>
+      </div>
+    </div>
+
+    <!-- Основная зона тапа -->
+    <div id="tapArea">
+      <div id="comboBadge">x2</div>
+      <div id="petDisplay" style="display:none;">
+        <span class="pet-icon">🐾</span>
+        <span class="pet-name">Питомец</span>
+      </div>
+      <button id="tapButton">👆</button>
+      <div id="nightBadge">🌙 ночь</div>
+      <div id="adaptiveBadge">📈 ×1.25</div>
+      <div id="energyBar"><div id="energyFill"></div></div>
+    </div>
+
+    <!-- Панель босса -->
+    <div id="bossPanel">
+      <div class="boss-header">
+        <span class="boss-icon">👹</span>
+        <span id="bossName">Босс</span>
+        <span id="bossTimer">30с</span>
+      </div>
+      <div class="hp-bar"><div class="hp-fill" id="bossHpFill" style="width:100%;"></div></div>
+      <div class="boss-timer" id="bossHpText">100 / 100</div>
+    </div>
+
+    <!-- Нижняя навигация -->
+    <div id="bottomNav">
+      <button class="nav-btn active" data-tab="shop"><span>🛒</span><span class="nav-label">Магазин</span></button>
+      <button class="nav-btn" data-tab="skills"><span>🌳</span><span class="nav-label">Навыки</span></button>
+      <button class="nav-btn" data-tab="path"><span>🎁</span><span class="nav-label">Путь</span></button>
+      <button class="nav-btn" data-tab="quests"><span>📋</span><span class="nav-label">Квесты</span></button>
+      <button class="nav-btn" data-tab="more"><span>⚙️</span><span class="nav-label">Ещё</span></button>
+    </div>
+  </div>
+
+  <!-- МОДАЛКИ (будут наполняться из JS) -->
+  <div id="modalContainer"></div>
+
+  <!-- ТОСТ -->
+  <div id="toast"></div>
+
+  <!-- ОФФЛАЙН-ЭКРАН -->
+  <div id="offlineScreen">
+    <div class="offline-icon">📡</div>
+    <h2>Нет соединения</h2>
+    <p>Проверь интернет. Игра работает и оффлайн, но синхронизация с облаком недоступна.</p>
+    <button class="btn btn-primary" id="btnReconnect">Повторить</button>
+  </div>
+
+  <!-- БАННЕР ПОГОДЫ -->
+  <div id="weatherBanner"></div>
+
+</div>
+
+<script type="module">
+// ============================================================
+// ТАПАЛКА v19.0 — ЧИСТАЯ ПЕРЕЗАПИСЬ
+// Часть 1: HTML+CSS+экраны готова. Дальше — Часть 2.
+// ============================================================
+// ============================================================
+// ЧАСТЬ 2 — STATE, ЛОКАЛИЗАЦИЯ, ЗВУКИ, СКИНЫ/ТЕМЫ, УЛУЧШЕНИЯ,
+//           НАВЫКИ, ПИТОМЦЫ, 7 НОВЫХ ФИЧ
+// ============================================================
+
+// ---------- КОНСТАНТЫ ----------
+const SAVE_KEY = 'tapgame_v19';
+const MAX_OFFLINE_HOURS = 2;
+const GOLDEN_TARGET_INTERVAL = 45000; // 45 сек
+const ADAPTIVE_TAP_WINDOW = 90000;    // 1.5 мин
+const COMBO_TIERS = [
+  { taps: 10, mult: 2 },
+  { taps: 20, mult: 3 },
+  { taps: 30, mult: 5 }
+];
+
+// ---------- STATE ----------
+const defaultState = () => ({
+  coins: 0,
+  gems: 0,
+  taps: 0,
+  level: 1,
+  xp: 0,
+  totalXp: 0,
+  prestige: 0,
+  bestCombo: 0,
+  playTime: 0,
+  createdAt: Date.now(),
+  lastSave: Date.now(),
+
+  // Скины / темы / звуки
+  skins: ['default'],
+  themes: ['default'],
+  sounds: ['default'],
+  selectedSkin: 'default',
+  selectedTheme: 'default',
+  selectedSound: 'default',
+  skinEvolution: 0, // 0/1/2 — 3 стадии (0/100/1000 тапов)
+
+  // Улучшения (id: уровень)
+  upgrades: {},
+
+  // Навыки (id: уровень)
+  skills: {},
+
+  // Питомцы
+  pets: [],
+  selectedPet: null,
+
+  // Проклятия (активные: {id: endTime})
+  curses: {},
+
+  // Достижения
+  achievements: [],
+
+  // Боссы
+  boss: null,
+  bossesDefeated: 0,
+  bossesList: [],
+
+  // Квесты
+  quests: {},
+  dailyQuests: {},
+
+  // Календарь
+  calendar: {},
+
+  // Настройки
+  settings: {
+    music: true,
+    sound: true,
+    vibration: true,
+    animations: true,
+    eco: false,
+    lang: 'ru',
+    dayNight: true,
+    energy: false,
+    privacyAccepted: false,
+    adsEnabled: false
+  },
+
+  // Энергия
+  energy: 100,
+  energyMax: 100,
+
+  // День/ночь (по МСК)
+  dayNight: true,
+
+  // Погода / стихии
+  weather: 'clear',
+  weatherTs: 0,
+
+  // Адаптивная сложность
+  adaptiveMult: 1,
+  adaptiveTapCount: 0,
+  adaptiveWindowStart: 0,
+
+  // Память кнопки
+  buttonMemoryPulse: 0,
+
+  // Золотая мишень
+  goldenTargetActive: false,
+  goldenTargetEnd: 0,
+
+  // Комбо
+  combo: 0,
+  comboMult: 1,
+  comboEnd: 0,
+
+  // Ярость
+  rageEnd: 0,
+
+  // 7 новых фич
+  features: {
+    realityRift: false,     // Разлом Реальности
+    stabilityCore: false,   // Ядро Стабильности
+    echoTap: false,         // Эхо-тап
+    gravity: false,         // Гравитация
+    mirror: false,          // Зеркало
+    sync: false,            // Синхрон
+    chainReaction: false    // Цепная реакция
+  },
+
+  // PvP / социальное
+  clanCode: null,
+  clanName: null,
+  duelCode: null,
+  duelScore: 0,
+  duelEnd: 0,
+  coopCode: null,
+  tournamentCode: null,
+
+  // Статистика
+  stats: {
+    totalTaps: 0,
+    totalCoins: 0,
+    totalGems: 0,
+    crits: 0,
+    goldenTargets: 0,
+    chests: 0,
+    fish: 0,
+    meteors: 0,
+    bossesKilled: 0,
+    minigamesPlayed: 0,
+    minigamesWon: 0
+  },
+
+  // Сюжет / лор
+  loreSeen: [],
+  loreStage: 0,
+
+  // Аукцион
+  auction: {
+    active: false,
+    skin: null,
+    bid: 0,
+    endTime: 0
+  }
+});
+
+let state = defaultState();
+
+// ---------- ЛОКАЛИЗАЦИЯ ----------
+const LANG = {
+  ru: {
+    // Общее
+    ok: 'ОК', cancel: 'Отмена', close: 'Закрыть', save: 'Сохранить',
+    buy: 'Купить', select: 'Выбрать', selected: 'Выбрано', owned: 'Куплено',
+    locked: 'Закрыто', unlock: 'Открыть', yes: 'Да', no: 'Нет',
+    // Логин
+    login: 'Войти', register: 'Регистрация', guest: 'Играть как гость',
+    forgot: 'Забыли пароль?', logout: 'Выйти',
+    // Шапка
+    coins: 'Монеты', gems: 'Кристаллы', level: 'Уровень', xp: 'XP',
+    // Вкладки
+    shop: 'Магазин', skills: 'Навыки', path: 'Путь', quests: 'Квесты', more: 'Ещё',
+    achievements: 'Достижения', bosses: 'Боссы', pets: 'Питомцы',
+    settings: 'Настройки', stats: 'Статистика', calendar: 'Календарь',
+    // Магазин
+    upgrade: 'Улучшение', cost: 'Цена', perTap: 'за тап',
+    // Навыки
+    skill: 'Навык', learned: 'Изучено',
+    // Путь
+    skins: 'Скины', themes: 'Темы', sounds: 'Звуки', craft: 'Кузница',
+    // Квесты
+    daily: 'Ежедневные', weekly: 'Еженедельные', quest: 'Квест',
+    // Боссы
+    boss: 'Босс', bossFight: 'Бой с боссом', hp: 'HP', time: 'Время',
+    // Питомцы
+    pet: 'Питомец', petBonus: 'Бонус',
+    // Настройки
+    music: 'Музыка', sound: 'Звук', vibration: 'Вибрация',
+    animations: 'Анимации', eco: 'Эко-режим', language: 'Язык',
+    exportSave: 'Экспорт', importSave: 'Импорт', reset: 'Сброс',
+    privacy: 'Политика конфиденциальности', openPrivacy: 'Открыть политику',
+    deleteAccount: 'Удалить аккаунт', dayNight: 'День/ночь',
+    energy: 'Энергия', install: 'Установить',
+    // Тост
+    saved: 'Сохранено', loaded: 'Загружено', copied: 'Скопировано',
+    // Комбо
+    combo: 'Комбо',
+    // Крит
+    crit: 'КРИТ!',
+    // Золотая мишень
+    goldenTarget: '🎯 Золотая мишень! ×10 к тапу на 30 сек!',
+    // Адаптивная сложность
+    adaptiveUp: '📈 Адаптивная сложность ×',
+    adaptiveDown: '🧘 Баланс восстановлен',
+    // Ночь
+    nightTap: '🌙 тап ×0.7',
+    nightIncome: '🌙 ×2',
+    // Проклятия
+    curseActive: 'Проклятие активно',
+    // Ярость
+    rage: 'ЯРОСТЬ!',
+    // Разлом / Ядро / Эхо / Гравитация / Зеркало / Синхрон / Цепная реакция
+    realityRift: 'Разлом Реальности',
+    stabilityCore: 'Ядро Стабильности',
+    echoTap: 'Эхо-тап',
+    gravity: 'Гравитация',
+    mirror: 'Зеркало',
+    sync: 'Синхрон',
+    chainReaction: 'Цепная реакция',
+    // Новый год
+    newYear: 'Новый год', gift: 'Подарок',
+    // Эко
+    ecoOn: 'Эко-режим включён', ecoOff: 'Эко-режим выключен',
+    // Ошибки
+    error: 'Ошибка', noConnection: 'Нет соединения'
+  },
+  en: {
+    ok: 'OK', cancel: 'Cancel', close: 'Close', save: 'Save',
+    buy: 'Buy', select: 'Select', selected: 'Selected', owned: 'Owned',
+    locked: 'Locked', unlock: 'Unlock', yes: 'Yes', no: 'No',
+    login: 'Login', register: 'Register', guest: 'Play as guest',
+    forgot: 'Forgot password?', logout: 'Logout',
+    coins: 'Coins', gems: 'Gems', level: 'Level', xp: 'XP',
+    shop: 'Shop', skills: 'Skills', path: 'Path', quests: 'Quests', more: 'More',
+    achievements: 'Achievements', bosses: 'Bosses', pets: 'Pets',
+    settings: 'Settings', stats: 'Statistics', calendar: 'Calendar',
+    upgrade: 'Upgrade', cost: 'Cost', perTap: 'per tap',
+    skill: 'Skill', learned: 'Learned',
+    skins: 'Skins', themes: 'Themes', sounds: 'Sounds', craft: 'Craft',
+    daily: 'Daily', weekly: 'Weekly', quest: 'Quest',
+    boss: 'Boss', bossFight: 'Boss fight', hp: 'HP', time: 'Time',
+    pet: 'Pet', petBonus: 'Bonus',
+    music: 'Music', sound: 'Sound', vibration: 'Vibration',
+    animations: 'Animations', eco: 'Eco mode', language: 'Language',
+    exportSave: 'Export', importSave: 'Import', reset: 'Reset',
+    privacy: 'Privacy Policy', openPrivacy: 'Open privacy policy',
+    deleteAccount: 'Delete account', dayNight: 'Day/Night',
+    energy: 'Energy', install: 'Install',
+    saved: 'Saved', loaded: 'Loaded', copied: 'Copied',
+    combo: 'Combo', crit: 'CRIT!',
+    goldenTarget: '🎯 Golden target! ×10 per tap for 30s!',
+    adaptiveUp: '📈 Adaptive difficulty ×',
+    adaptiveDown: '🧘 Balance restored',
+    nightTap: '🌙 tap ×0.7',
+    nightIncome: '🌙 ×2',
+    curseActive: 'Curse active',
+    rage: 'RAGE!',
+    realityRift: 'Reality Rift',
+    stabilityCore: 'Stability Core',
+    echoTap: 'Echo Tap',
+    gravity: 'Gravity',
+    mirror: 'Mirror',
+    sync: 'Sync',
+    chainReaction: 'Chain Reaction',
+    newYear: 'New Year', gift: 'Gift',
+    ecoOn: 'Eco mode ON', ecoOff: 'Eco mode OFF',
+    error: 'Error', noConnection: 'No connection'
+  }
+};
+
+function t(key) {
+  const lang = state?.settings?.lang || 'ru';
+  return (LANG[lang] && LANG[lang][key]) || (LANG.ru[key]) || key;
+}
+
+// ---------- WEB AUDIO ----------
+let audioCtx = null;
+let musicOsc = null;
+let musicGain = null;
+
+function getAudioCtx() {
+  if (!audioCtx) {
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    } catch (e) {
+      console.warn('Web Audio не поддерживается');
+    }
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+function playTone(freq = 440, duration = 0.1, type = 'sine', volume = 0.15) {
+  if (!state.settings.sound) return;
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.value = volume;
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start();
+  osc.stop(ctx.currentTime + duration);
+}
+
+const SOUND_MAP = {
+  tap:    () => playTone(660, 0.08, 'triangle', 0.12),
+  crit:   () => { playTone(880, 0.12, 'square', 0.15); setTimeout(() => playTone(1320, 0.15, 'square', 0.12), 60); },
+  golden: () => { playTone(1200, 0.1, 'sine', 0.15); setTimeout(() => playTone(1600, 0.2, 'sine', 0.12), 80); },
+  chest:  () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.15, 'triangle', 0.13), i * 70)); },
+  boss:   () => playTone(150, 0.3, 'sawtooth', 0.2),
+  curse:  () => playTone(200, 0.4, 'sawtooth', 0.15),
+  levelup:() => { [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => playTone(f, 0.15, 'sine', 0.14), i * 90)); },
+  error:  () => playTone(200, 0.2, 'square', 0.12)
+};
+
+function playActiveSound(type = 'tap') {
+  const fn = SOUND_MAP[type] || SOUND_MAP.tap;
+  fn();
+}
+
+// Музыка (простой генератор)
+const MUSIC_NOTES = [261.63, 329.63, 392.00, 440.00, 523.25, 659.25, 783.99];
+
+function startMusic() {
+  if (!state.settings.music) return;
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  if (musicOsc) return;
+  musicGain = ctx.createGain();
+  musicGain.gain.value = 0.04;
+  musicGain.connect(ctx.destination);
+  let idx = 0;
+  musicOsc = setInterval(() => {
+    if (!state.settings.music) return;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = MUSIC_NOTES[idx % MUSIC_NOTES.length];
+    g.gain.value = 0.04;
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.9);
+    idx++;
+  }, 900);
+}
+
+function stopMusic() {
+  if (musicOsc) {
+    clearInterval(musicOsc);
+    musicOsc = null;
+  }
+}
+
+// ---------- ДАННЫЕ: СКИНЫ (30) ----------
+const SKINS = [
+  { id: 'default',   name: 'Огонь',          icon: '🔥', theme: 'default',   price: 0,    currency: 'coins', sound: 'tap' },
+  { id: 'ice',       name: 'Лёд',            icon: '❄️', theme: 'ice',       price: 500,  currency: 'coins', sound: 'tap' },
+  { id: 'water',     name: 'Вода',           icon: '💧', theme: 'water',     price: 800,  currency: 'coins', sound: 'tap' },
+  { id: 'earth',     name: 'Земля',          icon: '🪨', theme: 'earth',     price: 1200, currency: 'coins', sound: 'tap' },
+  { id: 'air',       name: 'Воздух',         icon: '🌪️', theme: 'air',       price: 1500, currency: 'coins', sound: 'tap' },
+  { id: 'lightning', name: 'Молния',         icon: '⚡', theme: 'lightning', price: 2500, currency: 'coins', sound: 'tap' },
+  { id: 'fire2',     name: 'Синий огонь',    icon: '💙', theme: 'fire2',     price: 3500, currency: 'coins', sound: 'tap' },
+  { id: 'whitefire', name: 'Белый огонь',    icon: '🤍', theme: 'whitefire', price: 5000, currency: 'coins', sound: 'tap' },
+  { id: 'gold',      name: 'Золото',         icon: '🏆', theme: 'gold',      price: 8000, currency: 'coins', sound: 'tap' },
+  { id: 'diamond',   name: 'Алмаз',          icon: '💎', theme: 'diamond',   price: 50,   currency: 'gems',  sound: 'tap' },
+  { id: 'shadow',    name: 'Тень',           icon: '🌑', theme: 'shadow',    price: 10000,currency: 'coins', sound: 'tap' },
+  { id: 'light',     name: 'Свет',           icon: '✨', theme: 'light',     price: 12000,currency: 'coins', sound: 'tap' },
+  { id: 'nature',    name: 'Природа',        icon: '🌿', theme: 'nature',    price: 15000,currency: 'coins', sound: 'tap' },
+  { id: 'lava',      name: 'Лава',           icon: '🌋', theme: 'lava',      price: 18000,currency: 'coins', sound: 'tap' },
+  { id: 'ocean',     name: 'Океан',          icon: '🌊', theme: 'ocean',     price: 20000,currency: 'coins', sound: 'tap' },
+  { id: 'storm',     name: 'Шторм',          icon: '⛈️', theme: 'storm',     price: 25000,currency: 'coins', sound: 'tap' },
+  { id: 'cosmos',    name: 'Космос',         icon: '🌌', theme: 'cosmos',    price: 30000,currency: 'coins', sound: 'tap' },
+  { id: 'neon',      name: 'Неон',           icon: '🌈', theme: 'neon',      price: 70,   currency: 'gems',  sound: 'tap' },
+  { id: 'blood',     name: 'Кровь',          icon: '🩸', theme: 'blood',     price: 40000,currency: 'coins', sound: 'tap' },
+  { id: 'crystal',   name: 'Кристалл',       icon: '🔮', theme: 'crystal',   price: 100,  currency: 'gems',  sound: 'tap' },
+  { id: 'candy',     name: 'Конфета',        icon: '🍬', theme: 'candy',     price: 50000,currency: 'coins', sound: 'tap' },
+  { id: 'star',      name: 'Звезда',         icon: '⭐', theme: 'star',      price: 150,  currency: 'gems',  sound: 'tap' },
+  { id: 'snow',      name: 'Снег',           icon: '☃️', theme: 'snow',      price: 60000,currency: 'coins', sound: 'tap' },
+  { id: 'halloween', name: 'Хэллоуин',       icon: '🎃', theme: 'halloween', price: 200,  currency: 'gems',  sound: 'tap' },
+  { id: 'newyear',   name: 'Новый год',      icon: '🎄', theme: 'newyear',   price: 250,  currency: 'gems',  sound: 'tap' },
+  { id: 'easter',    name: 'Пасха',          icon: '🐣', theme: 'easter',    price: 180,  currency: 'gems',  sound: 'tap' },
+  { id: 'valentine', name: 'Валентин',       icon: '💝', theme: 'valentine', price: 160,  currency: 'gems',  sound: 'tap' },
+  { id: 'pirate',    name: 'Пират',          icon: '🏴‍☠️', theme: 'pirate',  price: 300,  currency: 'gems',  sound: 'tap' },
+  { id: 'robot',     name: 'Робот',          icon: '🤖', theme: 'robot',     price: 350,  currency: 'gems',  sound: 'tap' },
+  { id: 'alien',     name: 'Пришелец',       icon: '👽', theme: 'alien',     price: 400,  currency: 'gems',  sound: 'tap' }
+];
+
+// ---------- ДАННЫЕ: ТЕМЫ (30) ----------
+const THEMES = [
+  { id: 'default',   name: 'Огонь',          colors: ['#7c3aed', '#4c1d95', '#0f0c29'] },
+  { id: 'ice',       name: 'Лёд',            colors: ['#67e8f9', '#0ea5e9', '#0c4a6e'] },
+  { id: 'water',     name: 'Вода',           colors: ['#38bdf8', '#0284c7', '#082f49'] },
+  { id: 'earth',     name: 'Земля',          colors: ['#84cc16', '#4d7c0f', '#1a2e05'] },
+  { id: 'air',       name: 'Воздух',         colors: ['#e0f2fe', '#7dd3fc', '#0c4a6e'] },
+  { id: 'lightning', name: 'Молния',         colors: ['#facc15', '#eab308', '#422006'] },
+  { id: 'fire2',     name: 'Синий огонь',    colors: ['#3b82f6', '#1d4ed8', '#172554'] },
+  { id: 'whitefire', name: 'Белый огонь',    colors: ['#ffffff', '#e5e7eb', '#374151'] },
+  { id: 'gold',      name: 'Золото',         colors: ['#fbbf24', '#b45309', '#451a03'] },
+  { id: 'diamond',   name: 'Алмаз',          colors: ['#a5f3fc', '#22d3ee', '#155e75'] },
+  { id: 'shadow',    name: 'Тень',           colors: ['#4b5563', '#1f2937', '#030712'] },
+  { id: 'light',     name: 'Свет',           colors: ['#fef9c3', '#fde68a', '#78350f'] },
+  { id: 'nature',    name: 'Природа',        colors: ['#4ade80', '#16a34a', '#14532d'] },
+  { id: 'lava',      name: 'Лава',           colors: ['#f97316', '#dc2626', '#450a0a'] },
+  { id: 'ocean',     name: 'Океан',          colors: ['#06b6d4', '#0e7490', '#083344'] },
+  { id: 'storm',     name: 'Шторм',          colors: ['#64748b', '#334155', '#0f172a'] },
+  { id: 'cosmos',    name: 'Космос',         colors: ['#8b5cf6', '#3b0764', '#0c0a2a'] },
+  { id: 'neon',      name: 'Неон',           colors: ['#f472b6', '#a855f7', '#1e1b4b'] },
+  { id: 'blood',     name: 'Кровь',          colors: ['#b91c1c', '#7f1d1d', '#1c0a0a'] },
+  { id: 'crystal',   name: 'Кристалл',       colors: ['#c4b5fd', '#8b5cf6', '#2e1065'] },
+  { id: 'candy',     name: 'Конфета',        colors: ['#f9a8d4', '#ec4899', '#831843'] },
+  { id: 'star',      name: 'Звезда',         colors: ['#fde047', '#a16207', '#1c1917'] },
+  { id: 'snow',      name: 'Снег',           colors: ['#e0f2fe', '#bae6fd', '#0c4a6e'] },
+  { id: 'halloween', name: 'Хэллоуин',       colors: ['#f97316', '#7c2d12', '#0a0a0a'] },
+  { id: 'newyear',   name: 'Новый год',      colors: ['#dc2626', '#16a34a', '#0f172a'] },
+  { id: 'easter',    name: 'Пасха',          colors: ['#fbcfe8', '#a7f3d0', '#1e1b4b'] },
+  { id: 'valentine', name: 'Валентин',       colors: ['#fb7185', '#e11d48', '#4c0519'] },
+  { id: 'pirate',    name: 'Пират',          colors: ['#92400e', '#451a03', '#0c0a09'] },
+  { id: 'robot',     name: 'Робот',          colors: ['#94a3b8', '#475569', '#0f172a'] },
+  { id: 'alien',     name: 'Пришелец',       colors: ['#22c55e', '#15803d', '#052e16'] }
+];
+
+// ---------- ДАННЫЕ: ЗВУКИ (30) ----------
+const SOUNDS = [
+  { id: 'default', name: 'Классика', freq: 660 },
+  { id: 'low',     name: 'Низкий',   freq: 330 },
+  { id: 'high',    name: 'Высокий',  freq: 990 },
+  { id: 'mid',     name: 'Средний',  freq: 550 },
+  { id: 'bell',    name: 'Колокол',  freq: 1046 },
+  { id: 'pluck',   name: 'Щипок',    freq: 784 },
+  { id: 'drop',    name: 'Капля',    freq: 880 },
+  { id: 'pop',     name: 'Поп',      freq: 440 },
+  { id: 'click',   name: 'Клик',     freq: 1200 },
+  { id: 'wood',    name: 'Дерево',   freq: 400 },
+  { id: 'metal',   name: 'Металл',   freq: 1500 },
+  { id: 'glass',   name: 'Стекло',   freq: 1800 },
+  { id: 'soft',    name: 'Мягкий',   freq: 300 },
+  { id: 'sharp',   name: 'Резкий',   freq: 1400 },
+  { id: 'deep',    name: 'Глубокий', freq: 200 },
+  { id: 'bright',  name: 'Яркий',    freq: 1600 },
+  { id: 'warm',    name: 'Тёплый',   freq: 520 },
+  { id: 'cold',    name: 'Холодный', freq: 1100 },
+  { id: 'echo',    name: 'Эхо',      freq: 700 },
+  { id: 'pulse',   name: 'Пульс',    freq: 600 },
+  { id: 'chime',   name: 'Перезвон', freq: 1320 },
+  { id: 'drum',    name: 'Барабан',  freq: 250 },
+  { id: 'flute',   name: 'Флейта',   freq: 880 },
+  { id: 'harp',    name: 'Арфа',     freq: 988 },
+  { id: 'organ',   name: 'Орган',    freq: 440 },
+  { id: 'synth',   name: 'Синт',     freq: 740 },
+  { id: 'bass',    name: 'Бас',      freq: 180 },
+  { id: 'lead',    name: 'Лид',      freq: 1200 },
+  { id: 'pad',     name: 'Пэд',      freq: 500 },
+  { id: 'whistle', name: 'Свист',    freq: 1700 }
+];
+
+// ---------- ДАННЫЕ: УЛУЧШЕНИЯ ----------
+const UPGRADES = [
+  { id: 'tap1',   name: 'Сильный палец',     desc: '+1 к тапу',        baseCost: 10,    mult: 1.15, perTap: 1 },
+  { id: 'tap2',   name: 'Крепкий палец',     desc: '+3 к тапу',        baseCost: 100,   mult: 1.18, perTap: 3 },
+  { id: 'tap3',   name: 'Железный палец',    desc: '+10 к тапу',       baseCost: 1000,  mult: 1.2,  perTap: 10 },
+  { id: 'tap4',   name: 'Титановый палец',   desc: '+50 к тапу',       baseCost: 10000, mult: 1.22, perTap: 50 },
+  { id: 'auto1',  name: 'Малый авто-тап',    desc: '+1/сек',           baseCost: 500,   mult: 1.2,  autoPerSec: 1 },
+  { id: 'auto2',  name: 'Средний авто-тап',  desc: '+10/сек',          baseCost: 5000,  mult: 1.22, autoPerSec: 10 },
+  { id: 'auto3',  name: 'Большой авто-тап',  desc: '+100/сек',         baseCost: 50000, mult: 1.25, autoPerSec: 100 }
+];
+
+// ---------- ДАННЫЕ: НАВЫКИ ----------
+const SKILLS = [
+  { id: 'crit1',   name: 'Критический удар I',   desc: '+2% шанс крита',       cost: 1,  maxLevel: 5, effect: { critChance: 0.02 } },
+  { id: 'crit2',   name: 'Критический удар II',  desc: '+5% шанс крита',       cost: 3,  maxLevel: 3, effect: { critChance: 0.05 } },
+  { id: 'combo1',  name: 'Мастер комбо',         desc: '+1 к множителю комбо', cost: 2,  maxLevel: 5, effect: { comboBonus: 1 } },
+  { id: 'gold1',   name: 'Золотая жила',         desc: '+10% монет',           cost: 2,  maxLevel: 5, effect: { coinMult: 0.1 } },
+  { id: 'xp1',     name: 'Быстрое обучение',     desc: '+10% опыта',           cost: 2,  maxLevel: 5, effect: { xpMult: 0.1 } },
+  { id: 'pet1',    name: 'Дружба с питомцами',   desc: '+10% бонус питомцев',  cost: 3,  maxLevel: 5, effect: { petBonusMult: 0.1 } },
+  { id: 'auto1',   name: 'Автоматизация',        desc: '+10% авто-дохода',     cost: 3,  maxLevel: 5, effect: { autoMult: 0.1 } },
+  { id: 'offline1',name: 'Сонный режим',         desc: '+15% оффлайн-дохода',  cost: 2,  maxLevel: 4, effect: { offlineMult: 0.15 } },
+  { id: 'golden1', name: 'Охотник за золотом',   desc: '+20% длительность мишени', cost: 4, maxLevel: 3, effect: { goldenDuration: 0.2 } },
+  { id: 'luck1',   name: 'Удача',                desc: '+5% шанс сундука',     cost: 4,  maxLevel: 5, effect: { chestChance: 0.05 } }
+];
+
+// ---------- ДАННЫЕ: ПИТОМЦЫ (с бонусами) ----------
+const PETS = [
+  { id: 'cat',     name: 'Кот',       icon: '🐱', price: 500,   currency: 'coins', bonus: '+5% к тапу',            effect: { tapMult: 0.05 }, desc: 'Мурчит и поднимает силу каждого тапа на 5%.' },
+  { id: 'dog',     name: 'Пёс',       icon: '🐶', price: 1000,  currency: 'coins', bonus: '+10% к авто-доходу',     effect: { autoMult: 0.10 }, desc: 'Охраняет ферму — авто-доход растёт на 10%.' },
+  { id: 'dragon',  name: 'Дракон',    icon: '🐲', price: 50,    currency: 'gems',  bonus: '+15% к тапу, +5% крит',  effect: { tapMult: 0.15, critChance: 0.05 }, desc: 'Древний дракон: +15% к тапу и +5% шанс крита.' },
+  { id: 'phoenix', name: 'Феникс',    icon: '🔥', price: 80,    currency: 'gems',  bonus: '×2 к комбо-множителю',   effect: { comboMult: 2 }, desc: 'Возрождает огонь — комбо даёт в 2 раза больше.' },
+  { id: 'unicorn', name: 'Единорог',  icon: '🦄', price: 60,    currency: 'gems',  bonus: '+20% к золоту',          effect: { coinMult: 0.20 }, desc: 'Радуга приносит +20% монет за тап.' },
+  { id: 'owl',     name: 'Сова',      icon: '🦉', price: 1500,  currency: 'coins', bonus: '+10% к XP',              effect: { xpMult: 0.10 }, desc: 'Мудрая сова: +10% опыта за всё.' },
+  { id: 'fox',     name: 'Лиса',      icon: '🦊', price: 2000,  currency: 'coins', bonus: '+8% к шансу сундука',    effect: { chestChance: 0.08 }, desc: 'Хитрая лиса чаще находит сундуки (+8%).' },
+  { id: 'panda',   name: 'Панда',     icon: '🐼', price: 3000,  currency: 'coins', bonus: '+10% к оффлайн-доходу',  effect: { offlineMult: 0.10 }, desc: 'Спит и копит оффлайн-доход +10%.' },
+  { id: 'wolf',    name: 'Волк',      icon: '🐺', price: 40,    currency: 'gems',  bonus: '+12% к тапу',            effect: { tapMult: 0.12 }, desc: 'Вожак стаи: +12% к силе тапа.' },
+  { id: 'hamster', name: 'Хомяк',     icon: '🐹', price: 800,   currency: 'coins', bonus: '+5% к авто-доходу',      effect: { autoMult: 0.05 }, desc: 'Запасливый хомяк: +5% к авто-доходу.' }
+];
+
+// ---------- ДАННЫЕ: ПРОКЛЯТИЯ ----------
+const CURSES = [
+  { id: 'weak',    name: 'Слабость',    desc: '−25% к тапу',        duration: 30000, effect: { tapMult: -0.25 } },
+  { id: 'slow',    name: 'Замедление',  desc: '−20% к авто-доходу', duration: 30000, effect: { autoMult: -0.20 } },
+  { id: 'curse',   name: 'Проклятие',   desc: '−15% к монетам',     duration: 30000, effect: { coinMult: -0.15 } }
+];
+
+// ---------- ДАННЫЕ: ДОСТИЖЕНИЯ (27) ----------
+const ACHIEVEMENTS = [
+  { id: 'tap1',    name: 'Первый тап',       desc: 'Сделай 1 тап',          goal: 1,      reward: { coins: 10 } },
+  { id: 'tap100',  name: 'Сотня',            desc: 'Сделай 100 тапов',      goal: 100,    reward: { coins: 100 } },
+  { id: 'tap1000', name: 'Тысяча',           desc: 'Сделай 1 000 тапов',    goal: 1000,   reward: { coins: 500 } },
+  { id: 'tap10000',name: 'Десять тысяч',     desc: 'Сделай 10 000 тапов',   goal: 10000,  reward: { coins: 5000 } },
+  { id: 'tap100000',name: 'Сто тысяч',       desc: 'Сделай 100 000 тапов',  goal: 100000, reward: { coins: 50000 } },
+  { id: 'lvl5',    name: 'Уровень 5',        desc: 'Достигни 5 уровня',     goal: 5,      reward: { gems: 5 } },
+  { id: 'lvl10',   name: 'Уровень 10',       desc: 'Достигни 10 уровня',    goal: 10,     reward: { gems: 10 } },
+  { id: 'lvl25',   name: 'Уровень 25',       desc: 'Достигни 25 уровня',    goal: 25,     reward: { gems: 25 } },
+  { id: 'lvl50',   name: 'Уровень 50',       desc: 'Достигни 50 уровня',    goal: 50,     reward: { gems: 50 } },
+  { id: 'coins1k', name: 'Копилка',          desc: 'Накопи 1 000 монет',    goal: 1000,   reward: { gems: 5 } },
+  { id: 'coins100k',name: 'Богач',           desc: 'Накопи 100 000 монет',  goal: 100000, reward: { gems: 20 } },
+  { id: 'coins1m', name: 'Миллионер',        desc: 'Накопи 1 000 000 монет',goal: 1000000,reward: { gems: 100 } },
+  { id: 'crit1',   name: 'Критик',           desc: 'Сделай 1 крит',         goal: 1,      reward: { coins: 50 } },
+  { id: 'crit100', name: 'Крит-мастер',      desc: 'Сделай 100 критов',     goal: 100,    reward: { coins: 5000 } },
+  { id: 'combo10', name: 'Комбо 10',         desc: 'Достигни комбо 10',     goal: 10,     reward: { coins: 200 } },
+  { id: 'combo30', name: 'Комбо 30',         desc: 'Достигни комбо 30',     goal: 30,     reward: { coins: 2000 } },
+  { id: 'golden1', name: 'Золотой охотник',  desc: 'Поймай 1 мишень',       goal: 1,      reward: { gems: 5 } },
+  { id: 'golden10',name: 'Снайпер',          desc: 'Поймай 10 мишеней',     goal: 10,     reward: { gems: 20 } },
+  { id: 'chest1',  name: 'Сундук',           desc: 'Открой 1 сундук',       goal: 1,      reward: { coins: 500 } },
+  { id: 'chest10', name: 'Кладоискатель',    desc: 'Открой 10 сундуков',    goal: 10,     reward: { gems: 20 } },
+  { id: 'fish1',   name: 'Рыбак',            desc: 'Поймай 1 рыбку',        goal: 1,      reward: { coins: 100 } },
+  { id: 'meteor1', name: 'Метеорит',         desc: 'Поймай 1 метеорит',     goal: 1,      reward: { coins: 500 } },
+  { id: 'boss1',   name: 'Победитель',       desc: 'Победи 1 босса',        goal: 1,      reward: { gems: 10 } },
+  { id: 'boss10',  name: 'Гроза боссов',     desc: 'Победи 10 боссов',      goal: 10,     reward: { gems: 50 } },
+  { id: 'skin5',   name: 'Коллекционер',     desc: 'Собери 5 скинов',       goal: 5,      reward: { gems: 10 } },
+  { id: 'theme5',  name: 'Дизайнер',         desc: 'Собери 5 тем',          goal: 5,      reward: { gems: 10 } },
+  { id: 'pet1',    name: 'Друг',             desc: 'Купи 1 питомца',        goal: 1,      reward: { gems: 5 } }
+];
+
+// ---------- ДАННЫЕ: БОССЫ (20) ----------
+const BOSSES = [
+  { id: 'slime',    name: 'Слайм',        icon: '🟢', hp: 100,    time: 30, reward: { coins: 100 } },
+  { id: 'goblin',   name: 'Гоблин',       icon: '👺', hp: 300,    time: 30, reward: { coins: 300 } },
+  { id: 'skeleton', name: 'Скелет',       icon: '💀', hp: 600,    time: 30, reward: { coins: 600 } },
+  { id: 'zombie',   name: 'Зомби',        icon: '🧟', hp: 1200,   time: 30, reward: { coins: 1200 } },
+  { id: 'orc',      name: 'Орк',          icon: '👹', hp: 2500,   time: 30, reward: { coins: 2500 } },
+  { id: 'troll',    name: 'Тролль',       icon: '🧌', hp: 5000,   time: 30, reward: { coins: 5000 } },
+  { id: 'witch',    name: 'Ведьма',       icon: '🧙‍♀️', hp: 8000,  time: 30, reward: { coins: 8000 } },
+  { id: 'wizard',   name: 'Колдун',       icon: '🧙‍♂️', hp: 12000, time: 30, reward: { coins: 12000 } },
+  { id: 'knight',   name: 'Рыцарь',       icon: '🛡️', hp: 20000,  time: 30, reward: { coins: 20000 } },
+  { id: 'dragon',   name: 'Дракон',       icon: '🐉', hp: 35000,  time: 30, reward: { coins: 35000 } },
+  { id: 'demon',    name: 'Демон',        icon: '😈', hp: 50000,  time: 30, reward: { coins: 50000 } },
+  { id: 'angel',    name: 'Ангел',        icon: '😇', hp: 70000,  time: 30, reward: { coins: 70000 } },
+  { id: 'giant',    name: 'Гигант',       icon: '🗿', hp: 100000, time: 30, reward: { coins: 100000 } },
+  { id: 'hydra',    name: 'Гидра',        icon: '🐍', hp: 150000, time: 30, reward: { coins: 150000 } },
+  { id: 'phoenix',  name: 'Феникс',       icon: '🔥', hp: 200000, time: 30, reward: { coins: 200000 } },
+  { id: 'leviathan',name: 'Левиафан',     icon: '🐋', hp: 300000, time: 30, reward: { coins: 300000 } },
+  { id: 'titan',    name: 'Титан',        icon: '⚡', hp: 450000, time: 30, reward: { coins: 450000 } },
+  { id: 'void',     name: 'Пустота',      icon: '🕳️', hp: 700000, time: 30, reward: { coins: 700000 } },
+  { id: 'chaos',    name: 'Хаос',         icon: '🌀', hp: 1000000,time: 30, reward: { coins: 1000000 } },
+  { id: 'god',      name: 'Бог',          icon: '👑', hp: 1500000,time: 30, reward: { coins: 1500000 } }
+];
+
+// ---------- 7 НОВЫХ ФИЧ (данные) ----------
+const NEW_FEATURES = [
+  { id: 'realityRift',    name: 'Разлом Реальности', desc: 'Шанс 5% на тап: ×5 монет на 10 сек', price: 5,  currency: 'gems' },
+  { id: 'stabilityCore',  name: 'Ядро Стабильности', desc: 'Защита от проклятий (50% шанс игнорировать)', price: 10, currency: 'gems' },
+  { id: 'echoTap',        name: 'Эхо-тап',           desc: 'Каждый 10-й тап → 3 доп. тапа', price: 8, currency: 'gems' },
+  { id: 'gravity',        name: 'Гравитация',        desc: 'Авто-доход ×1.5', price: 15, currency: 'gems' },
+  { id: 'mirror',         name: 'Зеркало',           desc: '10 сек инверсия: крит ×10', price: 12, currency: 'gems' },
+  { id: 'sync',           name: 'Синхрон',           desc: 'Вторая кнопка появляется на 10 сек', price: 20, currency: 'gems' },
+  { id: 'chainReaction',  name: 'Цепная реакция',    desc: 'Каждый 5-й тап даёт +50% к следующему', price: 18, currency: 'gems' }
+];
+
+// ---------- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ STATE ----------
+function hasSkill(id) {
+  return (state.skills[id] || 0) > 0;
+}
+function skillLevel(id) {
+  return state.skills[id] || 0;
+}
+function hasFeature(id) {
+  return !!state.features[id];
+}
+function hasPet(id) {
+  return state.pets.includes(id);
+}
+function getPetById(id) {
+  return PETS.find(p => p.id === id);
+}
+function getSkinById(id) {
+  return SKINS.find(s => s.id === id);
+}
+function getThemeById(id) {
+  return THEMES.find(t => t.id === id);
+}
+function getUpgradeById(id) {
+  return UPGRADES.find(u => u.id === id);
+}
+
+// ---------- ФОРМАТ ЧИСЕЛ ----------
+function fmt(n) {
+  if (n >= 1e12) return (n / 1e12).toFixed(1) + 'T';
+  if (n >= 1e9)  return (n / 1e9).toFixed(1) + 'B';
+  if (n >= 1e6)  return (n / 1e6).toFixed(1) + 'M';
+  if (n >= 1e3)  return (n / 1e3).toFixed(1) + 'K';
+  return Math.floor(n).toString();
+}
+// ============================================================
+// ЧАСТЬ 3 — СОХРАНЕНИЕ, FIREBASE SYNC, XP/УРОВНИ, РЕНДЕР, ТОСТ
+// ============================================================
+
+// ---------- FIREBASE (базовый конфиг; Auth подключим в Части 5) ----------
+const firebaseConfig = {
+  apiKey: "AIzaSyDREPhkhxvE-M1A8LH4lNabukeM39rrHZg",
+  authDomain: "tapalka-ultra.firebaseapp.com",
+  databaseURL: "https://tapalka-ultra-default-rtdb.firebaseio.com",
+  projectId: "tapalka-ultra",
+  storageBucket: "tapalka-ultra.firebasestorage.app",
+  messagingSenderId: "838163700740",
+  appId: "1:838163700740:web:6fbfc831d3a9a3897de951"
+};
+
+let fbApp = null;
+let fbAuth = null;
+let fbDb = null;
+let currentUser = null;
+
+// Firebase грузим динамически (CDN 13.5.0), чтобы не тормозить старт
+async function initFirebase() {
+  try {
+    const [{ initializeApp }, authMod, dbMod] = await Promise.all([
+      import('https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js'),
+      import('https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js')
+    ]);
+    fbApp = initializeApp(firebaseConfig);
+    fbAuth = authMod.getAuth(fbApp);
+    fbDb = dbMod.getDatabase(fbApp);
+    // Сохраняем модули для использования в Части 5
+    window._fbAuthMod = authMod;
+    window._fbDbMod = dbMod;
+    console.log('✅ Firebase инициализирован');
+    return true;
+  } catch (e) {
+    console.warn('⚠️ Firebase недоступен (оффлайн?)', e);
+    return false;
+  }
+}
+
+// ---------- СОХРАНЕНИЕ LOCALSTORAGE ----------
+let saveTimer = null;
+
+function saveLocal() {
+  try {
+    state.lastSave = Date.now();
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.warn('Ошибка saveLocal', e);
+  }
+}
+
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    // Мягкое слияние с defaultState — чтобы новые поля появились
+    const def = defaultState();
+    state = mergeDeep(def, parsed);
+    return true;
+  } catch (e) {
+    console.warn('Ошибка loadLocal', e);
+    return false;
+  }
+}
+
+function mergeDeep(target, source) {
+  const out = { ...target };
+  for (const key in source) {
+    if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
+      out[key] = mergeDeep(target[key] || {}, source[key]);
+    } else if (source[key] !== undefined) {
+      out[key] = source[key];
+    }
+  }
+  return out;
+}
+
+function scheduleSave() {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    saveLocal();
+    syncToFirebase();
+  }, 300);
+}
+
+function forceSave() {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveLocal();
+  syncToFirebase();
+}
+
+// ---------- СИНХРОНИЗАЦИЯ С FIREBASE ----------
+let syncInProgress = false;
+let lastSyncTime = 0;
+
+async function syncToFirebase() {
+  if (!fbDb || !currentUser || syncInProgress) return;
+  if (Date.now() - lastSyncTime < 5000) return;
+  syncInProgress = true;
+  try {
+    const dbMod = window._fbDbMod;
+    const ref = dbMod.ref(fbDb, 'users/' + currentUser.uid);
+    await dbMod.set(ref, { state: state, ts: Date.now() });
+    lastSyncTime = Date.now();
+    setSyncStatus('ok');
+  } catch (e) {
+    console.warn('syncToFirebase error', e);
+    setSyncStatus('err');
+  } finally {
+    syncInProgress = false;
+  }
+}
+
+async function loadFromFirebase() {
+  if (!fbDb || !currentUser) return false;
+  try {
+    const dbMod = window._fbDbMod;
+    const ref = dbMod.ref(fbDb, 'users/' + currentUser.uid);
+    const snap = await dbMod.get(ref);
+    if (snap.exists()) {
+      const data = snap.val();
+      if (data && data.state) {
+        const localTs = state.lastSave || 0;
+        const remoteTs = data.ts || 0;
+        if (remoteTs > localTs) {
+          const def = defaultState();
+          state = mergeDeep(def, data.state);
+          saveLocal();
+          console.log('✅ Загружено из Firebase (новее локального)');
+          return true;
+        }
+      }
+    }
+  } catch (e) {
+    console.warn('loadFromFirebase error', e);
+  }
+  return false;
+}
+
+function setSyncStatus(status) {
+  const el = document.getElementById('syncStatus');
+  if (!el) return;
+  if (status === 'ok') {
+    el.textContent = '● Синхронизировано';
+    el.className = 'sync-status ok';
+  } else if (status === 'err') {
+    el.textContent = '● Не удалось синхронизировать';
+    el.className = 'sync-status err';
+  } else {
+    el.textContent = '● Ожидание...';
+    el.className = 'sync-status';
+  }
+}
+
+// ---------- XP И УРОВНИ ----------
+function xpForLevel(level) {
+  return Math.floor(100 * Math.pow(1.15, level - 1));
+}
+
+function addXP(amount) {
+  state.xp += amount;
+  state.totalXp += amount;
+  while (state.xp >= xpForLevel(state.level)) {
+    state.xp -= xpForLevel(state.level);
+    state.level++;
+    onLevelUp(state.level);
+  }
+  scheduleSave();
+}
+
+function onLevelUp(newLevel) {
+  playActiveSound('levelup');
+  toast(`🎉 Уровень ${newLevel}!`);
+  // Награда за уровень
+  const reward = newLevel * 10;
+  state.coins += reward;
+  // Разблокировка скинов/тем по уровням
+  if (newLevel === 5) state.gems += 5;
+  if (newLevel === 10) state.gems += 10;
+  if (newLevel === 25) state.gems += 25;
+  if (newLevel === 50) state.gems += 50;
+  // Проверка достижений
+  if (typeof checkAchievements === 'function') checkAchievements();
+}
+
+// ---------- РАСЧЁТ ДОХОДА ----------
+function getEffectivePerTap() {
+  let base = 1;
+  // Улучшения
+  for (const u of UPGRADES) {
+    const lvl = state.upgrades[u.id] || 0;
+    if (lvl > 0 && u.perTap) base += lvl * u.perTap;
+  }
+  // Навыки
+  if (hasSkill('gold1')) base *= (1 + skillLevel('gold1') * 0.1);
+  // Питомцы
+  const pet = getPetById(state.selectedPet);
+  if (pet && pet.effect?.tapMult) base *= (1 + pet.effect.tapMult);
+  // Скины (эволюция)
+  if (state.skinEvolution >= 2) base *= 1.5;
+  else if (state.skinEvolution >= 1) base *= 1.2;
+  // 7 новых фич
+  if (hasFeature('echoTap')) base *= 1.1;
+  if (hasFeature('chainReaction')) base *= 1.15;
+  // День/ночь (ночью тапы ×0.7)
+  if (state.dayNight !== false && isNight()) base *= 0.7;
+  // Проклятия
+  if (state.curses.weak && Date.now() < state.curses.weak) base *= 0.75;
+  // Золотая мишень
+  if (state.goldenTargetActive && Date.now() < state.goldenTargetEnd) base *= 10;
+  // Адаптивная сложность
+  base *= state.adaptiveMult || 1;
+  return base;
+}
+
+function getEffectiveAutoIncome() {
+  let base = 0;
+  for (const u of UPGRADES) {
+    const lvl = state.upgrades[u.id] || 0;
+    if (lvl > 0 && u.autoPerSec) base += lvl * u.autoPerSec;
+  }
+  // Навыки
+  if (hasSkill('auto1')) base *= (1 + skillLevel('auto1') * 0.1);
+  // Питомцы
+  const pet = getPetById(state.selectedPet);
+  if (pet && pet.effect?.autoMult) base *= (1 + pet.effect.autoMult);
+  // 7 новых фич
+  if (hasFeature('gravity')) base *= 1.5;
+  // День/ночь (ночью доход ×2)
+  if (state.dayNight !== false && isNight()) base *= 2;
+  // Проклятия
+  if (state.curses.slow && Date.now() < state.curses.slow) base *= 0.8;
+  if (state.curses.curse && Date.now() < state.curses.curse) base *= 0.85;
+  return base;
+}
+
+// ---------- ДЕНЬ / НОЧЬ (по МСК) ----------
+function isNight() {
+  const now = new Date();
+  const msk = new Date(now.getTime() + (now.getTimezoneOffset() + 180) * 60000);
+  const h = msk.getHours();
+  return h >= 21 || h < 7;
+}
+
+// ---------- ТОСТ ----------
+let toastTimer = null;
+function toast(msg, duration = 2200) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.classList.remove('show');
+  }, duration);
+}
+
+// ---------- РЕНДЕР ----------
+let renderFrame = null;
+function render() {
+  if (renderFrame) cancelAnimationFrame(renderFrame);
+  renderFrame = requestAnimationFrame(() => {
+    renderLight();
+    // Тяжёлый рендер модалок (если открыты) — отдельно
+    if (typeof renderActiveModal === 'function') renderActiveModal();
+  });
+}
+
+function renderLight() {
+  // Монеты
+  const coinsEl = document.getElementById('coinsDisplay');
+  if (coinsEl) coinsEl.textContent = fmt(state.coins);
+  // Кристаллы
+  const gemsEl = document.getElementById('gemsDisplay');
+  if (gemsEl) gemsEl.textContent = fmt(state.gems);
+  // Уровень
+  const lvlEl = document.getElementById('levelDisplay');
+  if (lvlEl) lvlEl.textContent = state.level;
+  // XP
+  const xpEl = document.getElementById('xpDisplay');
+  if (xpEl) xpEl.textContent = `${state.xp}/${xpForLevel(state.level)}`;
+  // Имя игрока
+  const nameEl = document.getElementById('playerName');
+  if (nameEl) {
+    if (currentUser && currentUser.email) {
+      nameEl.textContent = currentUser.email.split('@')[0];
+    } else {
+      nameEl.textContent = 'Гость';
+    }
+  }
+  // Питомец
+  const petDisplay = document.getElementById('petDisplay');
+  if (petDisplay) {
+    if (state.selectedPet) {
+      const pet = getPetById(state.selectedPet);
+      if (pet) {
+        petDisplay.style.display = 'flex';
+        petDisplay.querySelector('.pet-icon').textContent = pet.icon;
+        petDisplay.querySelector('.pet-name').textContent = pet.name;
+      }
+    } else {
+      petDisplay.style.display = 'none';
+    }
+  }
+  // Ночной бейдж
+  const nightBadge = document.getElementById('nightBadge');
+  if (nightBadge) {
+    const night = state.dayNight !== false && isNight();
+    nightBadge.classList.toggle('show', night);
+  }
+  // Адаптивный бейдж
+  const adaptiveBadge = document.getElementById('adaptiveBadge');
+  if (adaptiveBadge) {
+    if (state.adaptiveMult > 1) {
+      adaptiveBadge.textContent = `📈 ×${state.adaptiveMult.toFixed(2)}`;
+      adaptiveBadge.classList.add('show');
+    } else {
+      adaptiveBadge.classList.remove('show');
+    }
+  }
+}
+
+// ---------- ВСПОМОГАТЕЛЬНОЕ ----------
+function copyToClipboard(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => toast('📋 ' + t('copied'))).catch(() => {});
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast('📋 ' + t('copied')); } catch (e) {}
+    ta.remove();
+  }
+}
+
+function formatTime(ms) {
+  const s = Math.floor(ms / 1000);
+  const m = Math.floor(s / 60);
+  const h = Math.floor(m / 60);
+  if (h > 0) return `${h}ч ${m % 60}м`;
+  if (m > 0) return `${m}м ${s % 60}с`;
+  return `${s}с`;
+}
+
+// ---------- ПРОВЕРКА ДОСТИЖЕНИЙ (заглушка; полная реализация — Часть 8) ----------
+function checkAchievements() {
+  // будет дополнено
+}
+// ============================================================
+// ЧАСТЬ 4 — ВИЗУАЛ: АТМОСФЕРА, ТЕМЫ, СКИНЫ, ЭВОЛЮЦИЯ, ПОГОДА,
+//           ТРЯСКА ЭКРАНА, ВЗРЫВ ПРИ КРИТЕ
+// ============================================================
+
+// ---------- СТИЛИ СКИНОВ (фон кнопки) ----------
+const skinStyles = {
+  default:   'radial-gradient(circle at 35% 30%, #f97316, #ea580c 45%, #7c2d12 100%)',
+  ice:       'radial-gradient(circle at 35% 30%, #bae6fd, #38bdf8 45%, #0c4a6e 100%)',
+  water:     'radial-gradient(circle at 35% 30%, #7dd3fc, #0284c7 45%, #082f49 100%)',
+  earth:     'radial-gradient(circle at 35% 30%, #a3e635, #65a30d 45%, #1a2e05 100%)',
+  air:       'radial-gradient(circle at 35% 30%, #f0f9ff, #7dd3fc 45%, #0c4a6e 100%)',
+  lightning: 'radial-gradient(circle at 35% 30%, #fef08a, #eab308 45%, #422006 100%)',
+  fire2:     'radial-gradient(circle at 35% 30%, #93c5fd, #2563eb 45%, #172554 100%)',
+  whitefire: 'radial-gradient(circle at 35% 30%, #ffffff, #e5e7eb 45%, #4b5563 100%)',
+  gold:      'radial-gradient(circle at 35% 30%, #fde047, #f59e0b 45%, #451a03 100%)',
+  diamond:   'radial-gradient(circle at 35% 30%, #cffafe, #22d3ee 45%, #155e75 100%)',
+  shadow:    'radial-gradient(circle at 35% 30%, #6b7280, #374151 45%, #030712 100%)',
+  light:     'radial-gradient(circle at 35% 30%, #fef9c3, #fde68a 45%, #78350f 100%)',
+  nature:    'radial-gradient(circle at 35% 30%, #86efac, #22c55e 45%, #14532d 100%)',
+  lava:      'radial-gradient(circle at 35% 30%, #fdba74, #ea580c 45%, #450a0a 100%)',
+  ocean:     'radial-gradient(circle at 35% 30%, #67e8f9, #06b6d4 45%, #083344 100%)',
+  storm:     'radial-gradient(circle at 35% 30%, #cbd5e1, #475569 45%, #0f172a 100%)',
+  cosmos:    'radial-gradient(circle at 35% 30%, #c4b5fd, #7c3aed 45%, #0c0a2a 100%)',
+  neon:      'radial-gradient(circle at 35% 30%, #f9a8d4, #ec4899 45%, #4a044e 100%)',
+  blood:     'radial-gradient(circle at 35% 30%, #fca5a5, #dc2626 45%, #1c0a0a 100%)',
+  crystal:   'radial-gradient(circle at 35% 30%, #ddd6fe, #8b5cf6 45%, #2e1065 100%)',
+  candy:     'radial-gradient(circle at 35% 30%, #fbcfe8, #f472b6 45%, #831843 100%)',
+  star:      'radial-gradient(circle at 35% 30%, #fef9c3, #eab308 45%, #1c1917 100%)',
+  snow:      'radial-gradient(circle at 35% 30%, #ffffff, #bae6fd 45%, #0c4a6e 100%)',
+  halloween: 'radial-gradient(circle at 35% 30%, #fdba74, #ea580c 45%, #0a0a0a 100%)',
+  newyear:   'radial-gradient(circle at 35% 30%, #fca5a5, #dc2626 45%, #14532d 100%)',
+  easter:    'radial-gradient(circle at 35% 30%, #fbcfe8, #a7f3d0 45%, #1e1b4b 100%)',
+  valentine: 'radial-gradient(circle at 35% 30%, #fda4af, #e11d48 45%, #4c0519 100%)',
+  pirate:    'radial-gradient(circle at 35% 30%, #fbbf24, #92400e 45%, #0c0a09 100%)',
+  robot:     'radial-gradient(circle at 35% 30%, #cbd5e1, #64748b 45%, #0f172a 100%)',
+  alien:     'radial-gradient(circle at 35% 30%, #86efac, #22c55e 45%, #052e16 100%)'
+};
+
+// ---------- ПРИМЕНЕНИЕ СКИНА ----------
+function applySkin(skinId = null) {
+  const id = skinId || state.selectedSkin || 'default';
+  const btn = document.getElementById('tapButton');
+  if (!btn) return;
+  const bg = skinStyles[id] || skinStyles.default;
+  btn.style.background = bg;
+
+  // Эволюция: 3 стадии (0 / 100 / 1000 тапов)
+  let evo = 0;
+  if (state.taps >= 1000) evo = 2;
+  else if (state.taps >= 100) evo = 1;
+  state.skinEvolution = evo;
+
+  if (evo === 2) {
+    btn.style.filter = 'brightness(1.35) saturate(1.3)';
+    btn.style.boxShadow = '0 0 60px rgba(255,255,255,0.8), inset 0 -8px 20px rgba(0,0,0,0.3)';
+  } else if (evo === 1) {
+    btn.style.filter = 'brightness(1.15) saturate(1.15)';
+    btn.style.boxShadow = '0 0 48px rgba(96,165,250,0.8), inset 0 -8px 20px rgba(0,0,0,0.35)';
+  } else {
+    btn.style.filter = '';
+    btn.style.boxShadow = '0 0 40px rgba(124,58,237,0.6), inset 0 -8px 20px rgba(0,0,0,0.35), inset 0 6px 14px rgba(255,255,255,0.25)';
+  }
+
+  // Переливание (shimmer) — если анимации включены и эко выкл
+  if (state.settings.animations && !state.settings.eco) {
+    btn.classList.add('shimmer');
+  } else {
+    btn.classList.remove('shimmer');
+  }
+}
+
+// ---------- ПРИМЕНЕНИЕ ТЕМЫ ----------
+function applyTheme(themeId = null) {
+  const id = themeId || state.selectedTheme || 'default';
+  const theme = getThemeById(id) || THEMES[0];
+  const atmo = document.getElementById('atmosphere');
+  if (atmo) {
+    const c = theme.colors || ['#7c3aed', '#4c1d95', '#0f0c29'];
+    atmo.style.background = `radial-gradient(circle at 50% 30%, ${c[0]} 0%, ${c[1]} 45%, ${c[2]} 100%)`;
+  }
+  // Меняем theme-color в meta для PWA
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute('content', theme.colors[1] || '#1e1b4b');
+}
+
+// ---------- ВИЗУАЛ В ЦЕЛОМ ----------
+function applyVisuals() {
+  applyTheme();
+  applySkin();
+  // Эко-режим
+  document.body.classList.toggle('eco-mode', !!state.settings.eco);
+  // Ночь
+  const atmo = document.getElementById('atmosphere');
+  if (atmo) {
+    const night = state.dayNight !== false && isNight();
+    atmo.classList.toggle('night', night);
+  }
+  // Музыка
+  if (state.settings.music) startMusic(); else stopMusic();
+}
+
+// ---------- ГЕНЕРАЦИЯ АТМОСФЕРЫ (частицы фона) ----------
+function generateAtmosphere() {
+  const layer = document.getElementById('weatherLayer');
+  if (!layer) return;
+  layer.innerHTML = '';
+  // Лёгкие "звёзды" на фоне
+  if (state.settings.eco || !state.settings.animations) return;
+  const count = 18;
+  for (let i = 0; i < count; i++) {
+    const dot = document.createElement('div');
+    dot.style.cssText = `
+      position:absolute;
+      width:${2 + Math.random() * 3}px;
+      height:${2 + Math.random() * 3}px;
+      border-radius:50%;
+      background:rgba(255,255,255,${0.15 + Math.random() * 0.35});
+      left:${Math.random() * 100}%;
+      top:${Math.random() * 100}%;
+      animation:floatDot ${6 + Math.random() * 6}s ease-in-out infinite alternate;
+      animation-delay:${Math.random() * 4}s;
+      pointer-events:none;
+    `;
+    layer.appendChild(dot);
+  }
+  // Ключевые кадры для точек (если ещё нет)
+  if (!document.getElementById('floatDotStyle')) {
+    const style = document.createElement('style');
+    style.id = 'floatDotStyle';
+    style.textContent = `
+      @keyframes floatDot {
+        0% { transform: translate(0,0); opacity:0.3; }
+        100% { transform: translate(${Math.random() * 30 - 15}px, ${Math.random() * 30 - 15}px); opacity:0.8; }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+}
+
+// ---------- ПОГОДА / ШТОРМ (частицы) ----------
+function spawnWeatherParticles(type = null) {
+  const w = type || state.weather || 'clear';
+  const layer = document.getElementById('weatherLayer');
+  if (!layer) return;
+  // Если эко — не спавним
+  if (state.settings.eco || !state.settings.animations) return;
+
+  const banner = document.getElementById('weatherBanner');
+  if (banner) {
+    const texts = {
+      clear: '',
+      rain: '🌧️ Дождь',
+      storm: '⛈️ Шторм',
+      snow: '❄️ Снег',
+      meteor: '☄️ Метеоритный дождь'
+    };
+    if (texts[w]) {
+      banner.textContent = texts[w];
+      banner.classList.add('show');
+      setTimeout(() => banner.classList.remove('show'), 4000);
+    }
+  }
+
+  // Частицы
+  const count = w === 'storm' ? 20 : w === 'rain' ? 12 : w === 'snow' ? 14 : 0;
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    let emoji = '💧', dur = 1.5;
+    if (w === 'snow') { emoji = '❄️'; dur = 3; }
+    if (w === 'storm') { emoji = '⚡'; dur = 1; }
+    p.textContent = emoji;
+    p.style.cssText = `
+      position:absolute;
+      left:${Math.random() * 100}%;
+      top:-30px;
+      font-size:${10 + Math.random() * 12}px;
+      opacity:0.7;
+      animation:weatherFall ${dur + Math.random()}s linear forwards;
+      pointer-events:none;
+    `;
+    layer.appendChild(p);
+    setTimeout(() => p.remove(), (dur + 1) * 1000);
+  }
+
+  if (!document.getElementById('weatherFallStyle')) {
+    const style = document.createElement('style');
+    style.id = 'weatherFallStyle';
+    style.textContent = `
+      @keyframes weatherFall {
+        0% { transform: translateY(0); opacity:0.8; }
+        100% { transform: translateY(110vh); opacity:0; }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+}
+
+// ---------- ТРЯСКА ЭКРАНА ----------
+function shakeScreen(intensity = 8, duration = 250) {
+  if (state.settings.eco || !state.settings.animations) return;
+  const app = document.getElementById('app');
+  if (!app) return;
+  const start = performance.now();
+  function frame(now) {
+    const elapsed = now - start;
+    if (elapsed >= duration) {
+      app.style.transform = '';
+      return;
+    }
+    const power = intensity * (1 - elapsed / duration);
+    const dx = (Math.random() - 0.5) * power * 2;
+    const dy = (Math.random() - 0.5) * power * 2;
+    app.style.transform = `translate(${dx}px, ${dy}px)`;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---------- ВЗРЫВ ПРИ КРИТЕ ----------
+function spawnCritExplosion(x, y) {
+  if (state.settings.eco || !state.settings.animations) return;
+  const tapArea = document.getElementById('tapArea');
+  if (!tapArea) return;
+  const rect = tapArea.getBoundingClientRect();
+  const cx = (x || rect.left + rect.width / 2) - rect.left;
+  const cy = (y || rect.top + rect.height / 2) - rect.top;
+
+  for (let i = 0; i < 6; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.textContent = ['💥', '✨', '⭐', '💫'][Math.floor(Math.random() * 4)];
+    const angle = (Math.PI * 2 * i) / 6 + Math.random() * 0.5;
+    const dist = 60 + Math.random() * 50;
+    p.style.left = cx + 'px';
+    p.style.top = cy + 'px';
+    p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+    p.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+    p.style.fontSize = (16 + Math.random() * 10) + 'px';
+    tapArea.appendChild(p);
+    setTimeout(() => p.remove(), 850);
+  }
+}
+
+// ---------- ПРОКЛЯТИЯ / ЯРОСТЬ (визуал) ----------
+function applyCurseVisual() {
+  const atmo = document.getElementById('atmosphere');
+  if (!atmo) return;
+  let active = false;
+  for (const k in state.curses) {
+    if (state.curses[k] && Date.now() < state.curses[k]) { active = true; break; }
+  }
+  atmo.style.filter = active ? 'hue-rotate(280deg) brightness(0.85)' : '';
+}
+
+function applyRageVisual() {
+  const btn = document.getElementById('tapButton');
+  if (!btn) return;
+  const rageActive = state.rageEnd && Date.now() < state.rageEnd;
+  if (rageActive) {
+    btn.style.filter = (btn.style.filter || '') + ' brightness(1.25)';
+  }
+}
+
+// ---------- ВОЛНА ПРИ ТАПЕ ----------
+function spawnTapWave(clientX, clientY) {
+  if (state.settings.eco || !state.settings.animations) return;
+  const tapArea = document.getElementById('tapArea');
+  if (!tapArea) return;
+  const rect = tapArea.getBoundingClientRect();
+  const wave = document.createElement('div');
+  wave.className = 'tap-wave';
+  wave.style.left = ((clientX || rect.left + rect.width / 2) - rect.left - 10) + 'px';
+  wave.style.top = ((clientY || rect.top + rect.height / 2) - rect.top - 10) + 'px';
+  tapArea.appendChild(wave);
+  setTimeout(() => wave.remove(), 520);
+}
+
+// ---------- ПОЛНЫЙ ПЕРЕСЧЁТ ВИЗУАЛА ----------
+function refreshAllVisuals() {
+  applyTheme();
+  applySkin();
+  applyVisuals();
+}
+// ============================================================
+// ЧАСТЬ 5 — AUTH, ЛИДЕРБОРД, ДРУЗЬЯ, ДУЭЛИ, КЛАНЫ, КООП,
+//           ТУРНИР, ЕЖЕДНЕВНЫЙ БОСС
+// ============================================================
+
+// ---------- AUTH ----------
+async function startAuthListener() {
+  if (!fbAuth || !window._fbAuthMod) return;
+  const { onAuthStateChanged } = window._fbAuthMod;
+  onAuthStateChanged(fbAuth, async (user) => {
+    if (user) {
+      currentUser = user;
+      console.log('✅ Вход:', user.email || 'аноним');
+      await loadFromFirebase();
+      showGameScreen();
+      render();
+    } else {
+      currentUser = null;
+      console.log('ℹ️ Пользователь не вошёл');
+    }
+  });
+}
+
+async function loginEmail(email, password) {
+  if (!fbAuth || !window._fbAuthMod) { toast('Firebase не готов'); return false; }
+  const { signInWithEmailAndPassword } = window._fbAuthMod;
+  try {
+    await signInWithEmailAndPassword(fbAuth, email, password);
+    toast('✅ Вход выполнен');
+    return true;
+  } catch (e) {
+    toast('❌ Ошибка входа: ' + (e.message || 'неизвестно'));
+    playActiveSound('error');
+    return false;
+  }
+}
+
+async function registerEmail(email, password) {
+  if (!fbAuth || !window._fbAuthMod) { toast('Firebase не готов'); return false; }
+  const { createUserWithEmailAndPassword } = window._fbAuthMod;
+  try {
+    await createUserWithEmailAndPassword(fbAuth, email, password);
+    toast('✅ Регистрация успешна');
+    return true;
+  } catch (e) {
+    toast('❌ Ошибка регистрации: ' + (e.message || 'неизвестно'));
+    playActiveSound('error');
+    return false;
+  }
+}
+
+async function loginAsGuest() {
+  if (!fbAuth || !window._fbAuthMod) { showGameScreen(); return; }
+  const { signInAnonymously } = window._fbAuthMod;
+  try {
+    await signInAnonymously(fbAuth);
+    toast('👤 Вход как гость');
+  } catch (e) {
+    // Если анонимный вход не включён — просто играем локально
+    showGameScreen();
+  }
+}
+
+async function logoutUser() {
+  if (!fbAuth || !window._fbAuthMod) return;
+  const { signOut } = window._fbAuthMod;
+  try {
+    await signOut(fbAuth);
+    currentUser = null;
+    toast('👋 Выход');
+    location.reload();
+  } catch (e) {
+    toast('Ошибка выхода');
+  }
+}
+
+async function resetPassword(email) {
+  if (!fbAuth || !window._fbAuthMod) { toast('Firebase не готов'); return; }
+  const { sendPasswordResetEmail } = window._fbAuthMod;
+  try {
+    await sendPasswordResetEmail(fbAuth, email);
+    toast('📧 Письмо отправлено на ' + email);
+  } catch (e) {
+    toast('❌ Ошибка: ' + (e.message || 'неизвестно'));
+  }
+}
+
+// ---------- ЛИДЕРБОРД ----------
+async function loadLeaderboard() {
+  if (!fbDb || !window._fbDbMod) return [];
+  const { ref, get } = window._fbDbMod;
+  try {
+    const snap = await get(ref(fbDb, 'leaderboard'));
+    if (!snap.exists()) return [];
+    const val = snap.val();
+    const arr = Object.entries(val).map(([uid, d]) => ({ uid, ...d }));
+    arr.sort((a, b) => (b.score || 0) - (a.score || 0));
+    return arr.slice(0, 50);
+  } catch (e) {
+    console.warn('loadLeaderboard error', e);
+    return [];
+  }
+}
+
+async function pushLeaderboard() {
+  if (!fbDb || !currentUser || !window._fbDbMod) return;
+  const { ref, set } = window._fbDbMod;
+  try {
+    const name = (currentUser.email ? currentUser.email.split('@')[0] : 'Гость');
+    await set(ref(fbDb, 'leaderboard/' + currentUser.uid), {
+      name,
+      score: Math.floor(state.coins),
+      taps: state.taps,
+      level: state.level,
+      ts: Date.now()
+    });
+  } catch (e) {
+    console.warn('pushLeaderboard error', e);
+  }
+}
+
+function openLeaderboardModal() {
+  const modal = createModal('🏆 Лидерборд', `
+    <input type="text" id="lbSearch" class="search-input" placeholder="Поиск по имени...">
+    <div id="lbList" class="modal-body">Загрузка...</div>
+  `);
+  const input = document.getElementById('lbSearch');
+  let allData = [];
+  loadLeaderboard().then(data => {
+    allData = data;
+    renderList('');
+    if (input) {
+      input.addEventListener('input', () => renderList(input.value.trim().toLowerCase()));
+    }
+  });
+
+  function renderList(filter) {
+    const box = document.getElementById('lbList');
+    if (!box) return;
+    if (filter === 'boom') {
+      box.innerHTML = `<div style="text-align:center;font-size:60px;animation:giftWiggle .4s infinite;">💥 BOOM! 💥</div>
+        <p style="text-align:center;color:#fbbf24;font-weight:700;">Пасхалка найдена!</p>`;
+      playActiveSound('golden');
+      state.gems += 10;
+      toast('💥 +10 кристаллов за пасхалку!');
+      scheduleSave();
+      return;
+    }
+    const list = filter ? allData.filter(u => (u.name || '').toLowerCase().includes(filter)) : allData;
+    if (!list.length) { box.innerHTML = '<p style="opacity:.7;">Никого не найдено.</p>'; return; }
+    box.innerHTML = list.map((u, i) => `
+      <div class="list-item">
+        <div class="item-info">
+          <div class="item-title">${i + 1}. ${u.name || 'Игрок'}</div>
+          <div class="item-desc">Ур. ${u.level || 1} • ${fmt(u.taps || 0)} тапов</div>
+        </div>
+        <div class="item-price">${fmt(u.score || 0)}</div>
+      </div>
+    `).join('');
+  }
+}
+
+// ---------- ДРУЗЬЯ / ДУЭЛИ ----------
+async function createDuel() {
+  if (!fbDb || !currentUser || !window._fbDbMod) { toast('Войдите для дуэли'); return; }
+  const { ref, set } = window._fbDbMod;
+  const code = Math.random().toString(36).substring(2, 7).toUpperCase();
+  const name = currentUser.email ? currentUser.email.split('@')[0] : 'Гость';
+  try {
+    await set(ref(fbDb, 'duels/' + code), {
+      creator: currentUser.uid,
+      creatorName: name,
+      score: 0,
+      ts: Date.now()
+    });
+    state.duelCode = code;
+    scheduleSave();
+    return code;
+  } catch (e) {
+    toast('Ошибка создания дуэли');
+    return null;
+  }
+}
+
+async function getDuel(code) {
+  if (!fbDb || !window._fbDbMod) return null;
+  const { ref, get } = window._fbDbMod;
+  try {
+    const snap = await get(ref(fbDb, 'duels/' + code.toUpperCase()));
+    return snap.exists() ? snap.val() : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function openFriendsModal() {
+  createModal('👥 Друзья и дуэли', `
+    <div class="modal-body">
+      <h3>Создать дуэль</h3>
+      <p>Создай код, отправь другу — он введёт и сыграет.</p>
+      <button class="btn btn-primary" id="btnCreateDuel">Создать дуэль</button>
+      <div id="duelResult" style="margin-top:10px;"></div>
+      <h3 style="margin-top:20px;">Ввести код дуэли</h3>
+      <input type="text" id="duelCodeInput" class="search-input" placeholder="Код друга" style="text-transform:uppercase;">
+      <button class="btn btn-secondary" id="btnCheckDuel">Проверить</button>
+      <div id="duelCheck" style="margin-top:10px;"></div>
+      <h3 style="margin-top:20px;">Лидерборд</h3>
+      <button class="btn btn-ghost" id="btnOpenLB">🏆 Открыть лидерборд</button>
+    </div>
+  `);
+  document.getElementById('btnCreateDuel').onclick = async () => {
+    const code = await createDuel();
+    const res = document.getElementById('duelResult');
+    if (code && res) {
+      res.innerHTML = `<p>Код дуэли: <b style="color:#fbbf24;font-size:18px;">${code}</b></p>
+        <button class="btn btn-secondary" id="btnCopyCode">📋 Копировать код</button>`;
+      document.getElementById('btnCopyCode').onclick = () => copyToClipboard(code);
+    } else if (res) {
+      res.textContent = 'Не удалось создать дуэль (нужен вход).';
+    }
+  };
+  document.getElementById('btnCheckDuel').onclick = async () => {
+    const code = document.getElementById('duelCodeInput').value.trim();
+    if (!code) return;
+    const data = await getDuel(code);
+    const box = document.getElementById('duelCheck');
+    if (data) {
+      box.innerHTML = `<p>Дуэль от <b>${data.creatorName}</b>. Очки: <b>${fmt(data.score || 0)}</b></p>`;
+    } else {
+      box.textContent = 'Дуэль не найдена.';
+    }
+  };
+  document.getElementById('btnOpenLB').onclick = () => {
+    closeAllModals();
+    openLeaderboardModal();
+  };
+}
+
+// ---------- ДУЭЛЬ НА 60 СЕКУНД ----------
+let duelTimer = null;
+let duelScore = 0;
+let duelActive = false;
+
+function openDuel60Modal() {
+  createModal('⚔️ Дуэль на 60 секунд', `
+    <div class="modal-body">
+      <p>Нажми «Старт» и тапай 60 секунд. Потом получишь код — друг введёт и попробует побить.</p>
+      <button class="btn btn-primary" id="btnDuel60Start">🚀 Старт</button>
+      <div id="duel60Area" style="margin-top:16px;text-align:center;">
+        <div class="minigame-timer" id="duel60Timer" style="display:none;">60с</div>
+        <div id="duel60Score" style="font-size:20px;font-weight:700;color:#fbbf24;">Очки: 0</div>
+        <button id="duel60TapBtn" class="btn btn-secondary" style="display:none;font-size:20px;padding:20px 30px;margin-top:10px;">ТАП!</button>
+        <div id="duel60Result" style="margin-top:14px;"></div>
+      </div>
+      <h3 style="margin-top:20px;">Проверить код друга</h3>
+      <input type="text" id="duel60CodeInput" class="search-input" placeholder="Код друга">
+      <button class="btn btn-ghost" id="btnDuel60Check">Сравнить</button>
+      <div id="duel60Compare"></div>
+    </div>
+  `);
+
+  document.getElementById('btnDuel60Start').onclick = () => startDuel60();
+  document.getElementById('btnDuel60Check').onclick = async () => {
+    const code = document.getElementById('duel60CodeInput').value.trim();
+    if (!code) return;
+    const data = await getDuel(code);
+    const box = document.getElementById('duel60Compare');
+    if (!data) { box.textContent = 'Код не найден.'; return; }
+    const myScore = duelScore || state.duelScore || 0;
+    const win = myScore > (data.score || 0);
+    box.innerHTML = `<p>Друг: <b>${fmt(data.score || 0)}</b> • Ты: <b>${fmt(myScore)}</b></p>
+      <p style="font-size:20px;color:${win ? '#4ade80' : '#f87171'};font-weight:800;">${win ? '🏆 Победа!' : '😢 Поражение'}</p>`;
+  };
+}
+
+function startDuel60() {
+  if (duelActive) return;
+  duelActive = true;
+  duelScore = 0;
+  let timeLeft = 60;
+  const timerEl = document.getElementById('duel60Timer');
+  const scoreEl = document.getElementById('duel60Score');
+  const tapBtn = document.getElementById('duel60TapBtn');
+  const startBtn = document.getElementById('btnDuel60Start');
+  const resEl = document.getElementById('duel60Result');
+  if (startBtn) startBtn.style.display = 'none';
+  if (timerEl) { timerEl.style.display = 'block'; timerEl.textContent = timeLeft + 'с'; }
+  if (tapBtn) { tapBtn.style.display = 'inline-block'; }
+  if (resEl) resEl.innerHTML = '';
+
+  if (tapBtn) tapBtn.onclick = () => {
+    if (!duelActive) return;
+    duelScore++;
+    if (scoreEl) scoreEl.textContent = 'Очки: ' + duelScore;
+    playActiveSound('tap');
+  };
+
+  if (duelTimer) clearInterval(duelTimer);
+  duelTimer = setInterval(() => {
+    timeLeft--;
+    if (timerEl) timerEl.textContent = timeLeft + 'с';
+    if (timeLeft <= 0) {
+      clearInterval(duelTimer);
+      duelActive = false;
+      if (tapBtn) tapBtn.style.display = 'none';
+      state.duelScore = duelScore;
+      scheduleSave();
+      finishDuel60();
+    }
+  }, 1000);
+}
+
+async function finishDuel60() {
+  const code = await createDuel();
+  const resEl = document.getElementById('duel60Result');
+  if (!resEl) return;
+  if (code) {
+    // Обновляем очки в дуэли
+    if (fbDb && window._fbDbMod) {
+      const { ref, update } = window._fbDbMod;
+      try { await update(ref(fbDb, 'duels/' + code), { score: duelScore }); } catch (e) {}
+    }
+    resEl.innerHTML = `<p>Твой результат: <b style="font-size:20px;color:#fbbf24;">${duelScore}</b></p>
+      <p>Код для друга: <b style="color:#4ade80;">${code}</b></p>
+      <button class="btn btn-secondary" id="btnDuel60Copy">📋 Копировать код</button>`;
+    document.getElementById('btnDuel60Copy').onclick = () => copyToClipboard(code);
+  } else {
+    resEl.innerHTML = `<p>Результат: <b>${duelScore}</b>. (Код не создан — нужен вход в аккаунт.)</p>`;
+  }
+}
+
+// ---------- КЛАНЫ / КООП / ТУРНИР / ЕЖЕДНЕВНЫЙ БОСС ----------
+function openPvPModal() {
+  createModal('⚔️ PvP / Социальное', `
+    <div class="modal-body">
+      <h3>🏰 Кланы</h3>
+      <input type="text" id="clanCodeInput" class="search-input" placeholder="Код клана">
+      <button class="btn btn-secondary" id="btnClanJoin">Вступить</button>
+      <div id="clanInfo" style="margin-top:8px;"></div>
+
+      <h3 style="margin-top:18px;">🤝 Кооп-режим</h3>
+      <p>2 игрока по очереди. Создай комнату — друг введёт код.</p>
+      <button class="btn btn-ghost" id="btnCoopCreate">Создать кооп</button>
+
+      <h3 style="margin-top:18px;">🏆 Турнирная сетка</h3>
+      <p>Коды друзей → сетка.</p>
+      <button class="btn btn-ghost" id="btnTournament">Открыть сетку</button>
+
+      <h3 style="margin-top:18px;">👹 Ежедневный босс</h3>
+      <p>Генерация по дате — новый босс каждый день.</p>
+      <button class="btn btn-primary" id="btnDailyBoss">Бой с ежедневным боссом</button>
+    </div>
+  `);
+
+  document.getElementById('btnClanJoin').onclick = () => {
+    const code = document.getElementById('clanCodeInput').value.trim();
+    if (!code) return;
+    state.clanCode = code;
+    scheduleSave();
+    document.getElementById('clanInfo').innerHTML = `<p>🏰 Клан принят: <b>${code}</b></p>`;
+    toast('🏰 В клане ' + code);
+  };
+  document.getElementById('btnCoopCreate').onclick = async () => {
+    const code = await createDuel();
+    if (code) {
+      state.coopCode = code;
+      scheduleSave();
+      toast('🤝 Кооп-код: ' + code + ' (скопирован)');
+      copyToClipboard(code);
+    } else {
+      toast('Нужен вход для кооп-режима');
+    }
+  };
+  document.getElementById('btnTournament').onclick = () => {
+    const codes = prompt('Введи коды друзей через запятую:');
+    if (!codes) return;
+    const list = codes.split(',').map(c => c.trim()).filter(Boolean);
+    createModal('🏆 Турнирная сетка', `
+      <div class="modal-body">
+        <p>Участники:</p>
+        <ul>${list.map(c => `<li>${c}</li>`).join('')}</ul>
+        <p>Сетка сгенерирована. Удачи!</p>
+      </div>
+    `);
+  };
+  document.getElementById('btnDailyBoss').onclick = () => {
+    // Генерация по дате
+    const today = new Date().toISOString().slice(0, 10);
+    const hash = [...today].reduce((a, c) => a + c.charCodeAt(0), 0);
+    const boss = BOSSES[hash % BOSSES.length];
+    closeAllModals();
+    if (typeof startBossFight === 'function') startBossFight(boss);
+  };
+}
+
+// ---------- МОДАЛКИ (утилита) ----------
+function createModal(title, bodyHTML) {
+  closeAllModals();
+  const container = document.getElementById('modalContainer');
+  if (!container) return;
+  const modal = document.createElement('div');
+  modal.className = 'modal show';
+  modal.innerHTML = `
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>${title}</h2>
+        <button class="modal-close">✕</button>
+      </div>
+      <div class="modal-body">${bodyHTML}</div>
+    </div>
+  `;
+  container.appendChild(modal);
+  const closeBtn = modal.querySelector('.modal-close');
+  if (closeBtn) closeBtn.onclick = () => modal.remove();
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+  return modal;
+}
+
+function closeAllModals() {
+  const container = document.getElementById('modalContainer');
+  if (container) container.innerHTML = '';
+}
+
+// ---------- УТИЛИТА: ПОКАЗАТЬ ИГРУ ----------
+function showGameScreen() {
+  const login = document.getElementById('loginScreen');
+  const game = document.getElementById('gameScreen');
+  if (login) login.classList.add('hidden');
+  if (game) game.classList.remove('hidden');
+  if (typeof initGame === 'function') initGame();
+}
+// ============================================================
+// ЧАСТЬ 6 — ЯДРО: ТАП, КРИТ, КОМБО, ЧАСТИЦЫ, АВТО-ТАП,
+//           МИШЕНЬ, МЕТЕОРИТ, СУНДУК, РЫБКА, ФЕЙК,
+//           KONAMI, ПОДКОЛЫ, АДАПТИВ, ДЕНЬ/НОЧЬ, ПОГОДА,
+//           ПРОКЛЯТИЯ, ЯРОСТЬ, 7 НОВЫХ ФИЧ, ТИК
+// ============================================================
+
+// ---------- ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ЯДРА ----------
+let holdTimer = null;
+let holdInterval = null;
+let isHolding = false;
+let konamiTaps = [];
+let idleTimer = null;
+let lastTapTime = 0;
+let tapCountForChain = 0;
+let tapCountForEcho = 0;
+let gameTickTimer = null;
+let goldenTimer = null;
+let meteorTimer = null;
+let chestTimer = null;
+let fishTimer = null;
+let fakeTimer = null;
+let weatherTimer = null;
+
+// ---------- ГЛАВНЫЙ ОБРАБОТЧИК ТАПА ----------
+function handleTap(event) {
+  const now = Date.now();
+  const btn = document.getElementById('tapButton');
+  const tapArea = document.getElementById('tapArea');
+  const rect = btn ? btn.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 };
+  const clientX = event?.clientX || (rect.left + rect.width / 2);
+  const clientY = event?.clientY || (rect.top + rect.height / 2);
+
+  // --- Базовый доход ---
+  let perTap = getEffectivePerTap();
+
+  // --- Эхо-тап (каждый 10-й → 3 доп. тапа) ---
+  if (hasFeature('echoTap')) {
+    tapCountForEcho++;
+    if (tapCountForEcho >= 10) {
+      tapCountForEcho = 0;
+      perTap *= 4; // 1 + 3 доп
+      toast('🔄 Эхо-тап!');
+    }
+  }
+
+  // --- Цепная реакция (каждый 5-й → +50% к следующему) ---
+  if (hasFeature('chainReaction')) {
+    tapCountForChain++;
+    if (tapCountForChain >= 5) {
+      tapCountForChain = 0;
+      perTap *= 1.5;
+    }
+  }
+
+  // --- Разлом Реальности (5% шанс → ×5 монет на 10 сек) ---
+  if (hasFeature('realityRift') && Math.random() < 0.05) {
+    state.coins += perTap * 5;
+    toast('🌀 Разлом Реальности! ×5 монет');
+    playActiveSound('golden');
+  }
+
+  // --- Комбо ---
+  if (now - state.comboEnd < 3000) {
+    state.combo++;
+  } else {
+    state.combo = 1;
+  }
+  state.comboEnd = now + 3000;
+  let comboMult = 1;
+  for (const tier of COMBO_TIERS) {
+    if (state.combo >= tier.taps) comboMult = tier.mult;
+  }
+  // Питомец Феникс — ×2 к комбо
+  const pet = getPetById(state.selectedPet);
+  if (pet && pet.effect?.comboMult) comboMult *= pet.effect.comboMult;
+  state.comboMult = comboMult;
+  if (state.combo > state.bestCombo) state.bestCombo = state.combo;
+
+  // Обновляем бейдж комбо
+  updateComboBadge();
+
+  // --- Крит (5% базовый + навыки + питомцы + зеркало) ---
+  let critChance = 0.05;
+  if (hasSkill('crit1')) critChance += skillLevel('crit1') * 0.02;
+  if (hasSkill('crit2')) critChance += skillLevel('crit2') * 0.05;
+  if (pet && pet.effect?.critChance) critChance += pet.effect.critChance;
+  if (hasFeature('mirror') && now < (state.mirrorEnd || 0)) critChance = 0.5;
+
+  let isCrit = Math.random() < critChance;
+  let critMult = 5;
+  if (hasFeature('mirror') && now < (state.mirrorEnd || 0)) critMult = 10;
+
+  let gained = perTap * comboMult;
+  if (isCrit) {
+    gained *= critMult;
+    state.stats.crits++;
+    playActiveSound('crit');
+    spawnCritExplosion(clientX, clientY);
+    shakeScreen(8, 250);
+    // Бонус за крит: монета / XP / шанс сундука
+    if (Math.random() < 0.3) state.coins += 10;
+    if (Math.random() < 0.3) addXP(5);
+    if (Math.random() < 0.2) spawnChest();
+  }
+
+  // --- Начисление ---
+  state.coins += gained;
+  state.taps++;
+  state.stats.totalTaps++;
+  state.stats.totalCoins += gained;
+  addXP(Math.max(1, Math.floor(gained / 10)));
+
+  // --- Визуал ---
+  spawnTapWave(clientX, clientY);
+  spawnParticles(3, clientX, clientY);
+  if (!isCrit) playActiveSound('tap');
+  if (btn) {
+    btn.classList.remove('pulse');
+    void btn.offsetWidth;
+    btn.classList.add('pulse');
+  }
+  if (state.settings.vibration && navigator.vibrate) {
+    navigator.vibrate(isCrit ? 30 : 10);
+  }
+
+  // --- Konami (10 быстрых тапов) ---
+  konamiTaps.push(now);
+  konamiTaps = konamiTaps.filter(ts => now - ts < 1500);
+  if (konamiTaps.length >= 10) {
+    konamiTaps = [];
+    triggerKonami();
+  }
+
+  // --- Подколы при простое ---
+  resetIdleTimer();
+
+  // --- Сундук (1% с тапов + навыки + питомец) ---
+  let chestChance = 0.01;
+  if (hasSkill('luck1')) chestChance += skillLevel('luck1') * 0.05;
+  if (pet && pet.effect?.chestChance) chestChance += pet.effect.chestChance;
+  if (Math.random() < chestChance) spawnChest();
+
+  // --- Проверка достижений ---
+  if (typeof checkAchievements === 'function') checkAchievements();
+
+  renderLight();
+  scheduleSave();
+}
+
+// ---------- ВИБРАЦИЯ / ЧАСТИЦЫ / ВОЛНА ----------
+function spawnParticles(count, x, y) {
+  if (state.settings.eco || !state.settings.animations) return;
+  const tapArea = document.getElementById('tapArea');
+  if (!tapArea) return;
+  const rect = tapArea.getBoundingClientRect();
+  const cx = (x || rect.left + rect.width / 2) - rect.left;
+  const cy = (y || rect.top + rect.height / 2) - rect.top;
+  const emojis = ['✨', '⭐', '💫', '🌟'];
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 40 + Math.random() * 60;
+    p.style.left = cx + 'px';
+    p.style.top = cy + 'px';
+    p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+    p.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+    tapArea.appendChild(p);
+    setTimeout(() => p.remove(), 850);
+  }
+}
+
+// ---------- КОМБО-БЕЙДЖ ----------
+function updateComboBadge() {
+  const badge = document.getElementById('comboBadge');
+  if (!badge) return;
+  if (state.combo >= 10 && state.comboMult > 1) {
+    badge.textContent = `x${state.comboMult} (${state.combo})`;
+    badge.classList.add('show');
+  } else {
+    badge.classList.remove('show');
+  }
+}
+
+// ---------- АВТО-ТАП НА УДЕРЖАНИИ ----------
+function startHold(event) {
+  if (isHolding) return;
+  isHolding = true;
+  holdTimer = setTimeout(() => {
+    holdInterval = setInterval(() => {
+      if (!isHolding) return;
+      handleTap(event);
+    }, 100);
+  }, 400);
+}
+
+function stopHold() {
+  isHolding = false;
+  if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+  if (holdInterval) { clearInterval(holdInterval); holdInterval = null; }
+}
+
+// ---------- KONAMI (10 быстрых тапов) ----------
+function triggerKonami() {
+  toast('🎮 Konami! +100 монет');
+  state.coins += 100;
+  playActiveSound('golden');
+  scheduleSave();
+}
+
+// ---------- ПОДКОЛЫ ПРИ ПРОСТОЕ ----------
+const IDLE_PHRASES = [
+  '👀 Ты тут?',
+  '😴 Кнопка скучает...',
+  '👉 Тапни уже!',
+  '🔥 Огонь ждёт!',
+  '💤 Спишь?'
+];
+function resetIdleTimer() {
+  if (idleTimer) clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => {
+    const phrase = IDLE_PHRASES[Math.floor(Math.random() * IDLE_PHRASES.length)];
+    toast(phrase);
+  }, 30000);
+}
+
+// ---------- ЗОЛОТАЯ МИШЕНЬ ----------
+function startGoldenTimer() {
+  if (goldenTimer) clearInterval(goldenTimer);
+  goldenTimer = setInterval(() => {
+    if (state.goldenTargetActive) return;
+    if (Math.random() < 0.4) spawnGoldenTarget();
+  }, GOLDEN_TARGET_INTERVAL);
+}
+
+function spawnGoldenTarget() {
+  if (state.goldenTargetActive) return;
+  state.goldenTargetActive = true;
+  const tapArea = document.getElementById('tapArea');
+  if (!tapArea) return;
+  const target = document.createElement('div');
+  target.className = 'floating-target golden';
+  target.textContent = '🎯';
+  target.style.left = (10 + Math.random() * 70) + '%';
+  target.style.top = (10 + Math.random() * 60) + '%';
+  target.style.position = 'absolute';
+  target.onclick = (e) => {
+    e.stopPropagation();
+    state.goldenTargetActive = false;
+    state.goldenTargetEnd = Date.now() + 30000;
+    state.stats.goldenTargets++;
+    toast('🎯 Золотая мишень! ×10 к тапу на 30 сек!');
+    playActiveSound('golden');
+    target.remove();
+    scheduleSave();
+  };
+  tapArea.appendChild(target);
+  setTimeout(() => {
+    if (target.parentNode) {
+      target.remove();
+      state.goldenTargetActive = false;
+    }
+  }, 3000);
+}
+
+// ---------- МЕТЕОРИТ ----------
+function startMeteorTimer() {
+  if (meteorTimer) clearInterval(meteorTimer);
+  meteorTimer = setInterval(() => {
+    if (Math.random() < 0.15) spawnMeteor();
+  }, 20000);
+}
+
+function spawnMeteor() {
+  const tapArea = document.getElementById('tapArea');
+  if (!tapArea) return;
+  const meteor = document.createElement('div');
+  meteor.className = 'floating-target meteor';
+  meteor.textContent = '☄️';
+  meteor.style.left = (10 + Math.random() * 70) + '%';
+  meteor.style.top = '0';
+  meteor.style.position = 'absolute';
+  meteor.style.animation = 'none';
+  meteor.style.transition = 'top 2s linear';
+  meteor.onclick = (e) => {
+    e.stopPropagation();
+    state.coins += 500;
+    state.stats.meteors++;
+    toast('☄️ Метеорит! +500 монет');
+    playActiveSound('golden');
+    meteor.remove();
+    scheduleSave();
+  };
+  tapArea.appendChild(meteor);
+  requestAnimationFrame(() => {
+    meteor.style.top = (40 + Math.random() * 40) + '%';
+  });
+  setTimeout(() => { if (meteor.parentNode) meteor.remove(); }, 4000);
+}
+
+// ---------- СУНДУК ----------
+function spawnChest() {
+  if (state.settings.eco) return;
+  const tapArea = document.getElementById('tapArea');
+  if (!tapArea) return;
+  const chest = document.createElement('div');
+  chest.className = 'floating-target chest';
+  chest.textContent = '🎁';
+  chest.style.left = (10 + Math.random() * 70) + '%';
+  chest.style.top = (20 + Math.random() * 50) + '%';
+  chest.style.position = 'absolute';
+  chest.onclick = (e) => {
+    e.stopPropagation();
+    const reward = 50 + Math.floor(Math.random() * 200);
+    state.coins += reward;
+    state.stats.chests++;
+    toast(`🎁 Сундук! +${reward} монет`);
+    playActiveSound('chest');
+    chest.remove();
+    scheduleSave();
+  };
+  tapArea.appendChild(chest);
+  setTimeout(() => { if (chest.parentNode) chest.remove(); }, 4000);
+}
+
+// ---------- РЫБКА ----------
+function startFishTimer() {
+  if (fishTimer) clearInterval(fishTimer);
+  fishTimer = setInterval(() => {
+    if (Math.random() < 0.2) spawnFish();
+  }, 25000);
+}
+
+function spawnFish() {
+  const tapArea = document.getElementById('tapArea');
+  if (!tapArea) return;
+  const fish = document.createElement('div');
+  fish.className = 'floating-target fish';
+  fish.textContent = '🐟';
+  fish.style.left = '0';
+  fish.style.top = (30 + Math.random() * 40) + '%';
+  fish.style.position = 'absolute';
+  fish.style.transition = 'left 4s linear';
+  fish.onclick = (e) => {
+    e.stopPropagation();
+    state.coins += 100;
+    state.stats.fish++;
+    toast('🐟 Рыбка! +100 монет');
+    fish.remove();
+    scheduleSave();
+  };
+  tapArea.appendChild(fish);
+  requestAnimationFrame(() => { fish.style.left = '85%'; });
+  setTimeout(() => { if (fish.parentNode) fish.remove(); }, 4500);
+}
+
+// ---------- ФЕЙК-КНОПКА ----------
+function startFakeTimer() {
+  if (fakeTimer) clearInterval(fakeTimer);
+  fakeTimer = setInterval(() => {
+    if (Math.random() < 0.1 && !state.settings.eco) spawnFakeButton();
+  }, 30000);
+}
+
+function spawnFakeButton() {
+  const tapArea = document.getElementById('tapArea');
+  if (!tapArea) return;
+  const fake = document.createElement('div');
+  fake.className = 'floating-target fake';
+  fake.textContent = '👆';
+  fake.style.left = (15 + Math.random() * 60) + '%';
+  fake.style.top = (20 + Math.random() * 50) + '%';
+  fake.style.position = 'absolute';
+  fake.onclick = (e) => {
+    e.stopPropagation();
+    state.coins = Math.max(0, state.coins - 50);
+    toast('🤡 Фейк-кнопка! −50 монет');
+    playActiveSound('error');
+    fake.remove();
+    scheduleSave();
+  };
+  tapArea.appendChild(fake);
+  setTimeout(() => { if (fake.parentNode) fake.remove(); }, 3000);
+}
+
+// ---------- АДАПТИВНАЯ СЛОЖНОСТЬ ----------
+function updateAdaptiveDifficulty() {
+  const now = Date.now();
+  if (!state.adaptiveWindowStart) state.adaptiveWindowStart = now;
+  const elapsed = now - state.adaptiveWindowStart;
+
+  if (elapsed > ADAPTIVE_TAP_WINDOW && state.taps > 0) {
+    // Если тапал активно — повышаем
+    const tapsInWindow = state.adaptiveTapCount;
+    if (tapsInWindow > 50) {
+      state.adaptiveMult = Math.min(2, (state.adaptiveMult || 1) * 1.25);
+      toast(`📈 Адаптивная сложность ×${state.adaptiveMult.toFixed(2)}`);
+    }
+    state.adaptiveTapCount = 0;
+    state.adaptiveWindowStart = now;
+  }
+
+  // Отдых 15 сек → баланс
+  if (now - lastTapTime > 15000 && state.adaptiveMult > 1) {
+    state.adaptiveMult = 1;
+    toast('🧘 Баланс восстановлен');
+  }
+}
+
+// ---------- ПРОКЛЯТИЯ ----------
+function applyCurse(id) {
+  if (hasFeature('stabilityCore') && Math.random() < 0.5) {
+    toast('🛡️ Ядро Стабильности отразило проклятие!');
+    return;
+  }
+  state.curses[id] = Date.now() + 30000;
+  toast('🔥 Проклятие: ' + (CURSES.find(c => c.id === id)?.name || id));
+  playActiveSound('curse');
+  scheduleSave();
+}
+
+// ---------- ЯРОСТЬ ----------
+function triggerRage() {
+  state.rageEnd = Date.now() + 10000;
+  toast('🔥 ЯРОСТЬ! ×3 к тапу на 10 сек');
+  playActiveSound('golden');
+  scheduleSave();
+}
+
+// ---------- ДЕНЬ / НОЧЬ (обновление бейджа) ----------
+function updateNightBadge() {
+  const night = state.dayNight !== false && isNight();
+  const perTapEl = document.getElementById('nightBadge');
+  if (perTapEl) {
+    perTapEl.classList.toggle('show', night);
+    perTapEl.textContent = night ? '🌙 тап ×0.7' : '';
+  }
+  const atmo = document.getElementById('atmosphere');
+  if (atmo) atmo.classList.toggle('night', night);
+}
+
+// ---------- ПОГОДА (таймер) ----------
+function startWeatherTimer() {
+  if (weatherTimer) clearInterval(weatherTimer);
+  weatherTimer = setInterval(() => {
+    const types = ['clear', 'rain', 'storm', 'snow'];
+    state.weather = types[Math.floor(Math.random() * types.length)];
+    state.weatherTs = Date.now();
+    spawnWeatherParticles();
+  }, 120000); // раз в 2 минуты
+}
+
+// ---------- ИГРОВОЙ ТИК ----------
+function startGameTick() {
+  if (gameTickTimer) clearInterval(gameTickTimer);
+  gameTickTimer = setInterval(() => {
+    // Авто-доход
+    const auto = getEffectiveAutoIncome();
+    if (auto > 0) {
+      state.coins += auto;
+      state.stats.totalCoins += auto;
+    }
+    // Энергия (если включена)
+    if (state.settings.energy) {
+      state.energy = Math.min(state.energyMax, state.energy + 1);
+      const bar = document.getElementById('energyBar');
+      const fill = document.getElementById('energyFill');
+      if (bar && fill) {
+        bar.classList.add('show');
+        fill.style.width = (state.energy / state.energyMax * 100) + '%';
+      }
+    } else {
+      const bar = document.getElementById('energyBar');
+      if (bar) bar.classList.remove('show');
+    }
+    // Адаптив
+    updateAdaptiveDifficulty();
+    // Комбо сброс
+    if (Date.now() > state.comboEnd && state.combo > 0) {
+      state.combo = 0;
+      state.comboMult = 1;
+      updateComboBadge();
+    }
+    // Золотая мишень
+    if (state.goldenTargetActive && Date.now() > state.goldenTargetEnd) {
+      state.goldenTargetActive = false;
+    }
+    // День/ночь
+    updateNightBadge();
+    // Проклятия / Ярость визуал
+    applyCurseVisual();
+    applyRageVisual();
+    // Рендер
+    renderLight();
+  }, 1000);
+}
+
+// ---------- ИНИЦИАЛИЗАЦИЯ ЯДРА (вызывается из initGame) ----------
+function initGameCore() {
+  const btn = document.getElementById('tapButton');
+  if (btn) {
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      lastTapTime = Date.now();
+      state.adaptiveTapCount = (state.adaptiveTapCount || 0) + 1;
+      handleTap(e);
+      startHold(e);
+    });
+    btn.addEventListener('pointerup', stopHold);
+    btn.addEventListener('pointerleave', stopHold);
+    btn.addEventListener('pointercancel', stopHold);
+  }
+  // Таймеры
+  startGoldenTimer();
+  startMeteorTimer();
+  startFishTimer();
+  startFakeTimer();
+  startWeatherTimer();
+  startGameTick();
+  // Начальные визуалы
+  updateNightBadge();
+  generateAtmosphere();
+  spawnWeatherParticles();
+  resetIdleTimer();
+  console.log('✅ Ядро игры запущено');
+}
+// ============================================================
+// ЧАСТЬ 7 — ЭКОНОМИКА: МАГАЗИН, НАВЫКИ, ПУТЬ, ПИТОМЦЫ,
+//           РУЛЕТКА, КОЛЕСО, ПРЕСТИЖ, ОФФЛАЙН-ДОХОД,
+//           7 ФИЧ, АУКЦИОН, ВКЛАДКИ
+// ============================================================
+
+// ---------- ВКЛАДКИ НИЖНЕЙ НАВИГАЦИИ ----------
+let activeTab = 'shop';
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('#bottomNav .nav-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === tab);
+  });
+  switch (tab) {
+    case 'shop': renderShop(); break;
+    case 'skills': renderSkills(); break;
+    case 'path': renderPath(); break;
+    case 'quests': renderQuests(); break;
+    case 'more': renderMore(); break;
+  }
+}
+
+// ---------- МАГАЗИН УЛУЧШЕНИЙ ----------
+function upgradeCost(u) {
+  const lvl = state.upgrades[u.id] || 0;
+  return Math.floor(u.baseCost * Math.pow(u.mult, lvl));
+}
+
+function renderShop() {
+  const modal = createModal('🛒 Магазин улучшений', `<div id="shopList">Загрузка...</div>`);
+  const box = document.getElementById('shopList');
+  if (!box) return;
+  box.innerHTML = UPGRADES.map(u => {
+    const lvl = state.upgrades[u.id] || 0;
+    const cost = upgradeCost(u);
+    const canBuy = state.coins >= cost;
+    return `
+      <div class="list-item">
+        <div class="item-info">
+          <div class="item-title">${u.name} <span style="opacity:.6;font-size:12px;">ур. ${lvl}</span></div>
+          <div class="item-desc">${u.desc}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+          <div class="item-price">${fmt(cost)} 🪙</div>
+          <button class="item-btn" data-upgrade="${u.id}" ${canBuy ? '' : 'disabled'}>Купить</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  box.querySelectorAll('button[data-upgrade]').forEach(btn => {
+    btn.onclick = () => buyUpgrade(btn.dataset.upgrade);
+  });
+}
+
+function buyUpgrade(id) {
+  const u = getUpgradeById(id);
+  if (!u) return;
+  const cost = upgradeCost(u);
+  if (state.coins < cost) { toast('❌ Не хватает монет'); playActiveSound('error'); return; }
+  state.coins -= cost;
+  state.upgrades[id] = (state.upgrades[id] || 0) + 1;
+  toast('✅ ' + u.name + ' куплен!');
+  playActiveSound('chest');
+  scheduleSave();
+  renderLight();
+  renderShop();
+}
+
+// ---------- НАВЫКИ ----------
+function skillCost(s) {
+  const lvl = state.skills[s.id] || 0;
+  return Math.floor(s.cost * Math.pow(1.6, lvl));
+}
+
+function renderSkills() {
+  createModal('🌳 Навыки', `<div id="skillsList">Загрузка...</div>`);
+  const box = document.getElementById('skillsList');
+  if (!box) return;
+  box.innerHTML = SKILLS.map(s => {
+    const lvl = state.skills[s.id] || 0;
+    const cost = skillCost(s);
+    const maxed = lvl >= s.maxLevel;
+    return `
+      <div class="list-item ${maxed ? 'owned' : ''}">
+        <div class="item-info">
+          <div class="item-title">${s.name} <span style="opacity:.6;font-size:12px;">${lvl}/${s.maxLevel}</span></div>
+          <div class="item-desc">${s.desc}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+          <div class="item-price">${maxed ? 'MAX' : fmt(cost) + ' 🪙'}</div>
+          ${maxed ? '' : `<button class="item-btn" data-skill="${s.id}" ${state.coins >= cost ? '' : 'disabled'}>Изучить</button>`}
+        </div>
+      </div>
+    `;
+  }).join('');
+  box.querySelectorAll('button[data-skill]').forEach(btn => {
+    btn.onclick = () => buySkill(btn.dataset.skill);
+  });
+}
+
+function buySkill(id) {
+  const s = SKILLS.find(x => x.id === id);
+  if (!s) return;
+  const lvl = state.skills[id] || 0;
+  if (lvl >= s.maxLevel) return;
+  const cost = skillCost(s);
+  if (state.coins < cost) { toast('❌ Не хватает монет'); return; }
+  state.coins -= cost;
+  state.skills[id] = lvl + 1;
+  toast('✅ ' + s.name + ' изучен!');
+  playActiveSound('levelup');
+  scheduleSave();
+  renderLight();
+  renderSkills();
+}
+
+// ---------- ПУТЬ ИГРОКА (скины, темы, звуки, крафт) ----------
+function renderPath(subTab = 'skins') {
+  const body = `
+    <div class="tabs">
+      <button class="tab-btn ${subTab === 'skins' ? 'active' : ''}" data-sub="skins">🎨 Скины</button>
+      <button class="tab-btn ${subTab === 'themes' ? 'active' : ''}" data-sub="themes">🌈 Темы</button>
+      <button class="tab-btn ${subTab === 'sounds' ? 'active' : ''}" data-sub="sounds">🔊 Звуки</button>
+      <button class="tab-btn ${subTab === 'craft' ? 'active' : ''}" data-sub="craft">🔨 Кузница</button>
+      <button class="tab-btn ${subTab === 'features' ? 'active' : ''}" data-sub="features">✨ Фичи</button>
+    </div>
+    <div id="pathContent">Загрузка...</div>
+  `;
+  createModal('🎁 Путь игрока', body);
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.onclick = () => renderPath(btn.dataset.sub);
+  });
+  const box = document.getElementById('pathContent');
+  if (!box) return;
+
+  if (subTab === 'skins') renderSkinsList(box);
+  else if (subTab === 'themes') renderThemesList(box);
+  else if (subTab === 'sounds') renderSoundsList(box);
+  else if (subTab === 'craft') renderCraft(box);
+  else if (subTab === 'features') renderFeaturesList(box);
+}
+
+function renderSkinsList(box) {
+  box.innerHTML = SKINS.map(s => {
+    const owned = state.skins.includes(s.id);
+    const selected = state.selectedSkin === s.id;
+    return `
+      <div class="list-item ${owned ? 'owned' : ''} ${selected ? 'selected' : ''}">
+        <div class="skin-preview" style="background:${skinStyles[s.id] || '#7c3aed'}">${s.icon}</div>
+        <div class="item-info">
+          <div class="item-title">${s.name}</div>
+          <div class="item-desc">${owned ? (selected ? 'Выбран' : 'Куплен') : s.price + ' ' + (s.currency === 'gems' ? '💎' : '🪙')}</div>
+        </div>
+        <div class="item-btn" data-skin="${s.id}" style="${owned ? 'background:rgba(74,222,128,0.3)' : ''}">${owned ? (selected ? '✓' : 'Выбрать') : 'Купить'}</div>
+      </div>
+    `;
+  }).join('');
+  box.querySelectorAll('[data-skin]').forEach(el => {
+    el.onclick = () => {
+      const id = el.dataset.skin;
+      if (state.skins.includes(id)) {
+        state.selectedSkin = id;
+        applySkin(id);
+        toast('🎨 Скин выбран');
+      } else {
+        buySkin(id);
+      }
+      scheduleSave();
+      renderSkinsList(box);
+    };
+  });
+}
+
+function buySkin(id) {
+  const s = getSkinById(id);
+  if (!s) return;
+  const cur = s.currency === 'gems' ? state.gems : state.coins;
+  if (cur < s.price) { toast('❌ Не хватает ' + (s.currency === 'gems' ? 'кристаллов' : 'монет')); return; }
+  if (s.currency === 'gems') state.gems -= s.price; else state.coins -= s.price;
+  state.skins.push(id);
+  state.selectedSkin = id;
+  applySkin(id);
+  toast('🎨 Скин куплен: ' + s.name);
+  playActiveSound('chest');
+  scheduleSave();
+}
+
+function renderThemesList(box) {
+  box.innerHTML = THEMES.map(th => {
+    const owned = state.themes.includes(th.id);
+    const selected = state.selectedTheme === th.id;
+    return `
+      <div class="list-item ${owned ? 'owned' : ''} ${selected ? 'selected' : ''}">
+        <div class="skin-preview" style="background:linear-gradient(135deg,${th.colors[0]},${th.colors[2]})"></div>
+        <div class="item-info">
+          <div class="item-title">${th.name}</div>
+          <div class="item-desc">${owned ? 'Куплена' : 'Цена: уровень/престиж'}</div>
+        </div>
+        <div class="item-btn" data-theme="${th.id}">${owned ? (selected ? '✓' : 'Выбрать') : 'Открыть'}</div>
+      </div>
+    `;
+  }).join('');
+  box.querySelectorAll('[data-theme]').forEach(el => {
+    el.onclick = () => {
+      const id = el.dataset.theme;
+      if (state.themes.includes(id)) {
+        state.selectedTheme = id;
+        applyTheme(id);
+        toast('🌈 Тема выбрана');
+      } else {
+        // Простое открытие за 10 уровень
+        if (state.level >= 10) {
+          state.themes.push(id);
+          state.selectedTheme = id;
+          applyTheme(id);
+          toast('🌈 Тема открыта!');
+        } else {
+          toast('🔒 Нужен 10 уровень');
+        }
+      }
+      scheduleSave();
+      renderThemesList(box);
+    };
+  });
+}
+
+function renderSoundsList(box) {
+  box.innerHTML = SOUNDS.map(s => {
+    const selected = state.selectedSound === s.id;
+    return `
+      <div class="list-item ${selected ? 'selected' : ''}">
+        <div class="item-info">
+          <div class="item-title">${s.name}</div>
+          <div class="item-desc">Частота ${s.freq} Гц</div>
+        </div>
+        <div class="item-btn" data-sound="${s.id}">${selected ? '✓' : '▶'}</div>
+      </div>
+    `;
+  }).join('');
+  box.querySelectorAll('[data-sound]').forEach(el => {
+    el.onclick = () => {
+      const id = el.dataset.sound;
+      state.selectedSound = id;
+      const s = SOUNDS.find(x => x.id === id);
+      if (s) playTone(s.freq, 0.12, 'sine', 0.15);
+      toast('🔊 Звук: ' + s.name);
+      scheduleSave();
+      renderSoundsList(box);
+    };
+  });
+}
+
+function renderCraft(box) {
+  box.innerHTML = `
+    <div class="list-item">
+      <div class="item-info">
+        <div class="item-title">🔨 Кузница</div>
+        <div class="item-desc">Обменяй 1000 монет → 1 кристалл</div>
+      </div>
+      <button class="item-btn" id="btnCraftGem">Создать</button>
+    </div>
+    <div class="list-item">
+      <div class="item-info">
+        <div class="item-title">💎 Обмен</div>
+        <div class="item-desc">10 кристаллов → 5000 монет</div>
+      </div>
+      <button class="item-btn" id="btnCraftCoins">Обменять</button>
+    </div>
+  `;
+  document.getElementById('btnCraftGem').onclick = () => {
+    if (state.coins < 1000) { toast('❌ Нужно 1000 монет'); return; }
+    state.coins -= 1000;
+    state.gems += 1;
+    toast('💎 +1 кристалл');
+    scheduleSave();
+    renderLight();
+  };
+  document.getElementById('btnCraftCoins').onclick = () => {
+    if (state.gems < 10) { toast('❌ Нужно 10 кристаллов'); return; }
+    state.gems -= 10;
+    state.coins += 5000;
+    toast('🪙 +5000 монет');
+    scheduleSave();
+    renderLight();
+  };
+}
+
+function renderFeaturesList(box) {
+  box.innerHTML = NEW_FEATURES.map(f => {
+    const owned = hasFeature(f.id);
+    return `
+      <div class="list-item ${owned ? 'owned' : ''}">
+        <div class="item-info">
+          <div class="item-title">✨ ${f.name}</div>
+          <div class="item-desc">${f.desc}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+          <div class="item-price">${f.price} 💎</div>
+          <button class="item-btn" data-feature="${f.id}" ${owned ? 'disabled' : ''}>${owned ? 'Куплено' : 'Купить'}</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  box.querySelectorAll('[data-feature]').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.feature;
+      const f = NEW_FEATURES.find(x => x.id === id);
+      if (!f || state.gems < f.price) { toast('❌ Не хватает кристаллов'); return; }
+      state.gems -= f.price;
+      state.features[id] = true;
+      toast('✨ ' + f.name + ' активирована!');
+      playActiveSound('levelup');
+      scheduleSave();
+      renderLight();
+      renderFeaturesList(box);
+    };
+  });
+}
+
+// ---------- ПИТОМЦЫ ----------
+function renderPetsList() {
+  const modal = createModal('🐾 Питомцы и их бонусы', `<div id="petsList"></div>`);
+  const box = document.getElementById('petsList');
+  if (!box) return;
+
+  box.innerHTML = PETS.map(p => {
+    const owned = state.pets.includes(p.id);
+    const selected = state.selectedPet === p.id;
+    return `
+      <div class="list-item ${owned ? 'owned' : ''} ${selected ? 'selected' : ''}">
+        <div class="skin-preview" style="font-size:28px;">${p.icon}</div>
+        <div class="item-info">
+          <div class="item-title">${p.name}</div>
+          <div class="item-desc" style="color:#c084fc;font-weight:600;">${p.bonus}</div>
+          <div class="item-desc">${p.desc}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+          ${owned ? `<button class="item-btn" data-pet-select="${p.id}">${selected ? '✓ Выбран' : 'Выбрать'}</button>` :
+                    `<div class="item-price">${p.price} ${p.currency === 'gems' ? '💎' : '🪙'}</div>
+                     <button class="item-btn" data-pet-buy="${p.id}">Купить</button>`}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  box.querySelectorAll('[data-pet-buy]').forEach(btn => {
+    btn.onclick = () => buyPet(btn.dataset.petBuy);
+  });
+  box.querySelectorAll('[data-pet-select]').forEach(btn => {
+    btn.onclick = () => {
+      state.selectedPet = btn.dataset.petSelect;
+      toast('🐾 Питомец выбран');
+      scheduleSave();
+      renderLight();
+      renderPetsList();
+    };
+  });
+}
+
+function buyPet(id) {
+  const p = getPetById(id);
+  if (!p) return;
+  const cur = p.currency === 'gems' ? state.gems : state.coins;
+  if (cur < p.price) { toast('❌ Не хватает средств'); return; }
+  if (p.currency === 'gems') state.gems -= p.price; else state.coins -= p.price;
+  state.pets.push(id);
+  state.selectedPet = id;
+  toast('🐾 Куплен питомец: ' + p.name);
+  playActiveSound('chest');
+  scheduleSave();
+  renderLight();
+  renderPetsList();
+}
+
+// ---------- РУЛЕТКА СКИНОВ И КОЛЕСО УДАЧИ ----------
+function spinSkinRoulette() {
+  if (state.gems < 10) { toast('❌ Нужно 10 кристаллов'); return; }
+  state.gems -= 10;
+  const random = SKINS[Math.floor(Math.random() * SKINS.length)];
+  if (!state.skins.includes(random.id)) {
+    state.skins.push(random.id);
+    toast('🎰 Выпал скин: ' + random.name);
+  } else {
+    const bonus = 500;
+    state.coins += bonus;
+    toast('🎰 Дубликат — +' + bonus + ' монет');
+  }
+  playActiveSound('golden');
+  scheduleSave();
+  renderLight();
+}
+
+function spinWheelOfFortune() {
+  if (state.coins < 100) { toast('❌ Нужно 100 монет'); return; }
+  state.coins -= 100;
+  const rewards = [50, 100, 200, 500, 1000, 0];
+  const reward = rewards[Math.floor(Math.random() * rewards.length)];
+  if (reward > 0) {
+    state.coins += reward;
+    toast('🎡 Колесо: +' + reward + ' монет');
+  } else {
+    toast('🎡 Пусто!');
+  }
+  playActiveSound('chest');
+  scheduleSave();
+  renderLight();
+}
+
+// ---------- ПРЕСТИЖ ----------
+function renderPrestigeModal() {
+  const needed = 1000000 * Math.pow(10, state.prestige);
+  const canPrestige = state.coins >= needed;
+  createModal('✨ Престиж', `
+    <div class="modal-body">
+      <p>Престиж сбрасывает монеты и улучшения, но даёт постоянный бонус ×(1 + 0.1 × престиж) к доходу.</p>
+      <p>Твой престиж: <b>${state.prestige}</b></p>
+      <p>Нужно монет: <b>${fmt(needed)}</b> (у тебя ${fmt(state.coins)})</p>
+      <button class="btn btn-primary" id="btnDoPrestige" ${canPrestige ? '' : 'disabled'}>Престиж!</button>
+    </div>
+  `);
+  document.getElementById('btnDoPrestige').onclick = doPrestige;
+}
+
+function doPrestige() {
+  const needed = 1000000 * Math.pow(10, state.prestige);
+  if (state.coins < needed) return;
+  state.prestige++;
+  state.coins = 0;
+  state.upgrades = {};
+  state.level = 1;
+  state.xp = 0;
+  toast('✨ Престиж ' + state.prestige + '! Постоянный бонус ×' + (1 + 0.1 * state.prestige).toFixed(1));
+  playActiveSound('levelup');
+  scheduleSave();
+  closeAllModals();
+  renderLight();
+}
+
+// ---------- ОФФЛАЙН-ДОХОД ----------
+function applyOfflineIncome() {
+  const now = Date.now();
+  const last = state.lastSave || now;
+  const diff = now - last;
+  if (diff < 60000) return;
+  const hours = Math.min(diff / 3600000, MAX_OFFLINE_HOURS);
+  const auto = getEffectiveAutoIncome();
+  const income = Math.floor(auto * hours * 3600);
+  if (income > 0) {
+    state.coins += income;
+    toast(`💤 Оффлайн-доход: +${fmt(income)} монет (${hours.toFixed(1)}ч)`);
+    scheduleSave();
+  }
+}
+
+// ---------- КВЕСТЫ / ДОСТИЖЕНИЯ / ЕЩЁ (заглушки; полная реализация — Часть 8) ----------
+function renderQuests() {
+  createModal('📋 Квесты', `
+    <div class="modal-body">
+      <p>Ежедневные и еженедельные квесты появятся в Части 8.</p>
+    </div>
+  `);
+}
+
+function renderMore() {
+  createModal('⚙️ Ещё', `
+    <div class="modal-body">
+      <div class="list-item"><div class="item-info"><div class="item-title">🐾 Питомцы</div></div><button class="item-btn" id="btnMorePets">Открыть</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🏆 Достижения</div></div><button class="item-btn" id="btnMoreAch">Открыть</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">👹 Боссы</div></div><button class="item-btn" id="btnMoreBoss">Открыть</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">⚔️ PvP / Социальное</div></div><button class="item-btn" id="btnMorePvp">Открыть</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">👥 Друзья и дуэли</div></div><button class="item-btn" id="btnMoreFriends">Открыть</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">⚔️ Дуэль на 60 секунд</div></div><button class="item-btn" id="btnMoreDuel60">Открыть</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">✨ Престиж</div></div><button class="item-btn" id="btnMorePrestige">Открыть</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🎰 Рулетка скинов</div></div><button class="item-btn" id="btnMoreRoulette">Крутить (10💎)</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🎡 Колесо удачи</div></div><button class="item-btn" id="btnMoreWheel">Крутить (100🪙)</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">⚙️ Настройки</div></div><button class="item-btn" id="btnMoreSettings">Открыть</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">📊 Статистика</div></div><button class="item-btn" id="btnMoreStats">Открыть</button></div>
+    </div>
+  `);
+  document.getElementById('btnMorePets').onclick = () => { closeAllModals(); renderPetsList(); };
+  document.getElementById('btnMoreAch').onclick = () => { closeAllModals(); if (typeof renderAchievements === 'function') renderAchievements(); };
+  document.getElementById('btnMoreBoss').onclick = () => { closeAllModals(); if (typeof openBossList === 'function') openBossList(); };
+  document.getElementById('btnMorePvp').onclick = () => { closeAllModals(); openPvPModal(); };
+  document.getElementById('btnMoreFriends').onclick = () => { closeAllModals(); openFriendsModal(); };
+  document.getElementById('btnMoreDuel60').onclick = () => { closeAllModals(); openDuel60Modal(); };
+  document.getElementById('btnMorePrestige').onclick = () => { closeAllModals(); renderPrestigeModal(); };
+  document.getElementById('btnMoreRoulette').onclick = () => { spinSkinRoulette(); };
+  document.getElementById('btnMoreWheel').onclick = () => { spinWheelOfFortune(); };
+  document.getElementById('btnMoreSettings').onclick = () => { closeAllModals(); if (typeof openSettingsModal === 'function') openSettingsModal(); };
+  document.getElementById('btnMoreStats').onclick = () => { closeAllModals(); if (typeof openStatsModal === 'function') openStatsModal(); };
+}
+// ============================================================
+// ЧАСТЬ 8 (ФИНАЛ) — БОССЫ, КВЕСТЫ, ДОСТИЖЕНИЯ, КАЛЕНДАРЬ,
+//   ПОДАРОК 31 ДЕК, МИНИ-ИГРЫ, СТАТИСТИКА, НАСТРОЙКИ,
+//   БОЛЬШАЯ ПОЛИТИКА (11 ПУНКТОВ), СЮЖЕТ, PWA, ИНИЦИАЛИЗАЦИЯ
+// ============================================================
+
+// ---------- БОССЫ ----------
+let bossState = null;
+let bossTimerInterval = null;
+
+function openBossList() {
+  const defeated = state.bossesDefeated || 0;
+  const body = BOSSES.map((b, i) => {
+    const locked = i > defeated;
+    return `
+      <div class="list-item ${locked ? '' : 'owned'}">
+        <div class="skin-preview" style="font-size:26px;">${b.icon}</div>
+        <div class="item-info">
+          <div class="item-title">${b.name} <span style="opacity:.6;font-size:12px;">HP ${fmt(b.hp)}</span></div>
+          <div class="item-desc">Награда: ${fmt(b.reward.coins)} 🪙 • ${b.time} сек</div>
+        </div>
+        <button class="item-btn" data-boss="${b.id}" ${locked ? 'disabled' : ''}>${locked ? '🔒' : 'Бой'}</button>
+      </div>
+    `;
+  }).join('');
+  createModal('👹 Боссы', body);
+  document.querySelectorAll('[data-boss]').forEach(btn => {
+    btn.onclick = () => {
+      const boss = BOSSES.find(x => x.id === btn.dataset.boss);
+      if (boss) { closeAllModals(); startBossFight(boss); }
+    };
+  });
+}
+
+function startBossFight(boss) {
+  if (!boss) return;
+  bossState = {
+    boss,
+    hp: boss.hp,
+    maxHp: boss.hp,
+    timeLeft: boss.time,
+    active: true
+  };
+  const panel = document.getElementById('bossPanel');
+  if (panel) {
+    panel.classList.add('show');
+    document.getElementById('bossName').textContent = boss.icon + ' ' + boss.name;
+    document.getElementById('bossTimer').textContent = boss.time + 'с';
+    document.getElementById('bossHpFill').style.width = '100%';
+    document.getElementById('bossHpText').textContent = fmt(boss.hp) + ' / ' + fmt(boss.hp);
+  }
+  playActiveSound('boss');
+  toast('👹 Бой с ' + boss.name + '!');
+  if (bossTimerInterval) clearInterval(bossTimerInterval);
+  bossTimerInterval = setInterval(() => {
+    if (!bossState || !bossState.active) return;
+    bossState.timeLeft--;
+    const tEl = document.getElementById('bossTimer');
+    if (tEl) tEl.textContent = bossState.timeLeft + 'с';
+    if (bossState.timeLeft <= 0) {
+      endBossFight(false);
+    }
+  }, 1000);
+}
+
+function damageBoss(amount) {
+  if (!bossState || !bossState.active) return;
+  bossState.hp -= amount;
+  const fill = document.getElementById('bossHpFill');
+  const text = document.getElementById('bossHpText');
+  const pct = Math.max(0, bossState.hp / bossState.maxHp * 100);
+  if (fill) fill.style.width = pct + '%';
+  if (text) text.textContent = Math.max(0, Math.floor(bossState.hp)) + ' / ' + bossState.maxHp;
+  if (bossState.hp <= 0) endBossFight(true);
+}
+
+function endBossFight(win) {
+  if (!bossState) return;
+  bossState.active = false;
+  if (bossTimerInterval) { clearInterval(bossTimerInterval); bossTimerInterval = null; }
+  const panel = document.getElementById('bossPanel');
+  if (panel) panel.classList.remove('show');
+  if (win) {
+    const reward = bossState.boss.reward.coins;
+    state.coins += reward;
+    state.bossesDefeated = (state.bossesDefeated || 0) + 1;
+    state.stats.bossesKilled++;
+    toast('🏆 Победа! +' + fmt(reward) + ' монет');
+    playActiveSound('levelup');
+    checkAchievements();
+  } else {
+    toast('😢 Время вышло...');
+  }
+  bossState = null;
+  scheduleSave();
+  renderLight();
+}
+
+// ---------- ДОСТИЖЕНИЯ ----------
+function checkAchievements() {
+  for (const ach of ACHIEVEMENTS) {
+    if (state.achievements.includes(ach.id)) continue;
+    let done = false;
+    switch (ach.id) {
+      case 'tap1': case 'tap100': case 'tap1000': case 'tap10000': case 'tap100000':
+        done = state.taps >= ach.goal; break;
+      case 'lvl5': case 'lvl10': case 'lvl25': case 'lvl50':
+        done = state.level >= ach.goal; break;
+      case 'coins1k': case 'coins100k': case 'coins1m':
+        done = state.coins >= ach.goal; break;
+      case 'crit1': case 'crit100':
+        done = state.stats.crits >= ach.goal; break;
+      case 'combo10': case 'combo30':
+        done = state.bestCombo >= ach.goal; break;
+      case 'golden1': case 'golden10':
+        done = state.stats.goldenTargets >= ach.goal; break;
+      case 'chest1': case 'chest10':
+        done = state.stats.chests >= ach.goal; break;
+      case 'fish1': done = state.stats.fish >= ach.goal; break;
+      case 'meteor1': done = state.stats.meteors >= ach.goal; break;
+      case 'boss1': case 'boss10':
+        done = state.stats.bossesKilled >= ach.goal; break;
+      case 'skin5': done = state.skins.length >= ach.goal; break;
+      case 'theme5': done = state.themes.length >= ach.goal; break;
+      case 'pet1': done = state.pets.length >= ach.goal; break;
+    }
+    if (done) {
+      state.achievements.push(ach.id);
+      if (ach.reward.coins) state.coins += ach.reward.coins;
+      if (ach.reward.gems) state.gems += ach.reward.gems;
+      toast('🏆 Достижение: ' + ach.name);
+      playActiveSound('levelup');
+    }
+  }
+}
+
+function renderAchievements() {
+  const body = ACHIEVEMENTS.map(a => {
+    const done = state.achievements.includes(a.id);
+    return `
+      <div class="list-item ${done ? 'owned' : ''}">
+        <div class="item-info">
+          <div class="item-title">${done ? '🏆' : '🔒'} ${a.name}</div>
+          <div class="item-desc">${a.desc}</div>
+        </div>
+        <div class="item-price">${done ? '✓' : a.goal}</div>
+      </div>
+    `;
+  }).join('');
+  createModal('🏆 Достижения', body);
+}
+
+// ---------- КВЕСТЫ ----------
+const DAILY_QUESTS = [
+  { id: 'q_taps100',  name: '100 тапов',      goal: 100,    reward: { gems: 1 } },
+  { id: 'q_coins1k',  name: '1 000 монет',    goal: 1000,   reward: { gems: 2 } },
+  { id: 'q_crit5',    name: '5 критов',       goal: 5,      reward: { gems: 1 } },
+  { id: 'q_chest1',   name: '1 сундук',       goal: 1,      reward: { gems: 2 } }
+];
+
+function renderQuests() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (!state.dailyQuests[today]) state.dailyQuests[today] = {};
+  const dq = state.dailyQuests[today];
+  const body = DAILY_QUESTS.map(q => {
+    const done = dq[q.id];
+    return `
+      <div class="list-item ${done ? 'owned' : ''}">
+        <div class="item-info">
+          <div class="item-title">📋 ${q.name}</div>
+          <div class="item-desc">Награда: ${q.reward.gems} 💎</div>
+        </div>
+        <div class="item-price">${done ? '✓' : '0/' + q.goal}</div>
+      </div>
+    `;
+  }).join('');
+  createModal('📋 Квесты (ежедневные)', body);
+}
+
+// ---------- КАЛЕНДАРЬ И ПОДАРОК 31 ДЕКАБРЯ ----------
+function renderCalendar() {
+  const today = new Date();
+  const day = today.getDate();
+  const claimed = state.calendar[today.toISOString().slice(0, 7) + '-' + day];
+  createModal('📅 Календарь наград', `
+    <div class="modal-body">
+      <p>Сегодня: <b>${day}</b> число.</p>
+      <p>Награда: <b>${day * 100} монет</b>.</p>
+      <button class="btn btn-primary" id="btnClaimDaily" ${claimed ? 'disabled' : ''}>${claimed ? 'Получено' : 'Получить'}</button>
+    </div>
+  `);
+  document.getElementById('btnClaimDaily').onclick = () => {
+    if (claimed) return;
+    state.calendar[today.toISOString().slice(0, 7) + '-' + day] = true;
+    state.coins += day * 100;
+    toast('📅 +' + (day * 100) + ' монет!');
+    playActiveSound('chest');
+    scheduleSave();
+    renderLight();
+    closeAllModals();
+  };
+}
+
+function openNewYearModal() {
+  const now = new Date();
+  const ny = new Date(now.getFullYear() + 1, 0, 1);
+  const diff = ny - now;
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  createModal('🎄 Новый год', `
+    <div class="modal-body" style="text-align:center;">
+      <div style="font-size:64px;animation:giftWiggle 1.5s infinite;">🎁</div>
+      <div style="font-size:28px;font-weight:900;color:#fbbf24;margin:12px 0;">
+        ${days}д ${hours}ч ${mins}м
+      </div>
+      <p>До Нового года!</p>
+      <button class="btn btn-primary" id="btnNYClaim">Забрать подарок</button>
+    </div>
+  `);
+  document.getElementById('btnNYClaim').onclick = () => {
+    state.gems += 10;
+    toast('🎁 +10 кристаллов!');
+    playActiveSound('golden');
+    scheduleSave();
+    renderLight();
+    closeAllModals();
+  };
+}
+
+// ---------- МИНИ-ИГРЫ (Шарики, Тир, Саймон) ----------
+let mgTimer = null;
+let mgScore = 0;
+
+function openMinigamesModal() {
+  createModal('🎮 Мини-игры', `
+    <div class="modal-body">
+      <div class="list-item"><div class="item-info"><div class="item-title">🎈 Шарики</div><div class="item-desc">Лопай шарики 15 сек</div></div><button class="item-btn" id="btnMG1">Играть</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🎯 Тир</div><div class="item-desc">Попади в мишени 15 сек</div></div><button class="item-btn" id="btnMG2">Играть</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🧠 Саймон</div><div class="item-desc">Повтори последовательность</div></div><button class="item-btn" id="btnMG3">Играть</button></div>
+    </div>
+  `);
+  document.getElementById('btnMG1').onclick = () => startBalloonGame();
+  document.getElementById('btnMG2').onclick = () => startTargetGame();
+  document.getElementById('btnMG3').onclick = () => startSimonGame();
+}
+
+function startBalloonGame() {
+  closeAllModals();
+  createModal('🎈 Шарики', `
+    <div class="minigame-timer" id="mgTimer">15с</div>
+    <div class="minigame-area" id="mgArea"></div>
+    <div style="text-align:center;">Очки: <b id="mgScore">0</b></div>
+  `);
+  mgScore = 0;
+  let time = 15;
+  const area = document.getElementById('mgArea');
+  const timerEl = document.getElementById('mgTimer');
+  const scoreEl = document.getElementById('mgScore');
+  const spawn = setInterval(() => {
+    if (!area) return;
+    const b = document.createElement('div');
+    b.className = 'minigame-target';
+    b.textContent = '🎈';
+    b.style.left = Math.random() * 80 + '%';
+    b.style.top = Math.random() * 70 + '%';
+    b.onclick = () => {
+      mgScore++;
+      if (scoreEl) scoreEl.textContent = mgScore;
+      playActiveSound('tap');
+      b.remove();
+    };
+    area.appendChild(b);
+    setTimeout(() => b.remove(), 2000);
+  }, 400);
+  if (mgTimer) clearInterval(mgTimer);
+  mgTimer = setInterval(() => {
+    time--;
+    if (timerEl) timerEl.textContent = time + 'с';
+    if (time <= 0) {
+      clearInterval(spawn);
+      clearInterval(mgTimer);
+      finishMinigame('Шарики', mgScore);
+    }
+  }, 1000);
+}
+
+function startTargetGame() {
+  closeAllModals();
+  createModal('🎯 Тир', `
+    <div class="minigame-timer" id="mgTimer">15с</div>
+    <div class="minigame-area" id="mgArea"></div>
+    <div style="text-align:center;">Очки: <b id="mgScore">0</b></div>
+  `);
+  mgScore = 0;
+  let time = 15;
+  const area = document.getElementById('mgArea');
+  const timerEl = document.getElementById('mgTimer');
+  const scoreEl = document.getElementById('mgScore');
+  const spawn = setInterval(() => {
+    if (!area) return;
+    const t = document.createElement('div');
+    t.className = 'minigame-target';
+    t.textContent = '🎯';
+    t.style.left = Math.random() * 80 + '%';
+    t.style.top = Math.random() * 70 + '%';
+    t.onclick = () => {
+      mgScore++;
+      if (scoreEl) scoreEl.textContent = mgScore;
+      playActiveSound('tap');
+      t.remove();
+    };
+    area.appendChild(t);
+    setTimeout(() => t.remove(), 1500);
+  }, 350);
+  if (mgTimer) clearInterval(mgTimer);
+  mgTimer = setInterval(() => {
+    time--;
+    if (timerEl) timerEl.textContent = time + 'с';
+    if (time <= 0) {
+      clearInterval(spawn);
+      clearInterval(mgTimer);
+      finishMinigame('Тир', mgScore);
+    }
+  }, 1000);
+}
+
+function startSimonGame() {
+  closeAllModals();
+  createModal('🧠 Саймон', `
+    <div class="modal-body" style="text-align:center;">
+      <p>Нажимай цвета в порядке показа.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0;">
+        <button class="btn" style="background:#ef4444;height:70px;" data-simon="0"></button>
+        <button class="btn" style="background:#22c55e;height:70px;" data-simon="1"></button>
+        <button class="btn" style="background:#3b82f6;height:70px;" data-simon="2"></button>
+        <button class="btn" style="background:#eab308;height:70px;" data-simon="3"></button>
+      </div>
+      <button class="btn btn-primary" id="btnSimonStart">Старт</button>
+      <div id="simonStatus" style="margin-top:10px;"></div>
+    </div>
+  `);
+  let seq = [];
+  let idx = 0;
+  const status = document.getElementById('simonStatus');
+  document.getElementById('btnSimonStart').onclick = () => {
+    seq = Array.from({ length: 3 + Math.floor(Math.random() * 3) }, () => Math.floor(Math.random() * 4));
+    idx = 0;
+    status.textContent = 'Смотри...';
+    seq.forEach((c, i) => setTimeout(() => {
+      const btn = document.querySelector(`[data-simon="${c}"]`);
+      if (btn) { btn.style.opacity = '0.4'; setTimeout(() => btn.style.opacity = '1', 300); }
+    }, i * 600));
+    setTimeout(() => { status.textContent = 'Твой ход!'; }, seq.length * 600);
+  };
+  document.querySelectorAll('[data-simon]').forEach(btn => {
+    btn.onclick = () => {
+      if (idx >= seq.length) return;
+      const c = parseInt(btn.dataset.simon, 10);
+      if (c === seq[idx]) {
+        idx++;
+        if (idx >= seq.length) {
+          status.textContent = '✅ Молодец!';
+          state.coins += 200;
+          toast('🧠 +200 монет!');
+          scheduleSave();
+          renderLight();
+        }
+      } else {
+        status.textContent = '❌ Неправильно!';
+      }
+    };
+  });
+}
+
+function finishMinigame(name, score) {
+  const reward = score * 10;
+  state.coins += reward;
+  state.stats.minigamesPlayed++;
+  state.stats.minigamesWon++;
+  toast(`🎮 ${name}: ${score} очков → +${reward} монет`);
+  playActiveSound('levelup');
+  scheduleSave();
+  renderLight();
+  closeAllModals();
+}
+
+// ---------- СТАТИСТИКА ----------
+function openStatsModal() {
+  createModal('📊 Статистика', `
+    <div class="modal-body">
+      <p>Всего тапов: <b>${fmt(state.stats.totalTaps)}</b></p>
+      <p>Всего монет: <b>${fmt(state.stats.totalCoins)}</b></p>
+      <p>Критов: <b>${fmt(state.stats.crits)}</b></p>
+      <p>Золотых мишеней: <b>${state.stats.goldenTargets}</b></p>
+      <p>Сундуков: <b>${state.stats.chests}</b></p>
+      <p>Рыбок: <b>${state.stats.fish}</b></p>
+      <p>Метеоритов: <b>${state.stats.meteors}</b></p>
+      <p>Боссов побеждено: <b>${state.stats.bossesKilled}</b></p>
+      <p>Мини-игр: <b>${state.stats.minigamesPlayed}</b></p>
+      <p>Лучшее комбо: <b>${state.bestCombo}</b></p>
+      <p>Престиж: <b>${state.prestige}</b></p>
+    </div>
+  `);
+}
+
+// ---------- НАСТРОЙКИ ----------
+function openSettingsModal() {
+  const s = state.settings;
+  createModal('⚙️ Настройки', `
+    <div class="modal-body">
+      <div class="list-item"><div class="item-info"><div class="item-title">🎵 Музыка</div></div><button class="item-btn" id="setMusic">${s.music ? 'Вкл' : 'Выкл'}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🔊 Звук</div></div><button class="item-btn" id="setSound">${s.sound ? 'Вкл' : 'Выкл'}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">📳 Вибрация</div></div><button class="item-btn" id="setVibro">${s.vibration ? 'Вкл' : 'Выкл'}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🎞️ Анимации</div></div><button class="item-btn" id="setAnim">${s.animations ? 'Вкл' : 'Выкл'}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🌿 Эко-режим</div></div><button class="item-btn" id="setEco">${s.eco ? 'Вкл' : 'Выкл'}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🌙 День/ночь</div></div><button class="item-btn" id="setNight">${s.dayNight !== false ? 'Вкл' : 'Выкл'}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">⚡ Энергия</div></div><button class="item-btn" id="setEnergy">${s.energy ? 'Вкл' : 'Выкл'}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🌐 Язык</div></div><button class="item-btn" id="setLang">${s.lang === 'en' ? 'EN' : 'RU'}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">📤 Экспорт</div></div><button class="item-btn" id="btnExport">Скачать</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">📥 Импорт</div></div><button class="item-btn" id="btnImport">Загрузить</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">📜 Политика</div></div><button class="item-btn" id="btnPrivacy">Открыть политику</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🚪 Выход</div></div><button class="item-btn" id="btnLogout">Выйти</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🗑️ Удалить аккаунт</div></div><button class="item-btn" id="btnDeleteAcc" style="background:#dc2626;">Удалить</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🔄 Сброс прогресса</div></div><button class="item-btn" id="btnReset" style="background:#dc2626;">Сбросить</button></div>
+    </div>
+  `);
+
+  const toggle = (key, elId, cb) => {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    el.onclick = () => {
+      state.settings[key] = !state.settings[key];
+      el.textContent = state.settings[key] ? 'Вкл' : 'Выкл';
+      if (cb) cb();
+      scheduleSave();
+      applyVisuals();
+    };
+  };
+
+  toggle('music', 'setMusic', () => { state.settings.music ? startMusic() : stopMusic(); });
+  toggle('sound', 'setSound');
+  toggle('vibration', 'setVibro');
+  toggle('animations', 'setAnim');
+  toggle('eco', 'setEco', () => { applyVisuals(); generateAtmosphere(); });
+  toggle('dayNight', 'setNight', () => { updateNightBadge(); });
+  toggle('energy', 'setEnergy');
+
+  const langBtn = document.getElementById('setLang');
+  if (langBtn) langBtn.onclick = () => {
+    state.settings.lang = state.settings.lang === 'en' ? 'ru' : 'en';
+    langBtn.textContent = state.settings.lang === 'en' ? 'EN' : 'RU';
+    toast('🌐 ' + (state.settings.lang === 'en' ? 'English' : 'Русский'));
+    scheduleSave();
+  };
+
+  const exportBtn = document.getElementById('btnExport');
+  if (exportBtn) exportBtn.onclick = () => {
+    const data = JSON.stringify(state);
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'tapalka_save.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('📤 Сохранение экспортировано');
+  };
+
+  const importBtn = document.getElementById('btnImport');
+  if (importBtn) importBtn.onclick = () => {
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = '.json';
+    input.onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const def = defaultState();
+          state = mergeDeep(def, parsed);
+          saveLocal();
+          toast('📥 Сохранение загружено');
+          renderLight();
+          closeAllModals();
+        } catch (err) {
+          toast('❌ Ошибка файла');
+        }
+      };
+      reader.readAsText(file);
+    };
+    input.click();
+  };
+
+  const privacyBtn = document.getElementById('btnPrivacy');
+  if (privacyBtn) privacyBtn.onclick = () => openPrivacyModal();
+
+  const logoutBtn = document.getElementById('btnLogout');
+  if (logoutBtn) logoutBtn.onclick = () => logoutUser();
+
+  const delAccBtn = document.getElementById('btnDeleteAcc');
+  if (delAccBtn) delAccBtn.onclick = async () => {
+    if (!confirm('Удалить аккаунт и данные?')) return;
+    try {
+      if (currentUser && window._fbDbMod) {
+        const { ref, remove } = window._fbDbMod;
+        await remove(ref(fbDb, 'users/' + currentUser.uid));
+        await remove(ref(fbDb, 'leaderboard/' + currentUser.uid));
+      }
+      localStorage.removeItem(SAVE_KEY);
+      toast('🗑️ Аккаунт удалён');
+      setTimeout(() => location.reload(), 1000);
+    } catch (e) {
+      toast('Ошибка удаления');
+    }
+  };
+
+  const resetBtn = document.getElementById('btnReset');
+  if (resetBtn) resetBtn.onclick = () => {
+    if (!confirm('Сбросить весь прогресс?')) return;
+    localStorage.removeItem(SAVE_KEY);
+    state = defaultState();
+    saveLocal();
+    toast('🔄 Сброс');
+    location.reload();
+  };
+}
+
+// ---------- БОЛЬШАЯ ПОЛИТИКА (11 ПУНКТОВ) ----------
+window.PRIVACY_TEXT_RU = `
+<h3>1. Общие положения</h3>
+<p>Настоящая Политика конфиденциальности описывает, какие данные собирает игра «Тапалка», как они используются, хранятся и защищаются. Используя Игру, вы соглашаетесь с условиями.</p>
+<h3>2. Какие данные мы собираем</h3>
+<ul>
+<li><b>Email и пароль</b> — при регистрации (хранится в Firebase Auth).</li>
+<li><b>Игровой прогресс</b> — монеты, тапы, уровень, скины, темы, достижения, питомцы, настройки (localStorage + Firebase).</li>
+<li><b>Имя игрока и UID</b> — для лидерборда и дуэлей.</li>
+</ul>
+<p>Мы <b>не собираем</b>: геолокацию, контакты, фото, микрофон, камеру, IMEI.</p>
+<h3>3. Как используются данные</h3>
+<ul>
+<li>Сохранение и синхронизация прогресса.</li>
+<li>Таблица лидеров, дуэли, кланы.</li>
+<li>Восстановление доступа.</li>
+</ul>
+<h3>4. Где хранятся данные</h3>
+<p>Локально (localStorage, ключ <code>tapgame_v19</code>) и в Firebase Realtime Database (проект <code>tapalka-ultra</code>, Google LLC). Передача — по HTTPS.</p>
+<h3>5. Firebase и сторонние сервисы</h3>
+<p>Firebase Authentication, Firebase Realtime Database. В будущем (Google Play) возможны Google Play Billing и AdMob — с собственными политиками Google.</p>
+<h3>6. Дети</h3>
+<p>Игра не предназначена для детей младше 13 лет. Мы не собираем данные детей сознательно.</p>
+<h3>7. Ваши права</h3>
+<ul>
+<li>Запросить копию данных.</li>
+<li>Исправить данные.</li>
+<li>Удалить аккаунт.</li>
+<li>Играть локально без синхронизации.</li>
+</ul>
+<h3>8. Удаление аккаунта</h3>
+<p>Через «Настройки» → «Удалить аккаунт» или на <b>support@tapalka.example</b>. Данные удаляются в течение 30 дней. Неактивные аккаунты (30+ дней) могут удаляться автоматически.</p>
+<h3>9. Безопасность</h3>
+<p>HTTPS, правила Firebase, ограничение по UID. Ни один метод передачи в Интернете не является на 100% безопасным.</p>
+<h3>10. Изменения политики</h3>
+<p>Актуальная версия всегда в Игре: «Настройки» → «Политика конфиденциальности».</p>
+<h3>11. Контакты</h3>
+<p>support@tapalka.example • Разработчик: Мария (Tapalka Project)</p>
+<p style="opacity:.7;font-size:12px;margin-top:16px;">© 2025 Тапалка. Все права защищены.</p>
+`;
+
+window.PRIVACY_TEXT_EN = `
+<h3>1. General</h3>
+<p>This Privacy Policy describes what data the game "Tap Game" collects and how it is used. By using the Game you agree to this Policy.</p>
+<h3>2. Data we collect</h3>
+<ul>
+<li><b>Email and password</b> — on registration (Firebase Auth).</li>
+<li><b>Game progress</b> — coins, taps, level, skins, themes, achievements, pets, settings (localStorage + Firebase).</li>
+<li><b>Player name and UID</b> — for leaderboard and duels.</li>
+</ul>
+<p>We <b>do not collect</b>: location, contacts, photos, microphone, camera, IMEI.</p>
+<h3>3. How we use data</h3>
+<ul>
+<li>Saving and syncing progress.</li>
+<li>Leaderboard, duels, clans.</li>
+<li>Account recovery.</li>
+</ul>
+<h3>4. Where data is stored</h3>
+<p>Locally (localStorage, key <code>tapgame_v19</code>) and in Firebase Realtime Database (project <code>tapalka-ultra</code>, Google LLC). Transferred via HTTPS.</p>
+<h3>5. Firebase and third parties</h3>
+<p>Firebase Authentication, Firebase Realtime Database. Future Google Play versions may add Billing and AdMob (Google policies).</p>
+<h3>6. Children</h3>
+<p>The Game is not intended for children under 13. We do not knowingly collect data from children.</p>
+<h3>7. Your rights</h3>
+<ul>
+<li>Request a copy of your data.</li>
+<li>Correct your data.</li>
+<li>Delete your account.</li>
+<li>Play locally without sync.</li>
+</ul>
+<h3>8. Account deletion</h3>
+<p>Via "Settings" → "Delete account" or <b>support@tapalka.example</b>. Data is deleted within 30 days. Inactive accounts (30+ days) may be deleted automatically.</p>
+<h3>9. Security</h3>
+<p>HTTPS, Firebase rules, UID restrictions. No method of transmission over the Internet is 100% secure.</p>
+<h3>10. Policy changes</h3>
+<p>The current version is always in the Game: "Settings" → "Privacy Policy".</p>
+<h3>11. Contacts</h3>
+<p>support@tapalka.example • Developer: Maria (Tapalka Project)</p>
+<p style="opacity:.7;font-size:12px;margin-top:16px;">© 2025 Tap Game. All rights reserved.</p>
+`;
+
+function openPrivacyModal() {
+  const isEN = (state?.settings?.lang === 'en');
+  const html = isEN ? window.PRIVACY_TEXT_EN : window.PRIVACY_TEXT_RU;
+  createModal('📜 Политика конфиденциальности', `
+    <div class="modal-body">
+      <p><b>Дата:</b> 01.01.2025 • <b>Версия:</b> 2.0</p>
+      ${html}
+    </div>
+  `);
+}
+
+// ---------- СЮЖЕТ / ЛОР ----------
+const LORE = [
+  { stage: 0, title: 'Начало', text: 'Ты проснулся в мире, где всё держится на тапах. Каждый тап — шаг к истине.' },
+  { stage: 1, title: 'Первые монеты', text: 'Монеты падают с неба. Странно? Возможно. Но кто-то за этим стоит.' },
+  { stage: 2, title: 'Боссы', text: 'Тени прошлого выходят на бой. Побеждай — и узнаешь больше.' },
+  { stage: 3, title: 'Разлом', text: 'Реальность трещит. За гранью — что-то большее.' }
+];
+
+function checkLore() {
+  const newStage = Math.min(LORE.length - 1, Math.floor(state.level / 10));
+  if (newStage > (state.loreStage || 0)) {
+    state.loreStage = newStage;
+    const lore = LORE[newStage];
+    toast('📖 ' + lore.title);
+    scheduleSave();
+  }
+}
+
+// ---------- PWA ----------
+function setupPWA() {
+  // Manifest уже подключён в <head>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('btnInstall');
+    if (btn) {
+      btn.style.display = 'flex';
+      btn.onclick = () => { e.prompt(); };
+    }
+  });
+}
+
+// ---------- ИНИЦИАЛИЗАЦИЯ ИГРЫ ----------
+function initGame() {
+  // Визуал
+  applyVisuals();
+  generateAtmosphere();
+  applyOfflineIncome();
+  updateNightBadge();
+  checkLore();
+  renderLight();
+  // Ядро
+  initGameCore();
+  // Вкладки
+  document.querySelectorAll('#bottomNav .nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+  // Кнопки шапки
+  const btnMenu = document.getElementById('btnMenu');
+  if (btnMenu) btnMenu.onclick = () => switchTab('more');
+  const btnSettings = document.getElementById('btnSettings');
+  if (btnSettings) btnSettings.onclick = () => openSettingsModal();
+  // Первичный рендер магазина
+  switchTab('shop');
+  // Запуск музыки (если включена)
+  if (state.settings.music) startMusic();
+  // Проверка достижений
+  checkAchievements();
+  console.log('🎮 Игра инициализирована (v19.0)');
+}
+
+// ---------- ЛОГИН: ПРИВЯЗКА КНОПОК ----------
+function initLogin() {
+  const btnLogin = document.getElementById('btnLogin');
+  if (btnLogin) btnLogin.onclick = () => {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass = document.getElementById('loginPassword').value;
+    if (!email || !pass) { toast('Введи email и пароль'); return; }
+    loginEmail(email, pass);
+  };
+  const btnReg = document.getElementById('btnRegister');
+  if (btnReg) btnReg.onclick = () => {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass = document.getElementById('loginPassword').value;
+    if (!email || !pass) { toast('Введи email и пароль'); return; }
+    registerEmail(email, pass);
+  };
+  const btnGuest = document.getElementById('btnGuest');
+  if (btnGuest) btnGuest.onclick = () => loginAsGuest();
+  const linkForgot = document.getElementById('linkForgot');
+  if (linkForgot) linkForgot.onclick = () => {
+    const email = document.getElementById('loginEmail').value.trim();
+    if (!email) { toast('Введи email для сброса'); return; }
+    resetPassword(email);
+  };
+  const linkLang = document.getElementById('linkLangToggle');
+  if (linkLang) linkLang.onclick = () => {
+    state.settings.lang = state.settings.lang === 'en' ? 'ru' : 'en';
+    linkLang.textContent = state.settings.lang === 'en' ? '🌐 RU' : '🌐 EN';
+    toast('🌐 ' + (state.settings.lang === 'en' ? 'English' : 'Русский'));
+    scheduleSave();
+  };
+}
+
+// ---------- СТАРТ ПРИЛОЖЕНИЯ ----------
+document.addEventListener('DOMContentLoaded', async () => {
+  // 1. Загрузка локального сохранения
+  loadLocal();
+  // 2. Показ splash 1.5 сек
+  setTimeout(async () => {
+    const splash = document.getElementById('splash');
+    if (splash) splash.classList.add('hidden');
+    // 3. Инициализация Firebase
+    const ok = await initFirebase();
+    if (ok) {
+      startAuthListener();
+    }
+    // 4. Если пользователь не вошёл — показываем логин
+    setTimeout(() => {
+      if (!currentUser) {
+        const login = document.getElementById('loginScreen');
+        if (login) login.classList.remove('hidden');
+        initLogin();
+      }
+    }, 800);
+    // 5. PWA
+    setupPWA();
+  }, 1500);
+});
+
+// ---------- ЗАКРЫТИЕ ФАЙЛА (РОВНО ОДИН РАЗ!) ----------
+console.log('✅ Часть 8 (финал) загружена: боссы, квесты, достижения, календарь, подарок, мини-игры, статистика, настройки, большая политика, сюжет, PWA, инициализация');
+</script>
+</body>
+</html>
