@@ -3873,17 +3873,6 @@ window.PRIVACY_TEXT_EN = `
 <p style="opacity:.7;font-size:12px;margin-top:16px;">© 2025 Tap Game. All rights reserved.</p>
 `;
 
-function openPrivacyModal() {
-  const isEN = (state?.settings?.lang === 'en');
-  const html = isEN ? window.PRIVACY_TEXT_EN : window.PRIVACY_TEXT_RU;
-  createModal('📜 Политика конфиденциальности', `
-    <div class="modal-body">
-      <p><b>Дата:</b> 01.01.2025 • <b>Версия:</b> 2.0</p>
-      ${html}
-    </div>
-  `);
-}
-
 // ---------- СЮЖЕТ / ЛОР ----------
 const LORE = [
   { stage: 0, title: 'Начало', text: 'Ты проснулся в мире, где всё держится на тапах. Каждый тап — шаг к истине.' },
@@ -4685,7 +4674,86 @@ window.openSettingsModal = function() {
 };
 
 console.log('✅ v19.3: Политика 2026 (19.12.2026, версия 2.1), поддержка, кнопка «Написать»');
-  
+  // ============================================================
+// ПАТЧ v19.5 — ЖЁСТКАЯ ЗАМЕНА КНОПКИ «ПОЛИТИКА» НА НОВУЮ (2026)
+// ============================================================
+
+// 1. Удаляем старую функцию из глобальной области (если есть)
+//    и ставим новую, которая не ссылается на старую
+window.openPrivacyModal = function() {
+  const isEN = (state?.settings?.lang === 'en');
+  let html = isEN ? window.PRIVACY_TEXT_EN : window.PRIVACY_TEXT_RU;
+  html = html.replace(/\$\{SUPPORT_EMAIL\}/g, window.SUPPORT_EMAIL);
+
+  const dateStr = isEN
+    ? '<p><b>Effective date:</b> 19.12.2026 • <b>Version:</b> 2.1</p>'
+    : '<p><b>Дата вступления в силу:</b> 19.12.2026 • <b>Версия:</b> 2.1</p>';
+
+  // Удаляем старую модалку, если она есть
+  document.querySelectorAll('.modal').forEach(m => m.remove());
+  document.querySelectorAll('#privacyModalBig').forEach(m => m.remove());
+
+  if (typeof createModal === 'function') {
+    createModal(isEN ? '📜 Privacy Policy' : '📜 Политика конфиденциальности', `
+      <div class="modal-body">
+        ${dateStr}
+        ${html}
+        <div style="margin-top:16px;text-align:center;">
+          <button class="btn btn-secondary" id="btnSupportMail" style="margin-top:8px;">
+            📧 ${isEN ? 'Contact support' : 'Написать в поддержку'}
+          </button>
+        </div>
+      </div>
+    `);
+  }
+  const btnMail = document.getElementById('btnSupportMail');
+  if (btnMail) btnMail.onclick = () => {
+    window.location.href = `mailto:${window.SUPPORT_EMAIL}?subject=${encodeURIComponent('Тапалка — вопрос по политике')}`;
+  };
+};
+
+// 2. Перехватываем ВСЕ клики по кнопкам «Открыть политику» / «Политика»
+//    и открываем НАШУ модалку (даже если старая функция привязана)
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (!t) return;
+  const txt = (t.textContent || '').trim().toLowerCase();
+  const isPrivacyBtn =
+    txt === 'открыть политику' ||
+    txt === 'open privacy policy' ||
+    txt === 'open privacy' ||
+    (txt.includes('политик') && txt.includes('открыт')) ||
+    (txt.includes('privacy') && txt.includes('open'));
+
+  if (isPrivacyBtn) {
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    window.openPrivacyModal();
+  }
+}, true); // capture = true — сработает РАНЬШЕ старого обработчика
+
+// 3. Также перехватываем клик по пункту «Политика» в настройках
+//    (если он открывает старую модалку через другую функцию)
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (!t) return;
+  const txt = (t.textContent || '').trim().toLowerCase();
+  if (txt.includes('политика конфиденциальности') || txt.includes('privacy policy')) {
+    // только если это кнопка (button) или .item-btn
+    if (t.tagName === 'BUTTON' || t.classList.contains('item-btn')) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      setTimeout(() => {
+        document.querySelectorAll('.modal').forEach(m => m.remove());
+        window.openPrivacyModal();
+      }, 50);
+    }
+  }
+}, true);
+
+console.log('✅ v19.5: кнопки политики жёстко перехвачены → всегда 2026, 13 пунктов, реальная почта');
 </script>
 </body>
 </html>
