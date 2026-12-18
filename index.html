@@ -4157,6 +4157,87 @@ document.addEventListener('click', (e) => {
     if (btn) btn.onclick = () => document.getElementById("privacyModal").classList.remove("hidden");
   }
 })();
+  // ============================================================
+// ПАТЧ v18.12: ВИЗУАЛ ПОГОДЫ / ШТОРМА / МЕТЕОРИТА
+// ============================================================
+(function weatherVisualPatch() {
+  // Стили для баннера и частиц
+  if (!document.getElementById("weatherStyle")) {
+    const st = document.createElement("style");
+    st.id = "weatherStyle";
+    st.textContent = `
+      @keyframes wFloat { 0%,100% { transform: translateY(0) rotate(0deg); opacity:.7; } 50% { transform: translateY(-20px) rotate(180deg); opacity:1; } }
+      @keyframes wSpark { 0% { transform: translateY(0) scale(1); opacity:1; } 100% { transform: translateY(-120px) scale(0); opacity:0; } }
+      #weatherBanner {
+        position:fixed; top:80px; left:50%; transform:translateX(-50%);
+        background:rgba(0,0,0,.85); border:2px solid #fbbf24; border-radius:14px;
+        padding:10px 16px; z-index:90; text-align:center; color:#fff;
+        font-weight:700; box-shadow:0 0 30px rgba(251,191,36,.6);
+        animation:wIn .4s ease-out;
+      }
+      @keyframes wIn { 0%{transform:translate(-50%,-100px);opacity:0;} 100%{transform:translate(-50%,0);opacity:1;} }
+      .weather-particle { position:fixed; pointer-events:none; z-index:85; font-size:20px; }
+    `;
+    document.head.appendChild(st);
+  }
+
+  // Показать баннер
+  window.showWeatherBanner = function(icon, title, desc, seconds, color) {
+    let b = document.getElementById("weatherBanner");
+    if (b) b.remove();
+    b = document.createElement("div");
+    b.id = "weatherBanner";
+    b.style.borderColor = color || "#fbbf24";
+    b.innerHTML = `
+      <div style="font-size:26px;">${icon}</div>
+      <div style="font-size:15px;color:${color || '#fbbf24'};">${title}</div>
+      <div style="font-size:12px;opacity:.8;margin-top:2px;">${desc}</div>
+      <div style="font-size:11px;opacity:.6;margin-top:4px;" id="weatherTimer">⏳ ${seconds} сек</div>
+    `;
+    document.body.appendChild(b);
+    let left = seconds;
+    const iv = setInterval(() => {
+      left--;
+      const t = document.getElementById("weatherTimer");
+      if (t) t.textContent = `⏳ ${left} сек`;
+      if (left <= 0) { clearInterval(iv); b.remove(); }
+    }, 1000);
+  };
+
+  // Запустить визуальные частицы
+  function spawnWeatherParticles(emoji, count, color) {
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement("div");
+      p.className = "weather-particle";
+      p.textContent = emoji;
+      p.style.left = (Math.random() * 100) + "vw";
+      p.style.top = (100 + Math.random() * 20) + "vh";
+      p.style.fontSize = (14 + Math.random() * 16) + "px";
+      p.style.filter = color ? `drop-shadow(0 0 6px ${color})` : "";
+      p.style.animation = `wFloat ${2 + Math.random() * 3}s ease-in-out infinite`;
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 6000);
+    }
+  }
+
+  window.showWeatherEffect = function(type) {
+    if (type === "fire") {
+      showWeatherBanner("🔥", "ОГНЕННЫЙ ШТОРМ!", "Все тапы — критические (×5)!", 15, "#f97316");
+      spawnWeatherParticles("🔥", 15, "#f97316");
+      if (typeof state === "object" && state) state.weatherBuff = "fire";
+    } else if (type === "freeze") {
+      showWeatherBanner("❄️", "ЗАМОРОЗКА!", "Тапы слабее, но монеты ×2!", 15, "#38bdf8");
+      spawnWeatherParticles("❄️", 20, "#38bdf8");
+      if (typeof state === "object" && state) state.weatherBuff = "freeze";
+    } else if (type === "meteor") {
+      showWeatherBanner("☄️", "МЕТЕОРИТ!", "Успей тапнуть 20 раз за 5 сек!", 5, "#fbbf24");
+      spawnWeatherParticles("☄️", 10, "#fbbf24");
+    } else if (type === "storm") {
+      showWeatherBanner("⛈️", "ГРОЗА!", "Автодоход ×3!", 15, "#a78bfa");
+      spawnWeatherParticles("⚡", 12, "#fbbf24");
+    }
+  };
+})(); 
 </script>
 </body>
 </html>
