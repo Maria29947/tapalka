@@ -4282,6 +4282,235 @@ document.addEventListener('visibilitychange', () => {
     }, 500);
   }
 });
+  // ============================================================
+// v19.12 — ФИНАЛ: БОССЫ (ТАЙМЕРЫ), ДЕНЬ/НОЧЬ, ПОДАРОК, ШАРИК
+// ============================================================
+
+// ---------- 1. БОССЫ: ВРЕМЯ БОЯ ПО HP ----------
+// 30 сек (до 1000), 1 мин (1k–10k), 2 мин (10k–100k), 3 мин (100k–500k), 5 мин (500k+)
+window.getBossTimeByHp = function(hp) {
+  if (hp >= 500000) return 300;
+  if (hp >= 100000) return 180;
+  if (hp >= 10000) return 120;
+  if (hp >= 1000) return 60;
+  return 30;
+};
+
+// Перебиваем startBossFight (оригинал сохраняем)
+const _origStartBossFight19 = window.startBossFight;
+window.startBossFight = function(boss) {
+  if (!boss) return;
+  const fightTime = window.getBossTimeByHp(boss.hp);
+  const bossWithTime = { ...boss, time: fightTime };
+  if (typeof _origStartBossFight19 === 'function') {
+    _origStartBossFight19.call(this, bossWithTime);
+  } else if (typeof startBossFight === 'function' && startBossFight !== window.startBossFight) {
+    startBossFight(bossWithTime);
+  }
+  // Принудительно обновляем таймер на панели
+  setTimeout(() => {
+    const tEl = document.getElementById('bossTimer');
+    if (tEl) tEl.textContent = fightTime + 'с';
+    if (typeof bossState !== 'undefined' && bossState) {
+      bossState.timeLeft = fightTime;
+    }
+  }, 50);
+};
+
+// ---------- 2. ДЕНЬ/НОЧЬ ----------
+window.isNight = function() {
+  const now = new Date();
+  const mskHour = (now.getUTCHours() + 3) % 24;
+  return mskHour >= 21 || mskHour < 7;
+};
+
+window.updateNightBadge = function() {
+  const night = (state.dayNight !== false) && window.isNight();
+  let badge = document.getElementById('nightBadge');
+  const tapArea = document.getElementById('tapArea');
+  if (!badge && tapArea) {
+    badge = document.createElement('div');
+    badge.id = 'nightBadge';
+    badge.style.cssText = `
+      position:absolute; bottom:38px; left:50%; transform:translateX(-50%);
+      background:rgba(30,27,75,0.92); color:#93c5fd;
+      padding:4px 14px; border-radius:12px; font-size:12px; font-weight:700;
+      border:1px solid rgba(147,197,253,0.5); z-index:25; display:none;
+    `;
+    tapArea.appendChild(badge);
+  }
+  if (badge) {
+    badge.style.display = night ? 'block' : 'none';
+    badge.textContent = night ? '🌙 Ночь: тапы ×0.7, доход ×2' : '';
+  }
+  const atmo = document.getElementById('atmosphere');
+  if (atmo) atmo.classList.toggle('night', night);
+};
+
+// ---------- 3. ПОДАРОК 🎁 + МОДАЛКА С ОТСЧЁТОМ ----------
+window.openNewYearGiftModal = function() {
+  const now = new Date();
+  const ny = new Date(now.getFullYear() + 1, 0, 1);
+  const diff = ny - now;
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  const secs = Math.floor((diff % 60000) / 1000);
+  const isNY = diff <= 0;
+
+  const html = `
+    <div class="modal-body" style="text-align:center;">
+      <div style="font-size:72px; animation:giftWiggle 1.5s infinite;">🎁</div>
+      <h3 style="margin:8px 0; color:#fbbf24;">Новогодний подарок</h3>
+      ${isNY ? `
+        <p style="font-size:16px; color:#4ade80; font-weight:700;">🎉 Новый год наступил!</p>
+        <p>Забери подарок: <b>5000 🪙 + 50 💎</b></p>
+        <button class="btn btn-primary" id="btnNYGiftClaim" style="margin-top:10px;">Забрать подарок</button>
+      ` : `
+        <p>До Нового года осталось:</p>
+        <div id="nyModalCountdown" style="font-size:24px; font-weight:800; color:#fbbf24; margin:10px 0;">
+          ${days}д ${hours}ч ${mins}м ${secs}с
+        </div>
+        <p style="opacity:.8; font-size:13px;">Подарок откроется 31 декабря в 23:59</p>
+        <button class="btn btn-secondary" id="btnNYGiftClaim" disabled style="margin-top:10px;">Пока закрыто</button>
+      `}
+    </div>
+  `;
+
+  document.querySelectorAll('.modal').forEach(m => m.remove());
+  if (typeof createModal === 'function') createModal('🎄 Новый год', html);
+
+  // Тикающий отсчёт, если до НГ ещё далеко
+  if (!isNY) {
+    if (window._nyModalTimer) clearInterval(window._nyModalTimer);
+    window._nyModalTimer = setInterval(() => {
+      const el = document.getElementById('nyModalCountdown');
+      if (!el) { clearInterval(window._nyModalTimer); return; }
+      const now2 = new Date();
+      const ny2 = new Date(now2.getFullYear() + 1, 0, 1);
+      const d2 = ny2 - now2;
+      if (d2 <= 0) {
+        clearInterval(window._nyModalTimer);
+        window.openNewYearGiftModal();
+        return;
+      }
+      const dd = Math.floor(d2 / 86400000);
+      const hh = Math.floor((d2 % 86400000) / 3600000);
+      const mm = Math.floor((d2 % 3600000) / 60000);
+      const ss = Math.floor((d2 % 60000) / 1000);
+      el.textContent = `${dd}д ${hh}ч ${mm}м ${ss}с`;
+    }, 1000);
+  }
+
+  const btn = document.getElementById('btnNYGiftClaim');
+  if (btn && isNY) {
+    btn.onclick = () => {
+      const key = 'ny_gift_' + now.getFullYear();
+      if (state.calendar[key]) {
+        if (typeof toast === 'function') toast('🎁 Подарок уже получен');
+        return;
+      }
+      state.calendar[key] = true;
+      state.coins += 5000;
+      state.gems += 50;
+      if (typeof toast === 'function') toast('🎁 +5000 монет, +50 кристаллов!');
+      if (typeof playActiveSound === 'function') playActiveSound('golden');
+      if (typeof scheduleSave === 'function') scheduleSave();
+      if (typeof renderLight === 'function') renderLight();
+      if (typeof closeAllModals === 'function') closeAllModals();
+    };
+  }
+};
+
+window.openGiftModal = function() {
+  window.openNewYearGiftModal();
+};
+
+// Кнопка 🎁 в шапке
+window.forceGiftButton = function() {
+  const topBar = document.getElementById('topBar');
+  if (!topBar) return;
+  if (document.getElementById('btnGiftTop')) return;
+  const btn = document.createElement('button');
+  btn.id = 'btnGiftTop';
+  btn.className = 'icon-btn';
+  btn.title = 'Подарок';
+  btn.textContent = '🎁';
+  btn.style.cssText = 'width:38px;height:38px;border-radius:10px;border:none;background:rgba(124,58,237,0.2);color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;';
+  btn.onclick = () => window.openNewYearGiftModal();
+  topBar.appendChild(btn);
+};
+
+// ---------- 4. ШАРИК 🎄 С ТИКАЮЩИМ ОТСЧЁТОМ ----------
+window.forceNewYearBall = function() {
+  const tapArea = document.getElementById('tapArea');
+  if (!tapArea) return;
+  if (document.getElementById('nyBall')) return;
+
+  const now = new Date();
+  const ny = new Date(now.getFullYear() + 1, 0, 1);
+  const days = Math.floor((ny - now) / 86400000);
+  const hours = Math.floor(((ny - now) % 86400000) / 3600000);
+  const mins = Math.floor(((ny - now) % 3600000) / 60000);
+  const secs = Math.floor(((ny - now) % 60000) / 1000);
+
+  const ball = document.createElement('div');
+  ball.id = 'nyBall';
+  ball.style.cssText = `
+    position:absolute; top:12px; left:50%; transform:translateX(-50%);
+    background:linear-gradient(135deg,#dc2626,#16a34a);
+    color:#fff; padding:8px 16px; border-radius:20px;
+    font-size:13px; font-weight:700; cursor:pointer;
+    border:2px solid #fbbf24; z-index:25;
+    box-shadow:0 0 20px rgba(251,191,36,0.6);
+    animation:nyPulse 1.5s ease-in-out infinite;
+    display:flex; align-items:center; gap:6px;
+  `;
+  ball.innerHTML = `<span style="font-size:18px;">🎄</span> <span id="nyCountdown">${days}д ${hours}ч ${mins}м ${secs}с</span>`;
+  ball.onclick = () => window.openNewYearGiftModal();
+  tapArea.appendChild(ball);
+
+  if (!document.getElementById('nyPulseStyle')) {
+    const style = document.createElement('style');
+    style.id = 'nyPulseStyle';
+    style.textContent = `@keyframes nyPulse { 0%,100%{transform:translateX(-50%) scale(1);} 50%{transform:translateX(-50%) scale(1.06);} }`;
+    document.head.appendChild(style);
+  }
+
+  // Обновляем каждую секунду
+  if (window._nyBallTimer) clearInterval(window._nyBallTimer);
+  window._nyBallTimer = setInterval(() => {
+    const el = document.getElementById('nyCountdown');
+    if (!el) { clearInterval(window._nyBallTimer); return; }
+    const now2 = new Date();
+    const ny2 = new Date(now2.getFullYear() + 1, 0, 1);
+    const d2 = ny2 - now2;
+    if (d2 <= 0) { el.textContent = '🎉 С Новым годом!'; return; }
+    const dd = Math.floor(d2 / 86400000);
+    const hh = Math.floor((d2 % 86400000) / 3600000);
+    const mm = Math.floor((d2 % 3600000) / 60000);
+    const ss = Math.floor((d2 % 60000) / 1000);
+    el.textContent = `${dd}д ${hh}ч ${mm}м ${ss}с`;
+  }, 1000);
+};
+
+// ---------- ЗАПУСК ВСЕГО ----------
+setTimeout(() => {
+  if (typeof window.updateNightBadge === 'function') window.updateNightBadge();
+  if (typeof window.forceGiftButton === 'function') window.forceGiftButton();
+  if (typeof window.forceNewYearBall === 'function') window.forceNewYearBall();
+  console.log('✅ v19.12: боссы (таймеры по HP), день/ночь, подарок 🎁, шарик 🎄 (секунды тикают)');
+}, 2000);
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    setTimeout(() => {
+      if (typeof window.updateNightBadge === 'function') window.updateNightBadge();
+      if (typeof window.forceGiftButton === 'function') window.forceGiftButton();
+      if (typeof window.forceNewYearBall === 'function') window.forceNewYearBall();
+    }, 500);
+  }
+});
 </script>
 </body>
 </html>
