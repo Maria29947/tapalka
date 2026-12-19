@@ -4711,6 +4711,289 @@ setTimeout(() => {
   }
   console.log('✅ v19.13: новая система скинов (3D-кнопка, переливание, частицы, звуки)');
 }, 3000);
+// ============================================================
+// v19.14 — УБИРАЕМ СТАРЫЕ ТЕМЫ, ФОН = СКИН, 3D-КНОПКИ В СПИСКЕ
+// ============================================================
+
+// ---------- 1. НОВЫЙ applyTheme: фон = скин ----------
+window.applyTheme = function() {
+  const id = state.selectedSkin || 'default';
+  const data = (window.SKIN_DATA && window.SKIN_DATA[id]) || null;
+  const atmo = document.getElementById('atmosphere');
+  if (atmo && data && data.bg) {
+    atmo.style.background = data.bg;
+  }
+};
+
+// Перебиваем локальную (если вызывается напрямую)
+function applyTheme() {
+  window.applyTheme();
+}
+
+// ---------- 2. УБИРАЕМ ВКЛАДКУ «ТЕМЫ» В «ПУТЬ ИГРОКА» ----------
+window.renderPath = function(subTab = 'skins') {
+  // Если пришла вкладка 'themes' — переключаем на 'skins'
+  if (subTab === 'themes') subTab = 'skins';
+
+  const body = `
+    <div class="tabs">
+      <button class="tab-btn ${subTab === 'skins' ? 'active' : ''}" data-sub="skins">🎨 Скины</button>
+      <button class="tab-btn ${subTab === 'sounds' ? 'active' : ''}" data-sub="sounds">🔊 Звуки</button>
+      <button class="tab-btn ${subTab === 'craft' ? 'active' : ''}" data-sub="craft">🔨 Кузница</button>
+      <button class="tab-btn ${subTab === 'features' ? 'active' : ''}" data-sub="features">✨ Фичи</button>
+    </div>
+    <div id="pathContent">Загрузка...</div>
+  `;
+  if (typeof createModal === 'function') createModal('🎁 Путь игрока', body);
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.onclick = () => window.renderPath(btn.dataset.sub);
+  });
+
+  const box = document.getElementById('pathContent');
+  if (!box) return;
+
+  if (subTab === 'skins') window.renderSkinsListNew(box);
+  else if (subTab === 'sounds') { if (typeof renderSoundsList === 'function') renderSoundsList(box); }
+  else if (subTab === 'craft') { if (typeof renderCraft === 'function') renderCraft(box); }
+  else if (subTab === 'features') { if (typeof renderFeaturesList === 'function') renderFeaturesList(box); }
+};
+
+// ---------- 3. СПИСОК СКИНОВ С 3D-КНОПКАМИ ----------
+window.renderSkinsListNew = function(box) {
+  if (!box) return;
+  // Берём все 30 скинов из SKINS (старый массив), но фон/данные — из SKIN_DATA (если есть)
+  const allSkins = (typeof SKINS !== 'undefined' && SKINS.length) ? SKINS : [];
+
+  box.innerHTML = allSkins.map(s => {
+    const owned = state.skins.includes(s.id);
+    const selected = state.selectedSkin === s.id;
+    const data = (window.SKIN_DATA && window.SKIN_DATA[s.id]) || null;
+    const previewBg = data && data.bg ? data.bg : 'linear-gradient(135deg,#7c3aed,#4c1d95)';
+    const price = `${s.price} ${s.currency === 'gems' ? '💎' : '🪙'}`;
+
+    let btnHtml = '';
+    if (owned) {
+      btnHtml = selected
+        ? `<button class="skin-3d-btn selected" disabled>✓</button>`
+        : `<button class="skin-3d-btn owned" data-skin-select="${s.id}">Выбрать</button>`;
+    } else {
+      btnHtml = `<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+        <div class="item-price">${price}</div>
+        <button class="skin-3d-btn" data-skin-buy="${s.id}">Купить</button>
+      </div>`;
+    }
+
+    return `
+      <div class="list-item ${owned ? 'owned' : ''} ${selected ? 'selected' : ''}">
+        <div class="skin-preview" style="background:${previewBg}; box-shadow: 0 4px 10px rgba(0,0,0,0.5);">${s.icon || '🎨'}</div>
+        <div class="item-info">
+          <div class="item-title">${s.name}</div>
+          <div class="item-desc">${owned ? (selected ? 'Выбран' : 'Куплен') : price}</div>
+        </div>
+        ${btnHtml}
+      </div>
+    `;
+  }).join('');
+
+  // Выбор скина
+  box.querySelectorAll('[data-skin-select]').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.skinSelect;
+      state.selectedSkin = id;
+      if (typeof applySkin === 'function') applySkin(id);
+      if (typeof applyTheme === 'function') applyTheme();
+      if (typeof toast === 'function') toast('🎨 Скин выбран: ' + id);
+      if (typeof scheduleSave === 'function') scheduleSave();
+      window.renderSkinsListNew(box);
+    };
+  });
+
+  // Покупка скина
+  box.querySelectorAll('[data-skin-buy]').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.skinBuy;
+      if (typeof buySkin === 'function') {
+        buySkin(id);
+        window.renderSkinsListNew(box);
+      }
+    };
+  });
+};
+
+// ---------- 4. ПРИ ЗАГРУЗКЕ: ПРИМЕНЯЕМ ФОН ОТ СКИНА ----------
+setTimeout(() => {
+  if (typeof window.applyTheme === 'function') window.applyTheme();
+  console.log('✅ v19.14: темы убраны, фон = скин, 3D-кнопки в списке');
+}, 2500);
+  // ============================================================
+// v19.15 — ПОЛНАЯ ЗАМЕНА СКИНОВ НА ТВОИ 30 (Поп-ит, Пончик, Кот...)
+// ============================================================
+
+// 1. Перезаписываем массив SKINS (30 новых)
+// (Используем window.SKINS_NEW — локальный SKINS не меняем напрямую, чтобы не сломать ссылки)
+window.SKINS_NEW = [
+  { id: 'popit',    name: 'Поп-ит',           icon: '🔵', price: 0,     currency: 'coins', theme: 'popit' },
+  { id: 'donut',    name: 'Пончик',           icon: '🍩', price: 500,   currency: 'coins', theme: 'donut' },
+  { id: 'cat',      name: 'Кот',              icon: '🐱', price: 800,   currency: 'coins', theme: 'cat' },
+  { id: 'planet',   name: 'Планета',          icon: '🪐', price: 1200,  currency: 'coins', theme: 'planet' },
+  { id: 'retro',    name: 'Ретро 8-bit',      icon: '👾', price: 1500,  currency: 'coins', theme: 'retro' },
+  { id: 'neon',     name: 'Неон',             icon: '🌈', price: 2000,  currency: 'coins', theme: 'neon' },
+  { id: 'metal',    name: 'Металл',           icon: '⚙️', price: 2500,  currency: 'coins', theme: 'metal' },
+  { id: 'ice',      name: 'Лёд',              icon: '❄️', price: 3000,  currency: 'coins', theme: 'ice' },
+  { id: 'fire',     name: 'Огонь',            icon: '🔥', price: 3500,  currency: 'coins', theme: 'fire' },
+  { id: 'lava',     name: 'Лава',             icon: '🌋', price: 4000,  currency: 'coins', theme: 'lava' },
+  { id: 'rainbow',  name: 'Радуга',           icon: '🌈', price: 50,    currency: 'gems',  theme: 'rainbow' },
+  { id: 'crystal',  name: 'Кристалл',         icon: '💎', price: 60,    currency: 'gems',  theme: 'crystal' },
+  { id: 'matrix',   name: 'Матрица',          icon: '🟩', price: 70,    currency: 'gems',  theme: 'matrix' },
+  { id: 'pixel',    name: 'Пиксель',          icon: '🟦', price: 80,    currency: 'gems',  theme: 'pixel' },
+  { id: 'rose',     name: 'Роза',             icon: '🌹', price: 90,    currency: 'gems',  theme: 'rose' },
+  { id: 'cosmos',   name: 'Космос',           icon: '🌌', price: 100,   currency: 'gems',  theme: 'cosmos' },
+  { id: 'slime',    name: 'Слайм',            icon: '🟢', price: 110,   currency: 'gems',  theme: 'slime' },
+  { id: 'gold',     name: 'Золото',           icon: '🪙', price: 120,   currency: 'gems',  theme: 'gold' },
+  { id: 'concrete', name: 'Бетон',            icon: '🧱', price: 130,   currency: 'gems',  theme: 'concrete' },
+  { id: 'pumpkin',  name: 'Тыква',            icon: '🎃', price: 140,   currency: 'gems',  theme: 'pumpkin' },
+  { id: 'icecube',  name: 'Кубик льда',       icon: '🧊', price: 150,   currency: 'gems',  theme: 'icecube' },
+  { id: 'shell',    name: 'Ракушка',          icon: '🐚', price: 160,   currency: 'gems',  theme: 'shell' },
+  { id: 'cactus',   name: 'Кактус',           icon: '🌵', price: 170,   currency: 'gems',  theme: 'cactus' },
+  { id: 'pizza',    name: 'Пицца',            icon: '🍕', price: 180,   currency: 'gems',  theme: 'pizza' },
+  { id: 'crystalball', name: 'Кристальный шар', icon: '🔮', price: 190, currency: 'gems',  theme: 'crystalball' },
+  { id: 'drum',     name: 'Барабан',          icon: '🥁', price: 200,   currency: 'gems',  theme: 'drum' },
+  { id: 'lemon',    name: 'Лимон',            icon: '🍋', price: 210,   currency: 'gems',  theme: 'lemon' },
+  { id: 'clock',    name: 'Часы',             icon: '⏰', price: 220,   currency: 'gems',  theme: 'clock' },
+  { id: 'heart',    name: 'Сердце',           icon: '❤️', price: 230,   currency: 'gems',  theme: 'heart' },
+  { id: 'toggle',   name: 'Выключатель',      icon: '🔘', price: 240,   currency: 'gems',  theme: 'toggle' }
+];
+
+// 2. Заполняем SKIN_DATA для всех 30 (фон, частицы, звук)
+window.SKIN_DATA = {
+  popit:    { name: 'Поп-ит',           bg: 'linear-gradient(160deg,#bae6fd 0%,#7dd3fc 50%,#38bdf8 100%)', particles: 'bubbles', soundFreq: 660,  soundType: 'pop' },
+  donut:    { name: 'Пончик',           bg: 'linear-gradient(160deg,#fce7f3 0%,#f9a8d4 50%,#ec4899 100%)', particles: 'dust',    soundFreq: 520,  soundType: 'crunch' },
+  cat:      { name: 'Кот',              bg: 'linear-gradient(160deg,#fef3c7 0%,#fcd34d 50%,#b45309 100%)', particles: 'petals',  soundFreq: 440,  soundType: 'meow' },
+  planet:   { name: 'Планета',          bg: 'linear-gradient(160deg,#0c0a2a 0%,#3b0764 50%,#1e1b4b 100%)', particles: 'stars',   soundFreq: 300,  soundType: 'whoosh' },
+  retro:    { name: 'Ретро 8-bit',      bg: 'linear-gradient(160deg,#000000 0%,#1e1b4b 50%,#000000 100%)', particles: 'stars',   soundFreq: 880,  soundType: 'beep' },
+  neon:     { name: 'Неон',             bg: 'linear-gradient(160deg,#0a0a0a 0%,#1e1b4b 50%,#4a044e 100%)', particles: 'sparks',  soundFreq: 1200, soundType: 'ding' },
+  metal:    { name: 'Металл',           bg: 'linear-gradient(160deg,#1f2937 0%,#4b5563 50%,#111827 100%)', particles: 'dust',    soundFreq: 250,  soundType: 'metal' },
+  ice:      { name: 'Лёд',              bg: 'linear-gradient(160deg,#0c4a6e 0%,#0369a1 50%,#082f49 100%)', particles: 'snow',    soundFreq: 1400, soundType: 'crystal' },
+  fire:     { name: 'Огонь',            bg: 'linear-gradient(160deg,#1a0b2e 0%,#7c2d12 50%,#0f0c29 100%)', particles: 'sparks',  soundFreq: 660,  soundType: 'spark' },
+  lava:     { name: 'Лава',             bg: 'linear-gradient(160deg,#450a0a 0%,#b91c1c 50%,#1c0a0a 100%)', particles: 'sparks',  soundFreq: 180,  soundType: 'bubble' },
+  rainbow:  { name: 'Радуга',           bg: 'linear-gradient(160deg,#f87171 0%,#fbbf24 25%,#4ade80 50%,#38bdf8 75%,#a855f7 100%)', particles: 'stars', soundFreq: 1046, soundType: 'arpeggio' },
+  crystal:  { name: 'Кристалл',         bg: 'linear-gradient(160deg,#2e1065 0%,#7c3aed 50%,#1e1b4b 100%)', particles: 'sparks',  soundFreq: 1600, soundType: 'crystal' },
+  matrix:   { name: 'Матрица',          bg: 'linear-gradient(160deg,#000000 0%,#052e16 50%,#000000 100%)', particles: 'stars',   soundFreq: 700,  soundType: 'glitch' },
+  pixel:    { name: 'Пиксель',          bg: 'linear-gradient(160deg,#1e3a8a 0%,#0ea5e9 50%,#14532d 100%)', particles: 'bubbles', soundFreq: 1320, soundType: 'coin' },
+  rose:     { name: 'Роза',             bg: 'linear-gradient(160deg,#4c0519 0%,#be185d 50%,#831843 100%)', particles: 'petals',  soundFreq: 600,  soundType: 'soft' },
+  cosmos:   { name: 'Космос',           bg: 'linear-gradient(160deg,#0c0a2a 0%,#3b0764 50%,#1e1b4b 100%)', particles: 'stars',   soundFreq: 500,  soundType: 'pad' },
+  slime:    { name: 'Слайм',            bg: 'linear-gradient(160deg,#14532d 0%,#4ade80 50%,#166534 100%)', particles: 'bubbles', soundFreq: 200,  soundType: 'squelch' },
+  gold:     { name: 'Золото',           bg: 'linear-gradient(160deg,#451a03 0%,#92400e 50%,#1c1917 100%)', particles: 'coins',   soundFreq: 1320, soundType: 'bell' },
+  concrete: { name: 'Бетон',            bg: 'linear-gradient(160deg,#1f2937 0%,#6b7280 50%,#111827 100%)', particles: 'dust',    soundFreq: 180,  soundType: 'thud' },
+  pumpkin:  { name: 'Тыква',            bg: 'linear-gradient(160deg,#2e1065 0%,#7c2d12 50%,#0a0a0a 100%)', particles: 'sparks',  soundFreq: 300,  soundType: 'creak' },
+  icecube:  { name: 'Кубик льда',       bg: 'linear-gradient(160deg,#0c4a6e 0%,#67e8f9 50%,#082f49 100%)', particles: 'snow',    soundFreq: 1500, soundType: 'crystal' },
+  shell:    { name: 'Ракушка',          bg: 'linear-gradient(160deg,#78350f 0%,#fcd34d 50%,#0ea5e9 100%)', particles: 'bubbles', soundFreq: 400,  soundType: 'wave' },
+  cactus:   { name: 'Кактус',           bg: 'linear-gradient(160deg,#f97316 0%,#fbbf24 50%,#7c2d12 100%)', particles: 'dust',    soundFreq: 900,  soundType: 'click' },
+  pizza:    { name: 'Пицца',            bg: 'linear-gradient(160deg,#7f1d1d 0%,#fca5a5 50%,#b45309 100%)', particles: 'dust',    soundFreq: 520,  soundType: 'crunch' },
+  crystalball: { name: 'Кристальный шар', bg: 'linear-gradient(160deg,#1e1b4b 0%,#7c3aed 50%,#2e1065 100%)', particles: 'sparks', soundFreq: 1600, soundType: 'ding' },
+  drum:     { name: 'Барабан',          bg: 'linear-gradient(160deg,#0c0a09 0%,#78350f 50%,#000000 100%)', particles: 'sparks',  soundFreq: 150,  soundType: 'drum' },
+  lemon:    { name: 'Лимон',            bg: 'linear-gradient(160deg,#a16207 0%,#fde047 50%,#84cc16 100%)', particles: 'bubbles', soundFreq: 1100, soundType: 'splash' },
+  clock:    { name: 'Часы',             bg: 'linear-gradient(160deg,#1c1917 0%,#78350f 50%,#0c0a09 100%)', particles: 'dust',    soundFreq: 600,  soundType: 'tick' },
+  heart:    { name: 'Сердце',           bg: 'linear-gradient(160deg,#4c0519 0%,#e11d48 50%,#831843 100%)', particles: 'petals',  soundFreq: 250,  soundType: 'heartbeat' },
+  toggle:   { name: 'Выключатель',      bg: 'linear-gradient(160deg,#0f172a 0%,#334155 50%,#020617 100%)', particles: 'stars',   soundFreq: 700,  soundType: 'switch' }
+};
+
+// 3. Заменяем SKINS (локальный массив) на новые
+// Пробуем перезаписать локальную переменную через window (если доступна)
+if (typeof window.SKINS !== 'undefined') {
+  window.SKINS.length = 0;
+  window.SKINS_NEW.forEach(s => window.SKINS.push(s));
+}
+
+// Но если SKINS — локальная (const/let в модуле), её нельзя перезаписать.
+// Поэтому подменяем функции, которые её используют:
+// - renderSkinsListNew — уже использует SKINS_NEW (в v19.14 использует SKINS)
+// Переписываем renderSkinsListNew на использование SKINS_NEW:
+
+window.renderSkinsListNew = function(box) {
+  if (!box) return;
+  const allSkins = window.SKINS_NEW;
+
+  box.innerHTML = allSkins.map(s => {
+    const owned = state.skins.includes(s.id);
+    const selected = state.selectedSkin === s.id;
+    const data = window.SKIN_DATA[s.id] || null;
+    const previewBg = data && data.bg ? data.bg : 'linear-gradient(135deg,#7c3aed,#4c1d95)';
+    const price = `${s.price} ${s.currency === 'gems' ? '💎' : '🪙'}`;
+
+    let btnHtml = '';
+    if (owned) {
+      btnHtml = selected
+        ? `<button class="skin-3d-btn selected" disabled>✓</button>`
+        : `<button class="skin-3d-btn owned" data-skin-select="${s.id}">Выбрать</button>`;
+    } else {
+      btnHtml = `<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+        <div class="item-price">${price}</div>
+        <button class="skin-3d-btn" data-skin-buy="${s.id}">Купить</button>
+      </div>`;
+    }
+
+    return `
+      <div class="list-item ${owned ? 'owned' : ''} ${selected ? 'selected' : ''}">
+        <div class="skin-preview" style="background:${previewBg}; box-shadow: 0 4px 10px rgba(0,0,0,0.5);">${s.icon || '🎨'}</div>
+        <div class="item-info">
+          <div class="item-title">${s.name}</div>
+          <div class="item-desc">${owned ? (selected ? 'Выбран' : 'Куплен') : price}</div>
+        </div>
+        ${btnHtml}
+      </div>
+    `;
+  }).join('');
+
+  box.querySelectorAll('[data-skin-select]').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.skinSelect;
+      state.selectedSkin = id;
+      if (typeof window.applySkinRedesign === 'function') window.applySkinRedesign(id);
+      if (typeof window.applyTheme === 'function') window.applyTheme();
+      if (typeof toast === 'function') toast('🎨 Скин выбран: ' + id);
+      if (typeof scheduleSave === 'function') scheduleSave();
+      window.renderSkinsListNew(box);
+    };
+  });
+
+  box.querySelectorAll('[data-skin-buy]').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.skinBuy;
+      const skin = window.SKINS_NEW.find(s => s.id === id);
+      if (!skin) return;
+      const cur = skin.currency === 'gems' ? state.gems : state.coins;
+      if (cur < skin.price) {
+        if (typeof toast === 'function') toast('❌ Не хватает средств');
+        return;
+      }
+      if (skin.currency === 'gems') state.gems -= skin.price; else state.coins -= skin.price;
+      state.skins.push(id);
+      state.selectedSkin = id;
+      if (typeof window.applySkinRedesign === 'function') window.applySkinRedesign(id);
+      if (typeof window.applyTheme === 'function') window.applyTheme();
+      if (typeof toast === 'function') toast('✅ Куплен скин: ' + skin.name);
+      if (typeof scheduleSave === 'function') scheduleSave();
+      if (typeof renderLight === 'function') renderLight();
+      window.renderSkinsListNew(box);
+    };
+  });
+};
+
+// 4. При старте — убедиться, что выбранный скин есть в списке (если старый id — сброс на popit)
+setTimeout(() => {
+  const validIds = window.SKINS_NEW.map(s => s.id);
+  if (!validIds.includes(state.selectedSkin)) {
+    state.selectedSkin = 'popit';
+  }
+  if (!state.skins.includes(state.selectedSkin)) {
+    state.skins.push('popit');
+  }
+  if (typeof window.applySkinRedesign === 'function') window.applySkinRedesign(state.selectedSkin);
+  if (typeof window.applyTheme === 'function') window.applyTheme();
+  console.log('✅ v19.15: 30 новых скинов (Поп-ит, Пончик, Кот...)');
+}, 3000);
 </script>
 </body>
 </html>
