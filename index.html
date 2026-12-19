@@ -2829,7 +2829,6 @@ function upgradeCost(u) {
   const lvl = state.upgrades[u.id] || 0;
   return Math.floor(u.baseCost * Math.pow(u.mult, lvl));
 }
-
 function renderShop() {
   const modal = createModal('🛒 Магазин улучшений', `<div id="shopList">Загрузка...</div>`);
   const box = document.getElementById('shopList');
@@ -3257,13 +3256,6 @@ function applyOfflineIncome() {
 }
 
 // ---------- КВЕСТЫ / ДОСТИЖЕНИЯ / ЕЩЁ (заглушки; полная реализация — Часть 8) ----------
-function renderQuests() {
-  createModal('📋 Квесты', `
-    <div class="modal-body">
-      <p>Ежедневные и еженедельные квесты появятся в Части 8.</p>
-    </div>
-  `);
-}
 
 function renderMore() {
   createModal('⚙️ Ещё', `
