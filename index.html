@@ -4113,6 +4113,175 @@ window.openPrivacyModal = function() {
 };
 
 console.log('✅ v19.7: новая Политика 2026 загружена');
+  // ============================================================
+// v19.8 — ФИКС: ДЕНЬ/НОЧЬ, ПОДАРОК, ЭНЕРГИЯ (РЕАЛЬНО ТРАТИТСЯ),
+//           ШАРИК 🎄
+// ============================================================
+
+// ---------- 1. ДЕНЬ/НОЧЬ — переопределяем isNight (по МСК) ----------
+// На случай, если старый isNight возвращает не то
+window.isNight = function() {
+  const now = new Date();
+  // МСК = UTC+3
+  const mskHour = (now.getUTCHours() + 3) % 24;
+  return mskHour >= 21 || mskHour < 7;
+};
+
+// Принудительный бейдж ночи
+window.forceNightBadge = function() {
+  const night = state.dayNight !== false && window.isNight();
+  let badge = document.getElementById('nightBadge');
+  const tapArea = document.getElementById('tapArea');
+  if (!badge && tapArea) {
+    badge = document.createElement('div');
+    badge.id = 'nightBadge';
+    badge.style.cssText = `
+      position:absolute; bottom:38px; left:50%; transform:translateX(-50%);
+      background:rgba(30,27,75,0.92); color:#93c5fd;
+      padding:4px 14px; border-radius:12px; font-size:12px; font-weight:700;
+      border:1px solid rgba(147,197,253,0.5); z-index:25;
+    `;
+    tapArea.appendChild(badge);
+  }
+  if (badge) {
+    badge.style.display = night ? 'block' : 'none';
+    badge.textContent = night ? '🌙 Ночь: тапы ×0.7, доход ×2' : '';
+  }
+  const atmo = document.getElementById('atmosphere');
+  if (atmo) atmo.classList.toggle('night', night);
+};
+
+// ---------- 2. КНОПКА ПОДАРКА 🎁 В ШАПКЕ (принудительно) ----------
+window.forceGiftButton = function() {
+  const topBar = document.querySelector('#topBar .right');
+  if (!topBar) return;
+  if (document.getElementById('btnGiftTop')) return;
+  const btn = document.createElement('button');
+  btn.id = 'btnGiftTop';
+  btn.className = 'icon-btn';
+  btn.title = 'Подарок';
+  btn.textContent = '🎁';
+  btn.onclick = () => {
+    if (typeof window.openGiftModal === 'function') window.openGiftModal();
+    else if (typeof window.openNewYearModal === 'function') window.openNewYearModal();
+    else if (typeof openGiftModal === 'function') openGiftModal();
+  };
+  topBar.insertBefore(btn, topBar.firstChild);
+};
+
+// ---------- 3. ЭНЕРГИЯ — РЕАЛЬНО ТРАТИТСЯ ПРИ ТАПЕ ----------
+// Вешаем обработчик на кнопку тапа напрямую (в обход handleTap)
+window.forceEnergyTap = function() {
+  const btn = document.getElementById('tapButton');
+  if (!btn) return;
+  if (btn._energyBound) return;
+  btn._energyBound = true;
+  btn.addEventListener('pointerdown', () => {
+    if (!state.settings.energy) return;
+    if (state.energy <= 0) {
+      if (typeof toast === 'function') toast('⚡ Энергия закончилась');
+      return;
+    }
+    state.energy = Math.max(0, state.energy - 1);
+    window.updateEnergyBarForce();
+  }, true);
+};
+
+// Полоска энергии (принудительно)
+window.updateEnergyBarForce = function() {
+  let bar = document.getElementById('energyBar');
+  const tapArea = document.getElementById('tapArea');
+  if (!bar && tapArea) {
+    bar = document.createElement('div');
+    bar.id = 'energyBar';
+    bar.style.cssText = `
+      position:absolute; bottom:12px; left:50%; transform:translateX(-50%);
+      width:60%; max-width:320px; height:12px;
+      background:rgba(0,0,0,0.5); border-radius:8px; overflow:hidden;
+      border:1px solid rgba(124,58,237,0.4); z-index:20;
+    `;
+    bar.innerHTML = '<div id="energyFill" style="height:100%;width:100%;background:linear-gradient(90deg,#22c55e,#eab308,#ef4444);transition:width .3s;"></div>';
+    tapArea.appendChild(bar);
+  }
+  if (!bar) return;
+  if (state.settings.energy) {
+    bar.style.display = 'block';
+    const fill = document.getElementById('energyFill');
+    if (fill) fill.style.width = (state.energy / state.energyMax * 100) + '%';
+  } else {
+    bar.style.display = 'none';
+  }
+};
+
+// Восстановление энергии +1 каждые 2 сек
+if (!window._energyRegen) {
+  window._energyRegen = setInterval(() => {
+    if (state.settings.energy && state.energy < state.energyMax) {
+      state.energy = Math.min(state.energyMax, state.energy + 1);
+      window.updateEnergyBarForce();
+    }
+  }, 2000);
+}
+
+// ---------- 4. НОВОГОДНИЙ ШАРИК 🎄 ----------
+window.forceNewYearBall = function() {
+  const tapArea = document.getElementById('tapArea');
+  if (!tapArea) return;
+  if (document.getElementById('nyBall')) return;
+
+  const now = new Date();
+  const ny = new Date(now.getFullYear() + 1, 0, 1);
+  const diff = ny - now;
+  const days = Math.floor(diff / 86400000);
+  if (days > 30) return;
+
+  const ball = document.createElement('div');
+  ball.id = 'nyBall';
+  ball.style.cssText = `
+    position:absolute; top:12px; left:50%; transform:translateX(-50%);
+    background:linear-gradient(135deg,#dc2626,#16a34a);
+    color:#fff; padding:8px 16px; border-radius:20px;
+    font-size:13px; font-weight:700; cursor:pointer;
+    border:2px solid #fbbf24; z-index:25;
+    box-shadow:0 0 20px rgba(251,191,36,0.6);
+    animation:nyPulse 1.5s ease-in-out infinite;
+    display:flex; align-items:center; gap:6px;
+  `;
+  ball.innerHTML = `<span style="font-size:18px;">🎄</span> <span id="nyCountdown">${days}д</span>`;
+  ball.onclick = () => {
+    if (typeof window.openNewYearModal === 'function') window.openNewYearModal();
+    else if (typeof window.openGiftModal === 'function') window.openGiftModal();
+  };
+  tapArea.appendChild(ball);
+
+  if (!document.getElementById('nyPulseStyle')) {
+    const style = document.createElement('style');
+    style.id = 'nyPulseStyle';
+    style.textContent = `@keyframes nyPulse { 0%,100%{transform:translateX(-50%) scale(1);} 50%{transform:translateX(-50%) scale(1.06);} }`;
+    document.head.appendChild(style);
+  }
+};
+
+// ---------- ЗАПУСК ВСЕГО ЧЕРЕЗ 1 СЕК ПОСЛЕ СТАРТА ----------
+setTimeout(() => {
+  if (typeof window.forceNightBadge === 'function') window.forceNightBadge();
+  if (typeof window.forceGiftButton === 'function') window.forceGiftButton();
+  if (typeof window.forceEnergyTap === 'function') window.forceEnergyTap();
+  if (typeof window.updateEnergyBarForce === 'function') window.updateEnergyBarForce();
+  if (typeof window.forceNewYearBall === 'function') window.forceNewYearBall();
+  console.log('✅ v19.8: день/ночь, подарок 🎁, энергия (тратится), шарик 🎄');
+}, 1500);
+
+// Повторная проверка при переключении вкладок
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    setTimeout(() => {
+      if (typeof window.forceGiftButton === 'function') window.forceGiftButton();
+      if (typeof window.forceNewYearBall === 'function') window.forceNewYearBall();
+      if (typeof window.forceNightBadge === 'function') window.forceNightBadge();
+    }, 500);
+  }
+});
 </script>
 </body>
 </html>
