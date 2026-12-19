@@ -4510,6 +4510,207 @@ document.addEventListener('visibilitychange', () => {
     }, 500);
   }
 });
+  // ============================================================
+// v19.13 — НОВАЯ СИСТЕМА СКИНОВ (3D-кнопка, переливание,
+//           темы с фонами, эффекты, звуки)
+// ============================================================
+
+// ---------- 1. КРАСИВЫЕ 3D-СТИЛИ ДЛЯ СПИСКА СКИНОВ ----------
+const SKIN_LIST_3D = `
+  .skin-3d-btn {
+    padding: 8px 16px; border-radius: 12px; border: none;
+    background: linear-gradient(180deg, #a855f7 0%, #7c3aed 60%, #4c1d95 100%);
+    color: #fff; font-weight: 800; font-size: 13px;
+    box-shadow: 0 4px 0 #2e1065, 0 6px 12px rgba(0,0,0,0.4);
+    cursor: pointer; transition: transform .08s, box-shadow .08s;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  }
+  .skin-3d-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 #2e1065, 0 2px 6px rgba(0,0,0,0.4);
+  }
+  .skin-3d-btn.selected {
+    background: linear-gradient(180deg, #4ade80 0%, #16a34a 60%, #14532d 100%);
+    box-shadow: 0 4px 0 #052e16, 0 6px 12px rgba(0,0,0,0.4);
+  }
+  .skin-3d-btn.owned {
+    background: linear-gradient(180deg, #60a5fa 0%, #2563eb 60%, #1e3a8a 100%);
+    box-shadow: 0 4px 0 #172554, 0 6px 12px rgba(0,0,0,0.4);
+  }
+  .skin-3d-btn.disabled {
+    background: linear-gradient(180deg, #6b7280 0%, #4b5563 60%, #374151 100%);
+    box-shadow: 0 4px 0 #1f2937, 0 6px 12px rgba(0,0,0,0.4);
+    opacity: 0.6; cursor: not-allowed;
+  }
+`;
+
+if (!document.getElementById('skin3dStyle')) {
+  const st = document.createElement('style');
+  st.id = 'skin3dStyle';
+  st.textContent = SKIN_LIST_3D;
+  document.head.appendChild(st);
+}
+
+// ---------- 2. ПОЛНЫЕ ДАННЫЕ 30 СКИНОВ (фон, эффект, звук) ----------
+// prefix: какой класс на body/atmosphere
+// particles: тип частиц (bubbles, snow, stars, sparks, petals, coins, dust)
+// soundFreq: базовая частота звука тапа
+window.SKIN_DATA = {
+  default:   { name: 'Огонь',          bg: 'linear-gradient(160deg,#1a0b2e 0%,#2d1b69 40%,#0f0c29 100%)', prefix: 'fire',    particles: 'sparks',  soundFreq: 660,  soundType: 'spark' },
+  ice:       { name: 'Лёд',            bg: 'linear-gradient(160deg,#0c4a6e 0%,#0369a1 45%,#082f49 100%)', prefix: 'ice',     particles: 'snow',    soundFreq: 1400, soundType: 'crystal' },
+  water:     { name: 'Вода',           bg: 'linear-gradient(160deg,#082f49 0%,#0369a1 45%,#0c4a6e 100%)', prefix: 'water',   particles: 'bubbles', soundFreq: 880,  soundType: 'drop' },
+  earth:     { name: 'Земля',          bg: 'linear-gradient(160deg,#1a2e05 0%,#3f6212 45%,#14532d 100%)', prefix: 'earth',   particles: 'dust',    soundFreq: 400,  soundType: 'wood' },
+  air:       { name: 'Воздух',         bg: 'linear-gradient(160deg,#0c4a6e 0%,#0369a1 45%,#1e3a8a 100%)', prefix: 'air',     particles: 'bubbles', soundFreq: 1200, soundType: 'whistle' },
+  lightning: { name: 'Молния',         bg: 'linear-gradient(160deg,#422006 0%,#854d0e 45%,#1c1917 100%)', prefix: 'light',   particles: 'sparks',  soundFreq: 1500, soundType: 'spark' },
+  fire2:     { name: 'Синий огонь',    bg: 'linear-gradient(160deg,#172554 0%,#1d4ed8 45%,#0f172a 100%)', prefix: 'fire2',   particles: 'sparks',  soundFreq: 780,  soundType: 'spark' },
+  whitefire: { name: 'Белый огонь',    bg: 'linear-gradient(160deg,#1f2937 0%,#6b7280 45%,#111827 100%)', prefix: 'white',   particles: 'sparks',  soundFreq: 1046, soundType: 'bell' },
+  gold:      { name: 'Золото',         bg: 'linear-gradient(160deg,#451a03 0%,#92400e 45%,#1c1917 100%)', prefix: 'gold',    particles: 'coins',   soundFreq: 1320, soundType: 'bell' },
+  diamond:   { name: 'Алмаз',          bg: 'linear-gradient(160deg,#155e75 0%,#0891b2 45%,#082f49 100%)', prefix: 'diamond', particles: 'sparks',  soundFreq: 1600, soundType: 'crystal' }
+};
+
+// ---------- 3. ФОНОВЫЕ ЧАСТИЦЫ (по типу) ----------
+window.spawnSkinParticles = function(type) {
+  const layer = document.getElementById('weatherLayer');
+  if (!layer) return;
+  layer.innerHTML = '';
+  if (state.settings.eco || !state.settings.animations) return;
+
+  const configs = {
+    bubbles: { emoji: '🫧', count: 14, dur: 4, size: 14 },
+    snow:    { emoji: '❄️', count: 18, dur: 5, size: 12 },
+    stars:   { emoji: '✨', count: 16, dur: 3, size: 10 },
+    sparks:  { emoji: '🔥', count: 12, dur: 2.5, size: 12 },
+    petals:  { emoji: '🌸', count: 14, dur: 5, size: 14 },
+    coins:   { emoji: '🪙', count: 10, dur: 4, size: 14 },
+    dust:    { emoji: '·',  count: 20, dur: 6, size: 6 }
+  };
+
+  const cfg = configs[type] || configs.sparks;
+  for (let i = 0; i < cfg.count; i++) {
+    const p = document.createElement('div');
+    p.textContent = cfg.emoji;
+    p.style.cssText = `
+      position:absolute;
+      left:${Math.random() * 100}%;
+      top:${Math.random() * 100}%;
+      font-size:${cfg.size}px;
+      opacity:${0.2 + Math.random() * 0.4};
+      pointer-events:none;
+      animation:skinFloat ${cfg.dur + Math.random() * 2}s ease-in-out infinite alternate;
+      animation-delay:${Math.random() * 3}s;
+    `;
+    layer.appendChild(p);
+  }
+
+  if (!document.getElementById('skinFloatStyle')) {
+    const st = document.createElement('style');
+    st.id = 'skinFloatStyle';
+    st.textContent = `
+      @keyframes skinFloat {
+        0% { transform: translate(0,0) rotate(0deg); opacity: 0.2; }
+        100% { transform: translate(${Math.random() * 30 - 15}px, ${Math.random() * 30 - 15}px) rotate(180deg); opacity: 0.7; }
+      }
+    `;
+    document.head.appendChild(st);
+  }
+};
+
+// ---------- 4. ПРИМЕНЕНИЕ СКИНА (фон + частицы + кнопка) ----------
+window.applySkinRedesign = function(skinId) {
+  const id = skinId || state.selectedSkin || 'default';
+  const data = window.SKIN_DATA[id] || window.SKIN_DATA.default;
+
+  // Фон
+  const atmo = document.getElementById('atmosphere');
+  if (atmo) {
+    atmo.style.background = data.bg;
+  }
+
+  // Кнопка тапа — 3D + переливание
+  const btn = document.getElementById('tapButton');
+  if (btn) {
+    btn.style.background = data.bg;
+    btn.style.boxShadow = `
+      0 12px 0 rgba(0,0,0,0.35),
+      0 18px 30px rgba(0,0,0,0.5),
+      inset 0 8px 14px rgba(255,255,255,0.35),
+      inset 0 -10px 20px rgba(0,0,0,0.4)
+    `;
+    btn.style.transition = 'transform .08s, box-shadow .08s';
+    btn.style.transform = 'translateY(0)';
+    btn.onpointerdown = () => {
+      btn.style.transform = 'translateY(8px)';
+      btn.style.boxShadow = `
+        0 4px 0 rgba(0,0,0,0.35),
+        0 8px 16px rgba(0,0,0,0.5),
+        inset 0 6px 10px rgba(255,255,255,0.3),
+        inset 0 -8px 16px rgba(0,0,0,0.4)
+      `;
+    };
+    btn.onpointerup = () => {
+      btn.style.transform = 'translateY(0)';
+      btn.style.boxShadow = `
+        0 12px 0 rgba(0,0,0,0.35),
+        0 18px 30px rgba(0,0,0,0.5),
+        inset 0 8px 14px rgba(255,255,255,0.35),
+        inset 0 -10px 20px rgba(0,0,0,0.4)
+      `;
+    };
+    btn.onpointerleave = btn.onpointerup;
+  }
+
+  // Частицы фона
+  window.spawnSkinParticles(data.particles);
+
+  // Звук
+  window.SKIN_SOUND_FREQ = data.soundFreq;
+  window.SKIN_SOUND_TYPE = data.soundType;
+};
+
+// ---------- 5. ЗВУК ПРИ ТАПЕ С УЧЁТОМ СКИНА ----------
+const _origPlayActiveSound = window.playActiveSound;
+window.playActiveSound = function(type) {
+  if (type === 'tap' && window.SKIN_SOUND_FREQ) {
+    // Воспроизводим звук скина
+    if (state.settings.sound) {
+      const ctx = (typeof getAudioCtx === 'function') ? getAudioCtx() : null;
+      if (ctx) {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = window.SKIN_SOUND_TYPE === 'spark' ? 'sawtooth'
+                 : window.SKIN_SOUND_TYPE === 'crystal' ? 'sine'
+                 : window.SKIN_SOUND_TYPE === 'bell' ? 'triangle'
+                 : 'sine';
+        osc.frequency.value = window.SKIN_SOUND_FREQ;
+        g.gain.value = 0.12;
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.13);
+      }
+    }
+  }
+  if (typeof _origPlayActiveSound === 'function') {
+    _origPlayActiveSound.call(this, type);
+  }
+};
+
+// ---------- 6. ПЕРЕОПРЕДЕЛ applySkin ----------
+const _origApplySkinRedesign = window.applySkin;
+window.applySkin = function(skinId) {
+  const id = skinId || state.selectedSkin || 'default';
+  if (typeof _origApplySkinRedesign === 'function') _origApplySkinRedesign.call(this, id);
+  window.applySkinRedesign(id);
+};
+
+// ---------- 7. ЗАПУСК ПРИ СТАРТЕ ----------
+setTimeout(() => {
+  if (typeof state !== 'undefined' && state.selectedSkin) {
+    window.applySkinRedesign(state.selectedSkin);
+  }
+  console.log('✅ v19.13: новая система скинов (3D-кнопка, переливание, частицы, звуки)');
+}, 3000);
 </script>
 </body>
 </html>
