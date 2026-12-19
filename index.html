@@ -1436,9 +1436,8 @@ function getEffectiveAutoIncome() {
 // ---------- ДЕНЬ / НОЧЬ (по МСК) ----------
 function isNight() {
   const now = new Date();
-  const msk = new Date(now.getTime() + (now.getTimezoneOffset() + 180) * 60000);
-  const h = msk.getHours();
-  return h >= 21 || h < 7;
+  const mskHour = (now.getUTCHours() + 3) % 24;
+  return mskHour >= 21 || mskHour < 7;
 }
 
 // ---------- ТОСТ ----------
@@ -3304,7 +3303,7 @@ function openBossList() {
         <div class="skin-preview" style="font-size:26px;">${b.icon}</div>
         <div class="item-info">
           <div class="item-title">${b.name} <span style="opacity:.6;font-size:12px;">HP ${fmt(b.hp)}</span></div>
-          <div class="item-desc">Награда: ${fmt(b.reward.coins)} 🪙 • ${b.time} сек</div>
+          ${(b.hp >= 500000 ? 300 : b.hp >= 100000 ? 180 : b.hp >= 10000 ? 120 : b.hp >= 1000 ? 60 : 30)} сек
         </div>
         <button class="item-btn" data-boss="${b.id}" ${locked ? 'disabled' : ''}>${locked ? '🔒' : 'Бой'}</button>
       </div>
@@ -3325,14 +3324,14 @@ function startBossFight(boss) {
     boss,
     hp: boss.hp,
     maxHp: boss.hp,
-    timeLeft: boss.time,
+    timeLeft: (boss.hp >= 500000 ? 300 : boss.hp >= 100000 ? 180 : boss.hp >= 10000 ? 120 : boss.hp >= 1000 ? 60 : 30),
     active: true
   };
   const panel = document.getElementById('bossPanel');
   if (panel) {
     panel.classList.add('show');
     document.getElementById('bossName').textContent = boss.icon + ' ' + boss.name;
-    document.getElementById('bossTimer').textContent = boss.time + 'с';
+    document.getElementById('bossTimer').textContent = bossState.timeLeft + 'с';
     document.getElementById('bossHpFill').style.width = '100%';
     document.getElementById('bossHpText').textContent = fmt(boss.hp) + ' / ' + fmt(boss.hp);
   }
