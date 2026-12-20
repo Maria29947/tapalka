@@ -5100,6 +5100,129 @@ document.addEventListener('visibilitychange', () => {
     }, 500);
   }
 });
+  // ============================================================
+// v19.18 — ЖЁСТКИЙ ФИКС: скины = SKINS_NEW, вкладка Темы убрана
+// ============================================================
+
+// 1. Полностью переопределяем renderPath (без вкладки Темы)
+window.renderPath = function(subTab = 'skins') {
+  if (subTab === 'themes') subTab = 'skins';
+
+  const body = `
+    <div class="tabs">
+      <button class="tab-btn ${subTab === 'skins' ? 'active' : ''}" data-sub="skins">🎨 Скины</button>
+      <button class="tab-btn ${subTab === 'sounds' ? 'active' : ''}" data-sub="sounds">🔊 Звуки</button>
+      <button class="tab-btn ${subTab === 'craft' ? 'active' : ''}" data-sub="craft">🔨 Кузница</button>
+      <button class="tab-btn ${subTab === 'features' ? 'active' : ''}" data-sub="features">✨ Фичи</button>
+    </div>
+    <div id="pathContent">Загрузка...</div>
+  `;
+  if (typeof createModal === 'function') createModal('🎁 Путь игрока', body);
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.onclick = () => window.renderPath(btn.dataset.sub);
+  });
+
+  const box = document.getElementById('pathContent');
+  if (!box) return;
+
+  if (subTab === 'skins') window.renderSkinsListFinal(box);
+  else if (subTab === 'sounds') { if (typeof renderSoundsList === 'function') renderSoundsList(box); }
+  else if (subTab === 'craft') { if (typeof renderCraft === 'function') renderCraft(box); }
+  else if (subTab === 'features') { if (typeof renderFeaturesList === 'function') renderFeaturesList(box); }
+};
+
+// 2. Финальный список скинов (только SKINS_NEW — 30 новых)
+window.renderSkinsListFinal = function(box) {
+  if (!box) return;
+  const allSkins = window.SKINS_NEW || [];
+  if (!allSkins.length) {
+    box.innerHTML = '<p style="opacity:.7;">Скины не загружены.</p>';
+    return;
+  }
+
+  box.innerHTML = allSkins.map(s => {
+    const owned = Array.isArray(state.skins) && state.skins.includes(s.id);
+    const selected = state.selectedSkin === s.id;
+    const data = window.SKIN_DATA && window.SKIN_DATA[s.id];
+    const previewBg = data && data.bg ? data.bg : 'linear-gradient(135deg,#7c3aed,#4c1d95)';
+    const price = `${s.price} ${s.currency === 'gems' ? '💎' : '🪙'}`;
+
+    let btnHtml = '';
+    if (owned) {
+      btnHtml = selected
+        ? `<button class="skin-3d-btn selected" disabled>✓</button>`
+        : `<button class="skin-3d-btn owned" data-skin-select="${s.id}">Выбрать</button>`;
+    } else {
+      btnHtml = `<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+        <div class="item-price">${price}</div>
+        <button class="skin-3d-btn" data-skin-buy="${s.id}">Купить</button>
+      </div>`;
+    }
+
+    return `
+      <div class="list-item ${owned ? 'owned' : ''} ${selected ? 'selected' : ''}">
+        <div class="skin-preview" style="background:${previewBg}; box-shadow: 0 4px 10px rgba(0,0,0,0.5);">${s.icon || '🎨'}</div>
+        <div class="item-info">
+          <div class="item-title">${s.name}</div>
+          <div class="item-desc">${owned ? (selected ? 'Выбран' : 'Куплен') : price}</div>
+        </div>
+        ${btnHtml}
+      </div>
+    `;
+  }).join('');
+
+  box.querySelectorAll('[data-skin-select]').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.skinSelect;
+      state.selectedSkin = id;
+      if (typeof window.applySkinRedesign === 'function') window.applySkinRedesign(id);
+      if (typeof window.applyTheme === 'function') window.applyTheme();
+      if (typeof toast === 'function') toast('🎨 Скин выбран: ' + id);
+      if (typeof scheduleSave === 'function') scheduleSave();
+      window.renderSkinsListFinal(box);
+    };
+  });
+
+  box.querySelectorAll('[data-skin-buy]').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.skinBuy;
+      const skin = allSkins.find(s => s.id === id);
+      if (!skin) return;
+      const cur = skin.currency === 'gems' ? state.gems : state.coins;
+      if (cur < skin.price) {
+        if (typeof toast === 'function') toast('❌ Не хватает средств');
+        return;
+      }
+      if (skin.currency === 'gems') state.gems -= skin.price; else state.coins -= skin.price;
+      if (!Array.isArray(state.skins)) state.skins = [];
+      state.skins.push(id);
+      state.selectedSkin = id;
+      if (typeof window.applySkinRedesign === 'function') window.applySkinRedesign(id);
+      if (typeof window.applyTheme === 'function') window.applyTheme();
+      if (typeof toast === 'function') toast('✅ Куплен скин: ' + skin.name);
+      if (typeof scheduleSave === 'function') scheduleSave();
+      if (typeof renderLight === 'function') renderLight();
+      window.renderSkinsListFinal(box);
+    };
+  });
+};
+
+// 3. Перебиваем и локальную renderSkinsListNew (если вызывается)
+window.renderSkinsListNew = function(box) {
+  window.renderSkinsListFinal(box);
+};
+
+// 4. Перебиваем switchTab → case 'path' → вызывает наш renderPath
+window.switchTab = function(tab) {
+  if (tab === 'shop') { if (typeof renderShop === 'function') renderShop(); }
+  else if (tab === 'skills') { if (typeof renderSkills === 'function') renderSkills(); }
+  else if (tab === 'path') { window.renderPath('skins'); }
+  else if (tab === 'quests') { if (typeof renderQuests === 'function') renderQuests(); }
+  else if (tab === 'more') { if (typeof renderMore === 'function') renderMore(); }
+};
+
+console.log('✅ v19.18: скины = SKINS_NEW (30), вкладка Темы убрана');
 </script>
 </body>
 </html>
