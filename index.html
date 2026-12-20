@@ -6844,6 +6844,87 @@ window.openPrivacyModal = function() {
 // (она уже переведена в v19.26, но на случай если открыта заново — ок)
 
 console.log('✅ v19.27: Политика RU/EN (13 пунктов, 152-ФЗ, RKN)');
+  // ============================================================
+// v19.28 — ПЕРЕВОД ЭКРАНА ЛОГИНА (Войти, Регистрация, Гость...)
+// ============================================================
+
+// 1. Расширяем I18N — добавляем ключи для логина
+window.I18N.ru = Object.assign(window.I18N.ru, {
+  login_title: '👆 Тапалка',
+  login_subtitle: 'Войди или играй как гость',
+  login_email: 'Email',
+  login_password: 'Пароль',
+  login_btn: 'Войти',
+  register_btn: 'Регистрация',
+  guest_btn: 'Играть как гость',
+  forgot_link: 'Забыли пароль?'
+});
+
+window.I18N.en = Object.assign(window.I18N.en, {
+  login_title: '👆 Tap Game',
+  login_subtitle: 'Sign in or play as guest',
+  login_email: 'Email',
+  login_password: 'Password',
+  login_btn: 'Sign in',
+  register_btn: 'Sign up',
+  guest_btn: 'Play as guest',
+  forgot_link: 'Forgot password?'
+});
+
+// 2. Функция перевода экрана логина
+window.applyLoginLanguage = function() {
+  const I = window.I;
+
+  const h1 = document.querySelector('#loginScreen h1');
+  if (h1) h1.textContent = I('login_title');
+
+  const sub = document.getElementById('loginSubtitle');
+  if (sub) sub.textContent = I('login_subtitle');
+
+  const email = document.getElementById('loginEmail');
+  if (email) email.placeholder = I('login_email');
+
+  const pass = document.getElementById('loginPassword');
+  if (pass) pass.placeholder = I('login_password');
+
+  const btnLogin = document.getElementById('btnLogin');
+  if (btnLogin) btnLogin.textContent = I('login_btn');
+
+  const btnReg = document.getElementById('btnRegister');
+  if (btnReg) btnReg.textContent = I('register_btn');
+
+  const btnGuest = document.getElementById('btnGuest');
+  if (btnGuest) btnGuest.textContent = I('guest_btn');
+
+  const linkForgot = document.getElementById('linkForgot');
+  if (linkForgot) linkForgot.textContent = I('forgot_link');
+
+  const linkLang = document.getElementById('linkLangToggle');
+  if (linkLang) linkLang.textContent = (state.settings.lang === 'en') ? '🌐 RU' : '🌐 EN';
+};
+
+// 3. Вызываем applyLoginLanguage при каждом применении языка
+const _origApplyLangFinal = window.applyLanguageFinal;
+window.applyLanguageFinal = function() {
+  if (typeof _origApplyLangFinal === 'function') _origApplyLangFinal.call(this);
+  window.applyLoginLanguage();
+};
+
+// 4. Вызываем при старте (если экран логина видим)
+setTimeout(() => {
+  if (document.getElementById('loginScreen')) {
+    window.applyLoginLanguage();
+  }
+  console.log('✅ v19.28: экран логина переводится (RU/EN)');
+}, 3000);
+
+// 5. Повторно при переключении языка (перехват)
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (t && (t.id === 'linkLangToggle' || t.id === 'setLang')) {
+    setTimeout(() => window.applyLoginLanguage(), 100);
+  }
+}, true);
 </script>
 </body>
 </html>
