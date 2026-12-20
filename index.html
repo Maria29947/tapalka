@@ -6199,6 +6199,327 @@ setTimeout(() => {
   window.applyLanguageFull();
   console.log('✅ v19.24: полный перевод RU/EN загружен (скины, боссы, питомцы, навыки, фичи, квесты)');
 }, 2800);
+  // ============================================================
+// v19.25 — ПОЛНАЯ ПЕРЕРИСОВКА С ПЕРЕВОДОМ (скины, магазин,
+//           навыки, питомцы, фичи, квесты, вкладки)
+// ============================================================
+
+// ---------- 1. Перевод названий вкладок ----------
+window.updateNavLabels = function() {
+  const map = {
+    shop: window.I('shop'),
+    skills: window.I('skills'),
+    path: window.I('path'),
+    quests: window.I('quests'),
+    more: window.I('more')
+  };
+  document.querySelectorAll('#bottomNav .nav-btn').forEach(btn => {
+    const tab = btn.dataset.tab;
+    const label = btn.querySelector('.nav-label');
+    if (label && map[tab]) label.textContent = map[tab];
+  });
+};
+
+// ---------- 2. Переписываем renderShop с переводом ----------
+window.renderShop = function() {
+  const modal = createModal(window.I('shop'), `<div id="shopList">...</div>`);
+  const box = document.getElementById('shopList');
+  if (!box) return;
+  box.innerHTML = UPGRADES.map(u => {
+    const lvl = state.upgrades[u.id] || 0;
+    const cost = upgradeCost(u);
+    const canBuy = state.coins >= cost;
+    const name = window.I('up_' + u.id) || u.name;
+    const desc = window.I('desc_' + u.id) || u.desc;
+    return `
+      <div class="list-item">
+        <div class="item-info">
+          <div class="item-title">${name} <span style="opacity:.6;font-size:12px;">${lvl}</span></div>
+          <div class="item-desc">${desc}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+          <div class="item-price">${fmt(cost)} 🪙</div>
+          <button class="item-btn" data-upgrade="${u.id}" ${canBuy ? '' : 'disabled'}>${window.I('buy')}</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  box.querySelectorAll('button[data-upgrade]').forEach(btn => {
+    btn.onclick = () => { buyUpgrade(btn.dataset.upgrade); };
+  });
+};
+
+// ---------- 3. renderSkills с переводом ----------
+window.renderSkills = function() {
+  createModal(window.I('skills'), `<div id="skillsList">...</div>`);
+  const box = document.getElementById('skillsList');
+  if (!box) return;
+  box.innerHTML = SKILLS.map(s => {
+    const lvl = state.skills[s.id] || 0;
+    const cost = skillCost(s);
+    const maxed = lvl >= s.maxLevel;
+    const name = window.I('sk_' + s.id) || s.name;
+    const desc = window.I('skd_' + s.id) || s.desc;
+    return `
+      <div class="list-item ${maxed ? 'owned' : ''}">
+        <div class="item-info">
+          <div class="item-title">${name} <span style="opacity:.6;font-size:12px;">${lvl}/${s.maxLevel}</span></div>
+          <div class="item-desc">${desc}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+          <div class="item-price">${maxed ? 'MAX' : fmt(cost) + ' 🪙'}</div>
+          ${maxed ? '' : `<button class="item-btn" data-skill="${s.id}" ${state.coins >= cost ? '' : 'disabled'}>${window.I('buy')}</button>`}
+        </div>
+      </div>
+    `;
+  }).join('');
+  box.querySelectorAll('button[data-skill]').forEach(btn => {
+    btn.onclick = () => { buySkill(btn.dataset.skill); };
+  });
+};
+
+// ---------- 4. renderSkinsListFinal с переводом (используем tSkin) ----------
+window.renderSkinsListFinal = function(box) {
+  if (!box) return;
+  const allSkins = window.SKINS_NEW || [];
+  if (!allSkins.length) {
+    box.innerHTML = '<p style="opacity:.7;">No skins.</p>';
+    return;
+  }
+
+  box.innerHTML = allSkins.map(s => {
+    const owned = Array.isArray(state.skins) && state.skins.includes(s.id);
+    const selected = state.selectedSkin === s.id;
+    const data = window.SKIN_DATA && window.SKIN_DATA[s.id];
+    const previewBg = data && data.bg ? data.bg : 'linear-gradient(135deg,#7c3aed,#4c1d95)';
+    const price = `${s.price} ${s.currency === 'gems' ? '💎' : '🪙'}`;
+    const name = window.tSkin(s.id) || s.name;
+
+    let btnHtml = '';
+    if (owned) {
+      btnHtml = selected
+        ? `<button class="skin-3d-btn selected" disabled>✓</button>`
+        : `<button class="skin-3d-btn owned" data-skin-select="${s.id}">${window.I('select')}</button>`;
+    } else {
+      btnHtml = `<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+        <div class="item-price">${price}</div>
+        <button class="skin-3d-btn" data-skin-buy="${s.id}">${window.I('buy')}</button>
+      </div>`;
+    }
+
+    return `
+      <div class="list-item ${owned ? 'owned' : ''} ${selected ? 'selected' : ''}">
+        <div class="skin-preview" style="background:${previewBg}; box-shadow: 0 4px 10px rgba(0,0,0,0.5);">${s.icon || '🎨'}</div>
+        <div class="item-info">
+          <div class="item-title">${name}</div>
+          <div class="item-desc">${owned ? (selected ? window.I('selected') : window.I('owned')) : price}</div>
+        </div>
+        ${btnHtml}
+      </div>
+    `;
+  }).join('');
+
+  box.querySelectorAll('[data-skin-select]').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.skinSelect;
+      state.selectedSkin = id;
+      if (typeof window.applySkinRedesign === 'function') window.applySkinRedesign(id);
+      if (typeof window.applyTheme === 'function') window.applyTheme();
+      if (typeof toast === 'function') toast(window.I('selected'));
+      if (typeof scheduleSave === 'function') scheduleSave();
+      window.renderSkinsListFinal(box);
+    };
+  });
+
+  box.querySelectorAll('[data-skin-buy]').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.skinBuy;
+      const skin = allSkins.find(s => s.id === id);
+      if (!skin) return;
+      const cur = skin.currency === 'gems' ? state.gems : state.coins;
+      if (cur < skin.price) {
+        if (typeof toast === 'function') toast(window.I('not_enough'));
+        return;
+      }
+      if (skin.currency === 'gems') state.gems -= skin.price; else state.coins -= skin.price;
+      if (!Array.isArray(state.skins)) state.skins = [];
+      state.skins.push(id);
+      state.selectedSkin = id;
+      if (typeof window.applySkinRedesign === 'function') window.applySkinRedesign(id);
+      if (typeof window.applyTheme === 'function') window.applyTheme();
+      if (typeof toast === 'function') toast(window.I('bought_ok'));
+      if (typeof scheduleSave === 'function') scheduleSave();
+      if (typeof renderLight === 'function') renderLight();
+      window.renderSkinsListFinal(box);
+    };
+  });
+};
+
+// ---------- 5. renderPath с переводом заголовков вкладок ----------
+window.renderPath = function(subTab = 'skins') {
+  if (subTab === 'themes') subTab = 'skins';
+  const body = `
+    <div class="tabs">
+      <button class="tab-btn ${subTab === 'skins' ? 'active' : ''}" data-sub="skins">🎨 ${window.I('skins_title')}</button>
+      <button class="tab-btn ${subTab === 'sounds' ? 'active' : ''}" data-sub="sounds">🔊 ${window.I('sounds_title')}</button>
+      <button class="tab-btn ${subTab === 'craft' ? 'active' : ''}" data-sub="craft">🔨 ${window.I('craft_title')}</button>
+      <button class="tab-btn ${subTab === 'features' ? 'active' : ''}" data-sub="features">✨ ${window.I('features_title')}</button>
+    </div>
+    <div id="pathContent">...</div>
+  `;
+  if (typeof createModal === 'function') createModal(window.I('path_title'), body);
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.onclick = () => window.renderPath(btn.dataset.sub);
+  });
+  const box = document.getElementById('pathContent');
+  if (!box) return;
+  if (subTab === 'skins') window.renderSkinsListFinal(box);
+  else if (subTab === 'sounds') { if (typeof renderSoundsList === 'function') renderSoundsList(box); }
+  else if (subTab === 'craft') { if (typeof renderCraft === 'function') renderCraft(box); }
+  else if (subTab === 'features') window.renderFeaturesListFinal(box);
+};
+
+// ---------- 6. renderFeaturesList с переводом ----------
+window.renderFeaturesListFinal = function(box) {
+  box.innerHTML = NEW_FEATURES.map(f => {
+    const owned = hasFeature(f.id);
+    const name = window.I('feat_' + f.id) || f.name;
+    const desc = window.I('featd_' + f.id) || f.desc;
+    return `
+      <div class="list-item ${owned ? 'owned' : ''}">
+        <div class="item-info">
+          <div class="item-title">✨ ${name}</div>
+          <div class="item-desc">${desc}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+          <div class="item-price">${f.price} 💎</div>
+          <button class="item-btn" data-feature="${f.id}" ${owned ? 'disabled' : ''}>${owned ? window.I('owned') : window.I('buy')}</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  box.querySelectorAll('[data-feature]').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.feature;
+      const f = NEW_FEATURES.find(x => x.id === id);
+      if (!f || state.gems < f.price) {
+        if (typeof toast === 'function') toast(window.I('not_enough'));
+        return;
+      }
+      state.gems -= f.price;
+      state.features[id] = true;
+      if (typeof toast === 'function') toast(window.I('bought_ok'));
+      if (typeof playActiveSound === 'function') playActiveSound('levelup');
+      if (typeof scheduleSave === 'function') scheduleSave();
+      if (typeof renderLight === 'function') renderLight();
+      window.renderFeaturesListFinal(box);
+    };
+  });
+};
+
+// ---------- 7. renderPetsList с переводом ----------
+window.renderPetsList = function() {
+  const modal = createModal(window.I('pets_title'), `<div id="petsList"></div>`);
+  const box = document.getElementById('petsList');
+  if (!box) return;
+
+  box.innerHTML = PETS.map(p => {
+    const owned = state.pets.includes(p.id);
+    const selected = state.selectedPet === p.id;
+    const name = window.I('pet_' + p.id) || p.name;
+    const bonus = window.I('petb_' + p.id) || p.bonus;
+    const desc = window.I('petd_' + p.id) || p.desc;
+
+    return `
+      <div class="list-item ${owned ? 'owned' : ''} ${selected ? 'selected' : ''}">
+        <div class="skin-preview" style="font-size:28px;">${p.icon}</div>
+        <div class="item-info">
+          <div class="item-title">${name}</div>
+          <div class="item-desc" style="color:#c084fc;font-weight:600;">${bonus}</div>
+          <div class="item-desc">${desc}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+          ${owned ? `<button class="item-btn" data-pet-select="${p.id}">${selected ? '✓ ' + window.I('selected') : window.I('select')}</button>` :
+                    `<div class="item-price">${p.price} ${p.currency === 'gems' ? '💎' : '🪙'}</div>
+                     <button class="item-btn" data-pet-buy="${p.id}">${window.I('buy')}</button>`}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  box.querySelectorAll('[data-pet-buy]').forEach(btn => {
+    btn.onclick = () => { buyPet(btn.dataset.petBuy); };
+  });
+  box.querySelectorAll('[data-pet-select]').forEach(btn => {
+    btn.onclick = () => {
+      state.selectedPet = btn.dataset.petSelect;
+      if (typeof toast === 'function') toast(window.I('selected'));
+      if (typeof scheduleSave === 'function') scheduleSave();
+      if (typeof renderLight === 'function') renderLight();
+      window.renderPetsList();
+    };
+  });
+};
+
+// ---------- 8. Применение языка (полная версия) ----------
+window.applyLanguageFinal = function() {
+  const lang = (state && state.settings && state.settings.lang) || 'ru';
+
+  // Вкладки нижней навигации
+  window.updateNavLabels();
+
+  // Кнопка языка в логине
+  const langBtn = document.getElementById('linkLangToggle');
+  if (langBtn) langBtn.textContent = lang === 'en' ? '🌐 RU' : '🌐 EN';
+
+  // Кнопка языка в настройках
+  const setLang = document.getElementById('setLang');
+  if (setLang) setLang.textContent = lang === 'en' ? 'EN' : 'RU';
+
+  // Ночной бейдж
+  const nightBadge = document.getElementById('nightBadge');
+  if (nightBadge) nightBadge.textContent = window.I('night_badge');
+
+  // Принудительно обновляем нижнюю навигацию и перерисовываем активную вкладку
+  if (typeof renderLight === 'function') renderLight();
+};
+
+// ---------- 9. Переключатель языка (полный) ----------
+window.toggleLanguageFinal = function() {
+  if (!state.settings) state.settings = {};
+  state.settings.lang = (state.settings.lang === 'en') ? 'ru' : 'en';
+  if (typeof scheduleSave === 'function') scheduleSave();
+  window.applyLanguageFinal();
+
+  // Если открыта модалка — перерисовать её
+  const modals = document.querySelectorAll('.modal');
+  if (modals.length) {
+    // Просто закрываем все модалки (перерисуются при следующем открытии)
+    modals.forEach(m => m.remove());
+  }
+
+  if (typeof toast === 'function') {
+    toast(window.I('language') + ': ' + (state.settings.lang === 'en' ? 'English' : 'Русский'));
+  }
+  if (typeof render === 'function') render();
+};
+
+// ---------- 10. Перехват кнопок языка ----------
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (!t) return;
+  if (t.id === 'linkLangToggle' || t.id === 'setLang') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.toggleLanguageFinal();
+  }
+}, true);
+
+// ---------- 11. Запуск ----------
+setTimeout(() => {
+  window.applyLanguageFinal();
+  console.log('✅ v19.25: полный перевод RU/EN (скины, магазин, навыки, питомцы, фичи, вкладки)');
+}, 3000);
 </script>
 </body>
 </html>
