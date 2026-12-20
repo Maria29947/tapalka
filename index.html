@@ -7680,6 +7680,251 @@ document.addEventListener('click', (e) => {
 }, true);
 
 console.log('✅ v19.34: магазин при входе убран, удаление аккаунта работает, кнопка «Назад» в модалках');
+  // ============================================================
+// v19.35 — ПЕРЕРИСОВКА НАСТРОЕК ПРИ СМЕНЕ ЯЗЫКА
+// ============================================================
+
+// 1. Перехватываем кнопку языка в настройках (setLang)
+//    и принудительно пересоздаём модалку настроек на новом языке
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (!t) return;
+  if (t.id === 'setLang') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    // Переключаем язык
+    if (!state.settings) state.settings = {};
+    state.settings.lang = (state.settings.lang === 'en') ? 'ru' : 'en';
+    if (typeof scheduleSave === 'function') scheduleSave();
+
+    // Обновляем остальные элементы (вкладки, логин и т.д.)
+    if (typeof window.applyLanguageFinal === 'function') window.applyLanguageFinal();
+    if (typeof window.applyLoginLanguage === 'function') window.applyLoginLanguage();
+
+    // Закрываем и заново открываем настройки — чтобы всё перерисовалось
+    setTimeout(() => {
+      document.querySelectorAll('.modal').forEach(m => m.remove());
+      if (typeof window.openSettingsModal === 'function') {
+        window.openSettingsModal();
+      }
+    }, 80);
+
+    // Показываем тост
+    if (typeof toast === 'function') {
+      toast(state.settings.lang === 'en' ? '🌐 Language: English' : '🌐 Язык: Русский');
+    }
+  }
+}, true);
+
+// 2. Перехватываем кнопку языка на логине (linkLangToggle)
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (!t) return;
+  if (t.id === 'linkLangToggle') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    if (!state.settings) state.settings = {};
+    state.settings.lang = (state.settings.lang === 'en') ? 'ru' : 'en';
+    if (typeof scheduleSave === 'function') scheduleSave();
+
+    if (typeof window.applyLanguageFinal === 'function') window.applyLanguageFinal();
+    if (typeof window.applyLoginLanguage === 'function') window.applyLoginLanguage();
+  }
+}, true);
+
+// 3. При открытии настроек — сразу правильный язык (дублирующая проверка)
+const _origOpenSettings35 = window.openSettingsModal;
+window.openSettingsModal = function() {
+  if (typeof _origOpenSettings35 === 'function') {
+    _origOpenSettings35.call(this);
+  }
+  // Через 50 мс после открытия — принудительно обновляем тексты
+  setTimeout(() => {
+    const modal = document.querySelector('.modal');
+    if (!modal) return;
+    const lang = (state && state.settings && state.settings.lang) || 'ru';
+    const I = window.I;
+
+    // Обновляем кнопки Вкл/Выкл/On/Off
+    const btnIds = ['setMusic', 'setSound', 'setVibro', 'setAnim', 'setEco', 'setNight', 'setEnergy'];
+    btnIds.forEach(id => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      const isOn = btn.textContent.trim() === 'Вкл' || btn.textContent.trim() === 'On';
+      btn.textContent = isOn ? I('on') : I('off');
+    });
+
+    // Обновляем заголовки (если вдруг остались ключи)
+    modal.querySelectorAll('.item-title').forEach(el => {
+      const txt = (el.textContent || '').trim();
+      // Если это латинский ключ — пробуем перевести
+      if (/^[a-zA-Z_]+$/.test(txt)) {
+        const ruMap = {
+          'music': 'Музыка', 'sound': 'Звук', 'vibration': 'Вибрация',
+          'animations': 'Анимации', 'eco': 'Эко-режим', 'dayNight': 'День/ночь',
+          'energy': 'Энергия', 'language': 'Язык', 'export': 'Экспорт',
+          'import': 'Импорт'
+        };
+        const enMap = {
+          'music': 'Music', 'sound': 'Sound', 'vibration': 'Vibration',
+          'animations': 'Animations', 'eco': 'Eco mode', 'dayNight': 'Day/Night',
+          'energy': 'Energy', 'language': 'Language', 'export': 'Export',
+          'import': 'Import'
+        };
+        const map = lang === 'en' ? enMap : ruMap;
+        if (map[txt]) {
+          // Сохраняем эмодзи (если есть)
+          const emojiMatch = el.textContent.match(/^([\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\s]*)/u);
+          const emoji = emojiMatch ? emojiMatch[1] : '';
+          el.textContent = emoji + map[txt];
+        }
+      }
+    });
+  }, 60);
+};
+
+console.log('✅ v19.35: настройки перерисовываются при смене языка (кнопки + названия)');
+  // ============================================================
+// v19.36 — ПОЛНОЕ УДАЛЕНИЕ АККАУНТА + КНОПКА «НАЗАД» В МОДАЛКАХ
+// ============================================================
+
+// ---------- 1. ПОЛНОЕ УДАЛЕНИЕ АККАУНТА ----------
+window.deleteAccountFull = async function() {
+  if (!confirm('Удалить аккаунт полностью? / Delete account completely?')) return;
+
+  try {
+    // 1. Удаляем данные из Realtime Database
+    if (currentUser && window._fbDbMod && fbDb) {
+      const { ref, remove } = window._fbDbMod;
+      try { await remove(ref(fbDb, 'users/' + currentUser.uid)); } catch (e) {}
+      try { await remove(ref(fbDb, 'leaderboard/' + currentUser.uid)); } catch (e) {}
+    }
+
+    // 2. Удаляем сам аккаунт из Firebase Auth (email/пароль)
+    if (currentUser && window._fbAuthMod) {
+      try {
+        await window._fbAuthMod.deleteUser(currentUser);
+        console.log('✅ Аккаунт удалён из Firebase Auth');
+      } catch (e) {
+        // Если требуется повторная аутентификация — сначала signOut, потом сообщение
+        console.warn('Не удалось удалить аккаунт из Auth:', e);
+        if (e.code === 'auth/requires-recent-login') {
+          // Выходим и просим войти заново для удаления
+          if (typeof toast === 'function') {
+            toast('⚠️ Войди заново и повтори удаление');
+          }
+          try { await window._fbAuthMod.signOut(fbAuth); } catch (e2) {}
+        }
+      }
+    }
+
+    // 3. Очищаем localStorage
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+
+    // 4. Сбрасываем state
+    state = defaultState();
+    saveLocal();
+
+    // 5. Перезагружаем
+    if (typeof toast === 'function') toast('🗑️ Аккаунт удалён');
+    setTimeout(() => location.reload(), 800);
+  } catch (e) {
+    console.warn('Ошибка удаления:', e);
+    if (typeof toast === 'function') toast('Ошибка удаления');
+  }
+};
+
+// Перехват кнопки удаления
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (!t) return;
+  if (t.id === 'btnDeleteAcc' || (t.closest && t.closest('#btnDeleteAcc'))) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.deleteAccountFull();
+  }
+}, true);
+
+// ---------- 2. КНОПКА «НАЗАД» В МОДАЛКАХ ----------
+// Стек модалок
+window._modalStack = [];
+
+// Переопределяем createModal — при открытии новой модалки сохраняем предыдущую
+const _origCreateModal36 = window.createModal;
+window.createModal = function(title, bodyHTML) {
+  // Если есть открытая модалка — сохраняем её
+  const existing = document.querySelector('.modal');
+  if (existing) {
+    const prevTitle = existing.querySelector('.modal-header h2')?.textContent || '';
+    const prevBody = existing.querySelector('.modal-body')?.innerHTML || '';
+    if (prevTitle) {
+      window._modalStack.push({ title: prevTitle, body: prevBody });
+    }
+  }
+
+  // Вызываем оригинал
+  const result = _origCreateModal36.call(this, title, bodyHTML);
+
+  // Добавляем кнопку «Назад» в новую модалку (если стек не пуст)
+  setTimeout(() => {
+    const modal = document.querySelector('.modal');
+    if (!modal) return;
+    const header = modal.querySelector('.modal-header');
+    if (!header) return;
+
+    // Убираем старую кнопку, если есть
+    const oldBack = header.querySelector('.modal-back-btn');
+    if (oldBack) oldBack.remove();
+
+    // Если стек не пуст — добавляем «Назад»
+    if (window._modalStack.length > 0) {
+      const backBtn = document.createElement('button');
+      backBtn.className = 'modal-back-btn';
+      backBtn.innerHTML = '←';
+      backBtn.title = 'Назад';
+      backBtn.style.cssText = `
+        width:34px; height:34px; border-radius:50%; border:none;
+        background:rgba(124,58,237,0.3); color:#fff; font-size:18px;
+        cursor:pointer; margin-right:8px;
+        display:flex; align-items:center; justify-content:center;
+        transition:background .2s;
+      `;
+      backBtn.onmouseenter = () => backBtn.style.background = 'rgba(124,58,237,0.6)';
+      backBtn.onmouseleave = () => backBtn.style.background = 'rgba(124,58,237,0.3)';
+
+      backBtn.onclick = () => {
+        // Закрываем текущую
+        modal.remove();
+        // Берём предыдущую из стека
+        const prev = window._modalStack.pop();
+        if (!prev) return;
+        // Переоткрываем предыдущую
+        if (prev.title.includes('Настройки') || prev.title.includes('Settings')) {
+          if (typeof window.openSettingsModal === 'function') window.openSettingsModal();
+        } else if (prev.title.includes('Ещё') || prev.title.includes('More')) {
+          if (typeof window.renderMore === 'function') window.renderMore();
+        } else {
+          _origCreateModal36.call(window, prev.title, prev.body);
+        }
+      };
+      header.insertBefore(backBtn, header.firstChild);
+    }
+  }, 30);
+
+  return result;
+};
+
+// При закрытии модалки (крестик) — очищаем стек
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (t && t.classList && t.classList.contains('modal-close')) {
+    window._modalStack = [];
+  }
+}, true);
+
+console.log('✅ v19.36: полное удаление аккаунта + кнопка «Назад» в модалках');
 </script>
 </body>
 </html>
