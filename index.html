@@ -5223,6 +5223,49 @@ window.switchTab = function(tab) {
 };
 
 console.log('✅ v19.18: скины = SKINS_NEW (30), вкладка Темы убрана');
+  // ============================================================
+// v19.19 — ЖЁСТКИЙ ПЕРЕХВАТ: кнопка «Путь» → новые 30 скинов
+// ============================================================
+
+// 1. При клике на нижнюю вкладку «Путь» (🎁) — открываем нашу новую модалку
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('#bottomNav .nav-btn');
+  if (!btn) return;
+  if (btn.dataset.tab === 'path') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.renderPath('skins'); // наша новая (v19.18)
+  }
+}, true); // capture = true — срабатывает раньше старого
+
+// 2. Также перехватываем вызов switchTab('path') из других мест
+const _origSwitchTab19 = window.switchTab;
+window.switchTab = function(tab) {
+  if (tab === 'path') {
+    window.renderPath('skins');
+    return;
+  }
+  if (typeof _origSwitchTab19 === 'function') _origSwitchTab19.call(this, tab);
+};
+
+// 3. Перехват кнопки «Путь игрока» в «Ещё» (если она там есть)
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (!t) return;
+  const txt = (t.textContent || '').trim();
+  if (txt.includes('Путь игрока')) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.renderPath('skins');
+  }
+}, true);
+
+// 4. Перебиваем локальную renderPath через window (на случай прямого вызова)
+if (typeof window.renderPath !== 'function') {
+  console.warn('renderPath ещё не определён');
+}
+
+console.log('✅ v19.19: кнопка «Путь» жёстко перехвачена → 30 новых скинов, без вкладки «Темы»');
 </script>
 </body>
 </html>
