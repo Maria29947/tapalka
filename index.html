@@ -4980,6 +4980,73 @@ setTimeout(() => {
   if (typeof window.applyTheme === 'function') window.applyTheme();
   console.log('✅ v19.15: 30 новых скинов (Поп-ит, Пончик, Кот...)');
 }, 3000);
+  // ============================================================
+// v19.16 — ФИКС: applySkinRedesign использует новый SKIN_DATA
+// ============================================================
+
+window.applySkinRedesign = function(skinId) {
+  const id = skinId || state.selectedSkin || 'popit';
+  const data = (window.SKIN_DATA && window.SKIN_DATA[id]) || null;
+  if (!data) {
+    // Если скина нет в SKIN_DATA — просто пропускаем, не падаем
+    console.warn('⚠️ Нет данных для скина:', id);
+    return;
+  }
+
+  // Фон
+  const atmo = document.getElementById('atmosphere');
+  if (atmo && data.bg) {
+    atmo.style.background = data.bg;
+  }
+
+  // Кнопка тапа — 3D
+  const btn = document.getElementById('tapButton');
+  if (btn) {
+    btn.style.background = data.bg;
+    btn.style.boxShadow = `
+      0 12px 0 rgba(0,0,0,0.35),
+      0 18px 30px rgba(0,0,0,0.5),
+      inset 0 8px 14px rgba(255,255,255,0.35),
+      inset 0 -10px 20px rgba(0,0,0,0.4)
+    `;
+    btn.style.transition = 'transform .08s, box-shadow .08s';
+    btn.onpointerdown = () => {
+      btn.style.transform = 'translateY(8px)';
+      btn.style.boxShadow = `
+        0 4px 0 rgba(0,0,0,0.35),
+        0 8px 16px rgba(0,0,0,0.5),
+        inset 0 6px 10px rgba(255,255,255,0.3),
+        inset 0 -8px 16px rgba(0,0,0,0.4)
+      `;
+    };
+    btn.onpointerup = () => {
+      btn.style.transform = 'translateY(0)';
+      btn.style.boxShadow = `
+        0 12px 0 rgba(0,0,0,0.35),
+        0 18px 30px rgba(0,0,0,0.5),
+        inset 0 8px 14px rgba(255,255,255,0.35),
+        inset 0 -10px 20px rgba(0,0,0,0.4)
+      `;
+    };
+    btn.onpointerleave = btn.onpointerup;
+  }
+
+  // Частицы
+  if (typeof window.spawnSkinParticles === 'function') {
+    window.spawnSkinParticles(data.particles);
+  }
+
+  // Звук
+  window.SKIN_SOUND_FREQ = data.soundFreq;
+  window.SKIN_SOUND_TYPE = data.soundType;
+};
+
+setTimeout(() => {
+  if (typeof state !== 'undefined' && state.selectedSkin) {
+    window.applySkinRedesign(state.selectedSkin);
+  }
+  console.log('✅ v19.16: applySkinRedesign использует новый SKIN_DATA (30 скинов)');
+}, 2000);
 </script>
 </body>
 </html>
