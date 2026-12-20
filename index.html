@@ -7245,6 +7245,208 @@ setTimeout(applyDomTranslation, 3000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(applyDomTranslation, 300); });
 
 console.log('✅ v19.31: DOM-переводчик (настройки + логин)');
+  // ============================================================
+// v19.32 — ФИКС КЛЮЧЕЙ НАСТРОЕК (music, sound, vibration...)
+// ============================================================
+
+// 1. Добавляем недостающие ключи в I18N
+window.I18N.ru = Object.assign(window.I18N.ru || {}, {
+  music: 'Музыка',
+  sound: 'Звук',
+  vibration: 'Вибрация',
+  animations: 'Анимации',
+  eco: 'Эко-режим',
+  dayNight: 'День/ночь',
+  energy: 'Энергия',
+  export: 'Экспорт',
+  import: 'Импорт',
+  privacy: 'Политика конфиденциальности',
+  open_privacy: 'Открыть политику',
+  support: 'Поддержка',
+  write_support: 'Написать в поддержку',
+  donate_title: 'Поддержать проект',
+  donate_btn: 'Поддержать',
+  logout: 'Выйти',
+  delete_acc: 'Удалить аккаунт',
+  reset: 'Сброс',
+  settings_title: 'Настройки',
+  language: 'Язык',
+  on: 'Вкл',
+  off: 'Выкл'
+});
+
+window.I18N.en = Object.assign(window.I18N.en || {}, {
+  music: 'Music',
+  sound: 'Sound',
+  vibration: 'Vibration',
+  animations: 'Animations',
+  eco: 'Eco mode',
+  dayNight: 'Day/Night',
+  energy: 'Energy',
+  export: 'Export',
+  import: 'Import',
+  privacy: 'Privacy Policy',
+  open_privacy: 'Open privacy policy',
+  support: 'Support',
+  write_support: 'Contact support',
+  donate_title: 'Support the project',
+  donate_btn: 'Donate',
+  logout: 'Logout',
+  delete_acc: 'Delete account',
+  reset: 'Reset',
+  settings_title: 'Settings',
+  language: 'Language',
+  on: 'On',
+  off: 'Off'
+});
+
+// 2. Заменяем openSettingsModal — теперь берём ключи правильно
+window.openSettingsModal = function() {
+  const s = state.settings;
+  const I = window.I;
+  const onoff = (v) => v ? I('on') : I('off');
+
+  if (typeof createModal !== 'function') return;
+  document.querySelectorAll('.modal').forEach(m => m.remove());
+
+  createModal(I('settings_title'), `
+    <div class="modal-body">
+      <div class="list-item"><div class="item-info"><div class="item-title">🎵 ${I('music')}</div></div><button class="item-btn" id="setMusic">${onoff(s.music)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🔊 ${I('sound')}</div></div><button class="item-btn" id="setSound">${onoff(s.sound)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">📳 ${I('vibration')}</div></div><button class="item-btn" id="setVibro">${onoff(s.vibration)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🎞️ ${I('animations')}</div></div><button class="item-btn" id="setAnim">${onoff(s.animations)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🌿 ${I('eco')}</div></div><button class="item-btn" id="setEco">${onoff(s.eco)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🌙 ${I('dayNight')}</div></div><button class="item-btn" id="setNight">${onoff(s.dayNight !== false)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">⚡ ${I('energy')}</div></div><button class="item-btn" id="setEnergy">${onoff(s.energy)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🌐 ${I('language')}</div></div><button class="item-btn" id="setLang">${s.lang === 'en' ? 'EN' : 'RU'}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">📤 ${I('export')}</div></div><button class="item-btn" id="btnExport">💾</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">📥 ${I('import')}</div></div><button class="item-btn" id="btnImport">📂</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">📜 ${I('privacy')}</div></div><button class="item-btn" id="btnPrivacy">${I('open_privacy')}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">📧 ${I('support')}</div></div><button class="item-btn" id="btnSupport">${I('write_support')}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">💎 ${I('donate_title')}</div></div><button class="item-btn" id="btnDonate">💎</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🚪 ${I('logout')}</div></div><button class="item-btn" id="btnLogout">${I('logout')}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🗑️ ${I('delete_acc')}</div></div><button class="item-btn" id="btnDeleteAcc" style="background:#dc2626;">${I('delete_acc')}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🔄 ${I('reset')}</div></div><button class="item-btn" id="btnReset" style="background:#dc2626;">${I('reset')}</button></div>
+    </div>
+  `);
+
+  const bind = (k, id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.onclick = () => {
+      state.settings[k] = !state.settings[k];
+      el.textContent = onoff(state.settings[k]);
+      if (k === 'music') { state.settings.music ? (typeof startMusic === 'function' && startMusic()) : (typeof stopMusic === 'function' && stopMusic()); }
+      if (typeof applyVisuals === 'function') applyVisuals();
+      if (typeof scheduleSave === 'function') scheduleSave();
+    };
+  };
+  bind('music', 'setMusic');
+  bind('sound', 'setSound');
+  bind('vibration', 'setVibro');
+  bind('animations', 'setAnim');
+  bind('eco', 'setEco');
+  bind('energy', 'setEnergy');
+
+  const night = document.getElementById('setNight');
+  if (night) night.onclick = () => {
+    state.settings.dayNight = (state.settings.dayNight === false) ? true : false;
+    night.textContent = onoff(state.settings.dayNight !== false);
+    if (typeof updateNightBadge === 'function') updateNightBadge();
+    if (typeof applyVisuals === 'function') applyVisuals();
+    if (typeof scheduleSave === 'function') scheduleSave();
+  };
+
+  const lang = document.getElementById('setLang');
+  if (lang) lang.onclick = () => {
+    state.settings.lang = (state.settings.lang === 'en') ? 'ru' : 'en';
+    if (typeof scheduleSave === 'function') scheduleSave();
+    if (typeof window.applyLanguageFinal === 'function') window.applyLanguageFinal();
+    setTimeout(() => window.openSettingsModal(), 60);
+  };
+
+  const exp = document.getElementById('btnExport');
+  if (exp) exp.onclick = () => {
+    const blob = new Blob([JSON.stringify(state)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'tapalka_save.json'; a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const imp = document.getElementById('btnImport');
+  if (imp) imp.onclick = () => {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json';
+    inp.onchange = (ev) => {
+      const f = ev.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          state = mergeDeep(defaultState(), JSON.parse(r.result));
+          saveLocal();
+          if (typeof renderLight === 'function') renderLight();
+          if (typeof closeAllModals === 'function') closeAllModals();
+        } catch (e) {}
+      };
+      r.readAsText(f);
+    };
+    inp.click();
+  };
+
+  const priv = document.getElementById('btnPrivacy');
+  if (priv) priv.onclick = () => { if (typeof window.openPrivacyModal === 'function') window.openPrivacyModal(); };
+
+  const sup = document.getElementById('btnSupport');
+  if (sup) sup.onclick = () => {
+    window.location.href = `mailto:${window.SUPPORT_EMAIL || 'tapalka.support@gmail.com'}?subject=Tapalka`;
+  };
+
+  const don = document.getElementById('btnDonate');
+  if (don) don.onclick = () => { if (typeof closeAllModals === 'function') closeAllModals(); setTimeout(() => window.openDonateModal && window.openDonateModal(), 100); };
+
+  const lo = document.getElementById('btnLogout');
+  if (lo) lo.onclick = () => { if (typeof logoutUser === 'function') logoutUser(); };
+
+  const del = document.getElementById('btnDeleteAcc');
+  if (del) del.onclick = async () => {
+    if (!confirm(I('confirm_delete') || 'Delete account?')) return;
+    try {
+      if (currentUser && window._fbDbMod) {
+        const { ref, remove } = window._fbDbMod;
+        await remove(ref(fbDb, 'users/' + currentUser.uid));
+        await remove(ref(fbDb, 'leaderboard/' + currentUser.uid));
+      }
+      localStorage.removeItem(SAVE_KEY);
+      setTimeout(() => location.reload(), 800);
+    } catch (e) {}
+  };
+
+  const res = document.getElementById('btnReset');
+  if (res) res.onclick = () => {
+    if (!confirm(I('confirm_reset') || 'Reset progress?')) return;
+    localStorage.removeItem(SAVE_KEY);
+    state = defaultState();
+    saveLocal();
+    location.reload();
+  };
+};
+
+// 3. Перехват кнопки настроек — гарантированно открывает нашу модалку
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (!t) return;
+  if (t.id === 'btnSettings' || (t.closest && t.closest('#btnSettings'))) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.openSettingsModal();
+  }
+  if (t.id === 'btnMoreSettings') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.openSettingsModal();
+  }
+}, true);
+
+console.log('✅ v19.32: ключи настроек исправлены (music, sound, vibration...)');
 </script>
 </body>
 </html>
