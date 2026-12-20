@@ -5822,6 +5822,125 @@ setTimeout(() => {
     window.applySkinRedesign(state.selectedSkin);
   }
   console.log('✅ v19.22: SVG-кнопки для всех 30 скинов готовы');
+  // ============================================================
+// v19.23 — РАБОЧИЙ ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКА RU/EN
+// ============================================================
+
+// 1. Полный словарь (русский/английский)
+window.LANG_FULL = {
+  ru: {
+    shop: 'Магазин', skills: 'Навыки', path: 'Путь', quests: 'Квесты', more: 'Ещё',
+    close: 'Закрыть', buy: 'Купить', select: 'Выбрать', selected: 'Выбран', owned: 'Куплен',
+    skins: 'Скины', sounds: 'Звуки', craft: 'Кузница', features: 'Фичи',
+    settings: 'Настройки', privacy: 'Политика', support: 'Поддержка',
+    donate: 'Поддержать', logout: 'Выйти', deleteAccount: 'Удалить аккаунт', reset: 'Сброс',
+    language: 'Язык', music: 'Музыка', sound: 'Звук', vibration: 'Вибрация',
+    animations: 'Анимации', eco: 'Эко-режим', dayNight: 'День/ночь', energy: 'Энергия',
+    export: 'Экспорт', import: 'Импорт',
+    gift: 'Подарок', newYear: 'Новый год',
+    boss: 'Босс', fight: 'Бой', reward: 'Награда',
+    pets: 'Питомцы', achievements: 'Достижения',
+    pvp: 'PvP / Социальное', friends: 'Друзья и дуэли', duel60: 'Дуэль на 60 секунд',
+    prestige: 'Престиж', roulette: 'Рулетка скинов', wheel: 'Колесо удачи',
+    stats: 'Статистика', minigames: 'Мини-игры', bossList: 'Боссы',
+    on: 'Вкл', off: 'Выкл', yes: 'Да', no: 'Нет',
+    saved: 'Сохранено', loaded: 'Загружено', copied: 'Скопировано',
+    error: 'Ошибка', noConnection: 'Нет соединения',
+    langChanged: 'Язык: Русский'
+  },
+  en: {
+    shop: 'Shop', skills: 'Skills', path: 'Path', quests: 'Quests', more: 'More',
+    close: 'Close', buy: 'Buy', select: 'Select', selected: 'Selected', owned: 'Owned',
+    skins: 'Skins', sounds: 'Sounds', craft: 'Craft', features: 'Features',
+    settings: 'Settings', privacy: 'Privacy', support: 'Support',
+    donate: 'Donate', logout: 'Logout', deleteAccount: 'Delete account', reset: 'Reset',
+    language: 'Language', music: 'Music', sound: 'Sound', vibration: 'Vibration',
+    animations: 'Animations', eco: 'Eco mode', dayNight: 'Day/Night', energy: 'Energy',
+    export: 'Export', import: 'Import',
+    gift: 'Gift', newYear: 'New Year',
+    boss: 'Boss', fight: 'Fight', reward: 'Reward',
+    pets: 'Pets', achievements: 'Achievements',
+    pvp: 'PvP / Social', friends: 'Friends & Duels', duel60: '60s Duel',
+    prestige: 'Prestige', roulette: 'Skin Roulette', wheel: 'Wheel of Fortune',
+    stats: 'Stats', minigames: 'Minigames', bossList: 'Bosses',
+    on: 'On', off: 'Off', yes: 'Yes', no: 'No',
+    saved: 'Saved', loaded: 'Loaded', copied: 'Copied',
+    error: 'Error', noConnection: 'No connection',
+    langChanged: 'Language: English'
+  }
+};
+
+// 2. Функция перевода (использует LANG_FULL)
+window.t = function(key) {
+  const lang = (state && state.settings && state.settings.lang) || 'ru';
+  const dict = window.LANG_FULL[lang] || window.LANG_FULL.ru;
+  return dict[key] || (window.LANG_FULL.ru[key] || key);
+};
+
+// 3. Перерисовка интерфейса при смене языка
+window.applyLanguage = function() {
+  const lang = (state && state.settings && state.settings.lang) || 'ru';
+  const dict = window.LANG_FULL[lang] || window.LANG_FULL.ru;
+
+  // Нижняя навигация
+  document.querySelectorAll('#bottomNav .nav-btn').forEach(btn => {
+    const tab = btn.dataset.tab;
+    const label = btn.querySelector('.nav-label');
+    if (label && dict[tab]) label.textContent = dict[tab];
+  });
+
+  // Кнопка языка в логине
+  const langBtn = document.getElementById('linkLangToggle');
+  if (langBtn) langBtn.textContent = lang === 'en' ? '🌐 RU' : '🌐 EN';
+
+  // Кнопка языка в настройках
+  const setLang = document.getElementById('setLang');
+  if (setLang) setLang.textContent = lang === 'en' ? 'EN' : 'RU';
+
+  // Перезапускаем renderLight и обновляем открытые модалки
+  if (typeof renderLight === 'function') renderLight();
+  // Перерисовываем активную вкладку
+  const activeTab = document.querySelector('#bottomNav .nav-btn.active');
+  if (activeTab && typeof switchTab === 'function') {
+    // не переключаем, просто обновляем
+  }
+  console.log('🌐 Язык применён:', lang);
+};
+
+// 4. Переключатель языка (для кнопок)
+window.toggleLanguage = function() {
+  if (!state.settings) state.settings = {};
+  state.settings.lang = (state.settings.lang === 'en') ? 'ru' : 'en';
+  if (typeof scheduleSave === 'function') scheduleSave();
+  window.applyLanguage();
+  if (typeof toast === 'function') toast(window.t('langChanged'));
+  // Перезапускаем render, чтобы обновить все надписи
+  if (typeof render === 'function') render();
+};
+
+// 5. Перехватываем кнопки переключения языка (в логине и в настройках)
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (!t) return;
+  // Логин-кнопка
+  if (t.id === 'linkLangToggle') {
+    e.preventDefault();
+    window.toggleLanguage();
+    return;
+  }
+  // Настройки-кнопка
+  if (t.id === 'setLang') {
+    e.preventDefault();
+    window.toggleLanguage();
+    return;
+  }
+}, true);
+
+// 6. При старте — применяем язык (если сохранён EN)
+setTimeout(() => {
+  window.applyLanguage();
+  console.log('✅ v19.23: переключатель языка RU/EN работает');
+}, 2500);
 }, 1500);
 </script>
 </body>
