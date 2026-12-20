@@ -6925,6 +6925,223 @@ document.addEventListener('click', (e) => {
     setTimeout(() => window.applyLoginLanguage(), 100);
   }
 }, true);
+  // ============================================================
+// v19.30 — ФИНАЛ: настройки + логин RU/EN (без дублей)
+// ============================================================
+
+// 1. Сначала проверяем, что I18N есть (из v19.24)
+if (!window.I18N) window.I18N = { ru: {}, en: {} };
+window.I18N.ru = Object.assign({
+  login_title: '👆 Тапалка',
+  login_subtitle: 'Войди или играй как гость',
+  login_email: 'Email',
+  login_password: 'Пароль',
+  login_btn: 'Войти',
+  register_btn: 'Регистрация',
+  guest_btn: 'Играть как гость',
+  forgot_link: 'Забыли пароль?'
+}, window.I18N.ru || {});
+window.I18N.en = Object.assign({
+  login_title: '👆 Tap Game',
+  login_subtitle: 'Sign in or play as guest',
+  login_email: 'Email',
+  login_password: 'Password',
+  login_btn: 'Sign in',
+  register_btn: 'Sign up',
+  guest_btn: 'Play as guest',
+  forgot_link: 'Forgot password?'
+}, window.I18N.en || {});
+
+window.I = function(key) {
+  const lang = (state && state.settings && state.settings.lang) || 'ru';
+  const dict = window.I18N[lang] || window.I18N.ru;
+  return dict[key] || (window.I18N.ru[key] || key);
+};
+
+// 2. Логин — перевод
+window.applyLoginLanguage = function() {
+  const I = window.I;
+  const h1 = document.querySelector('#loginScreen h1');
+  if (h1) h1.textContent = I('login_title');
+  const sub = document.getElementById('loginSubtitle');
+  if (sub) sub.textContent = I('login_subtitle');
+  const email = document.getElementById('loginEmail');
+  if (email) email.placeholder = I('login_email');
+  const pass = document.getElementById('loginPassword');
+  if (pass) pass.placeholder = I('login_password');
+  const b1 = document.getElementById('btnLogin');
+  if (b1) b1.textContent = I('login_btn');
+  const b2 = document.getElementById('btnRegister');
+  if (b2) b2.textContent = I('register_btn');
+  const b3 = document.getElementById('btnGuest');
+  if (b3) b3.textContent = I('guest_btn');
+  const lf = document.getElementById('linkForgot');
+  if (lf) lf.textContent = I('forgot_link');
+  const ll = document.getElementById('linkLangToggle');
+  if (ll) ll.textContent = (state.settings.lang === 'en') ? '🌐 RU' : '🌐 EN';
+};
+
+// 3. Настройки — полный перевод
+window.openSettingsModal = function() {
+  const s = state.settings;
+  const I = window.I;
+  const onoff = (v) => v ? I('on') : I('off');
+  if (typeof createModal !== 'function') return;
+
+  document.querySelectorAll('.modal').forEach(m => m.remove());
+
+  createModal(I('settings_title') || 'Настройки', `
+    <div class="modal-body">
+      <div class="list-item"><div class="item-info"><div class="item-title">🎵 ${I('music') || 'Музыка'}</div></div><button class="item-btn" id="setMusic">${onoff(s.music)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🔊 ${I('sound') || 'Звук'}</div></div><button class="item-btn" id="setSound">${onoff(s.sound)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">📳 ${I('vibration') || 'Вибрация'}</div></div><button class="item-btn" id="setVibro">${onoff(s.vibration)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🎞️ ${I('animations') || 'Анимации'}</div></div><button class="item-btn" id="setAnim">${onoff(s.animations)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🌿 ${I('eco') || 'Эко-режим'}</div></div><button class="item-btn" id="setEco">${onoff(s.eco)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🌙 ${I('dayNight') || 'День/ночь'}</div></div><button class="item-btn" id="setNight">${onoff(s.dayNight !== false)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">⚡ ${I('energy') || 'Энергия'}</div></div><button class="item-btn" id="setEnergy">${onoff(s.energy)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🌐 ${I('language') || 'Язык'}</div></div><button class="item-btn" id="setLang">${s.lang === 'en' ? 'EN' : 'RU'}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">📤 ${I('export') || 'Экспорт'}</div></div><button class="item-btn" id="btnExport">💾</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">📥 ${I('import') || 'Импорт'}</div></div><button class="item-btn" id="btnImport">📂</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">📜 ${I('privacy') || 'Политика'}</div></div><button class="item-btn" id="btnPrivacy">${I('open_privacy') || 'Открыть политику'}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">📧 ${I('support') || 'Поддержка'}</div></div><button class="item-btn" id="btnSupport">${I('write_support') || 'Написать'}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">💎 ${I('donate_title') || 'Поддержать проект'}</div></div><button class="item-btn" id="btnDonate">💎</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🚪 ${I('logout') || 'Выйти'}</div></div><button class="item-btn" id="btnLogout">${I('logout') || 'Выйти'}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🗑️ ${I('delete_acc') || 'Удалить аккаунт'}</div></div><button class="item-btn" id="btnDeleteAcc" style="background:#dc2626;">${I('delete_acc') || 'Удалить'}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🔄 ${I('reset') || 'Сброс'}</div></div><button class="item-btn" id="btnReset" style="background:#dc2626;">${I('reset') || 'Сбросить'}</button></div>
+    </div>
+  `);
+
+  const bind = (k, id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.onclick = () => {
+      state.settings[k] = !state.settings[k];
+      el.textContent = onoff(state.settings[k]);
+      if (k === 'music') { state.settings.music ? (typeof startMusic === 'function' && startMusic()) : (typeof stopMusic === 'function' && stopMusic()); }
+      if (typeof applyVisuals === 'function') applyVisuals();
+      if (typeof scheduleSave === 'function') scheduleSave();
+    };
+  };
+  bind('music', 'setMusic');
+  bind('sound', 'setSound');
+  bind('vibration', 'setVibro');
+  bind('animations', 'setAnim');
+  bind('eco', 'setEco');
+  bind('energy', 'setEnergy');
+
+  const night = document.getElementById('setNight');
+  if (night) night.onclick = () => {
+    state.settings.dayNight = (state.settings.dayNight === false) ? true : false;
+    night.textContent = onoff(state.settings.dayNight !== false);
+    if (typeof updateNightBadge === 'function') updateNightBadge();
+    if (typeof applyVisuals === 'function') applyVisuals();
+    if (typeof scheduleSave === 'function') scheduleSave();
+  };
+
+  const lang = document.getElementById('setLang');
+  if (lang) lang.onclick = () => {
+    state.settings.lang = (state.settings.lang === 'en') ? 'ru' : 'en';
+    if (typeof scheduleSave === 'function') scheduleSave();
+    if (typeof window.applyLoginLanguage === 'function') window.applyLoginLanguage();
+    if (typeof window.applyLanguageFinal === 'function') window.applyLanguageFinal();
+    setTimeout(() => window.openSettingsModal(), 60);
+  };
+
+  const exp = document.getElementById('btnExport');
+  if (exp) exp.onclick = () => {
+    const blob = new Blob([JSON.stringify(state)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'tapalka_save.json'; a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const imp = document.getElementById('btnImport');
+  if (imp) imp.onclick = () => {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json';
+    inp.onchange = (ev) => {
+      const f = ev.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          state = mergeDeep(defaultState(), JSON.parse(r.result));
+          saveLocal();
+          if (typeof toast === 'function') toast(I('loaded') || 'Загружено');
+          if (typeof renderLight === 'function') renderLight();
+          if (typeof closeAllModals === 'function') closeAllModals();
+        } catch (e) { if (typeof toast === 'function') toast(I('error') || 'Ошибка'); }
+      };
+      r.readAsText(f);
+    };
+    inp.click();
+  };
+
+  const priv = document.getElementById('btnPrivacy');
+  if (priv) priv.onclick = () => { if (typeof window.openPrivacyModal === 'function') window.openPrivacyModal(); };
+
+  const sup = document.getElementById('btnSupport');
+  if (sup) sup.onclick = () => {
+    window.location.href = `mailto:${window.SUPPORT_EMAIL || 'tapalka.support@gmail.com'}?subject=Tapalka`;
+  };
+
+  const don = document.getElementById('btnDonate');
+  if (don) don.onclick = () => { if (typeof closeAllModals === 'function') closeAllModals(); setTimeout(() => window.openDonateModal && window.openDonateModal(), 100); };
+
+  const lo = document.getElementById('btnLogout');
+  if (lo) lo.onclick = () => { if (typeof logoutUser === 'function') logoutUser(); };
+
+  const del = document.getElementById('btnDeleteAcc');
+  if (del) del.onclick = async () => {
+    if (!confirm(I('confirm_delete') || 'Удалить аккаунт?')) return;
+    try {
+      if (currentUser && window._fbDbMod) {
+        const { ref, remove } = window._fbDbMod;
+        await remove(ref(fbDb, 'users/' + currentUser.uid));
+        await remove(ref(fbDb, 'leaderboard/' + currentUser.uid));
+      }
+      localStorage.removeItem(SAVE_KEY);
+      setTimeout(() => location.reload(), 800);
+    } catch (e) {}
+  };
+
+  const res = document.getElementById('btnReset');
+  if (res) res.onclick = () => {
+    if (!confirm(I('confirm_reset') || 'Сбросить прогресс?')) return;
+    localStorage.removeItem(SAVE_KEY);
+    state = defaultState();
+    saveLocal();
+    location.reload();
+  };
+};
+
+// 4. Жёсткий перехват кнопок (чтобы старые не срабатывали)
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (!t) return;
+  if (t.id === 'btnSettings' || (t.closest && t.closest('#btnSettings'))) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.openSettingsModal();
+  }
+  if (t.id === 'btnMoreSettings') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.openSettingsModal();
+  }
+  if (t.id === 'linkLangToggle') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    state.settings.lang = (state.settings.lang === 'en') ? 'ru' : 'en';
+    if (typeof scheduleSave === 'function') scheduleSave();
+    window.applyLoginLanguage();
+    if (typeof window.applyLanguageFinal === 'function') window.applyLanguageFinal();
+  }
+}, true);
+
+// 5. Старт
+setTimeout(() => {
+  window.applyLoginLanguage();
+  console.log('✅ v19.30: настройки и логин RU/EN (жёсткий перехват)');
+}, 3200);
 </script>
 </body>
 </html>
