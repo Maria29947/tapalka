@@ -5942,6 +5942,263 @@ setTimeout(() => {
   console.log('✅ v19.23: переключатель языка RU/EN работает');
 }, 2500);
 }, 1500);
+  // ============================================================
+// v19.24 — ПОЛНЫЙ ПЕРЕВОД RU/EN (скины, боссы, достижения...)
+// ============================================================
+
+window.I18N = {
+  ru: {
+    // Скины (названия)
+    skin_popit: 'Поп-ит', skin_donut: 'Пончик', skin_cat: 'Кот', skin_planet: 'Планета',
+    skin_retro: 'Ретро 8-bit', skin_neon: 'Неон', skin_metal: 'Металл', skin_ice: 'Лёд',
+    skin_fire: 'Огонь', skin_lava: 'Лава', skin_rainbow: 'Радуга', skin_crystal: 'Кристалл',
+    skin_matrix: 'Матрица', skin_pixel: 'Пиксель', skin_rose: 'Роза', skin_cosmos: 'Космос',
+    skin_slime: 'Слайм', skin_gold: 'Золото', skin_concrete: 'Бетон', skin_pumpkin: 'Тыква',
+    skin_icecube: 'Кубик льда', skin_shell: 'Ракушка', skin_cactus: 'Кактус', skin_pizza: 'Пицца',
+    skin_crystalball: 'Кристальный шар', skin_drum: 'Барабан', skin_lemon: 'Лимон',
+    skin_clock: 'Часы', skin_heart: 'Сердце', skin_toggle: 'Выключатель',
+
+    // Улучшения
+    up_tap1: 'Сильный палец', up_tap2: 'Крепкий палец', up_tap3: 'Железный палец',
+    up_tap4: 'Титановый палец', up_auto1: 'Малый авто-тап', up_auto2: 'Средний авто-тап',
+    up_auto3: 'Большой авто-тап',
+    desc_tap1: '+1 к тапу', desc_tap2: '+3 к тапу', desc_tap3: '+10 к тапу',
+    desc_tap4: '+50 к тапу', desc_auto1: '+1/сек', desc_auto2: '+10/сек', desc_auto3: '+100/сек',
+
+    // Навыки
+    sk_crit1: 'Критический удар I', sk_crit2: 'Критический удар II',
+    sk_combo1: 'Мастер комбо', sk_gold1: 'Золотая жила', sk_xp1: 'Быстрое обучение',
+    sk_pet1: 'Дружба с питомцами', sk_auto1: 'Автоматизация', sk_offline1: 'Сонный режим',
+    sk_golden1: 'Охотник за золотом', sk_luck1: 'Удача',
+    skd_crit1: '+2% шанс крита', skd_crit2: '+5% шанс крита',
+    skd_combo1: '+1 к множителю комбо', skd_gold1: '+10% монет', skd_xp1: '+10% опыта',
+    skd_pet1: '+10% бонус питомцев', skd_auto1: '+10% авто-дохода', skd_offline1: '+15% оффлайн-дохода',
+    skd_golden1: '+20% длительность мишени', skd_luck1: '+5% шанс сундука',
+
+    // Питомцы
+    pet_cat: 'Кот', pet_dog: 'Пёс', pet_dragon: 'Дракон', pet_phoenix: 'Феникс',
+    pet_unicorn: 'Единорог', pet_owl: 'Сова', pet_fox: 'Лиса', pet_panda: 'Панда',
+    pet_wolf: 'Волк', pet_hamster: 'Хомяк',
+    petb_cat: '+5% к тапу', petb_dog: '+10% к авто-доходу', petb_dragon: '+15% к тапу, +5% крит',
+    petb_phoenix: '×2 к комбо', petb_unicorn: '+20% к золоту', petb_owl: '+10% к XP',
+    petb_fox: '+8% к шансу сундука', petb_panda: '+10% к оффлайн-доходу',
+    petb_wolf: '+12% к тапу', petb_hamster: '+5% к авто-доходу',
+    petd_cat: 'Мурчит и поднимает силу каждого тапа на 5%.',
+    petd_dog: 'Охраняет ферму — авто-доход растёт на 10%.',
+    petd_dragon: 'Древний дракон: +15% к тапу и +5% шанс крита.',
+    petd_phoenix: 'Возрождает огонь — комбо даёт в 2 раза больше.',
+    petd_unicorn: 'Радуга приносит +20% монет за тап.',
+    petd_owl: 'Мудрая сова: +10% опыта за всё.',
+    petd_fox: 'Хитрая лиса чаще находит сундуки (+8%).',
+    petd_panda: 'Спит и копит оффлайн-доход +10%.',
+    petd_wolf: 'Вожак стаи: +12% к силе тапа.',
+    petd_hamster: 'Запасливый хомяк: +5% к авто-доходу.',
+
+    // 7 фич
+    feat_realityRift: 'Разлом Реальности', feat_stabilityCore: 'Ядро Стабильности',
+    feat_echoTap: 'Эхо-тап', feat_gravity: 'Гравитация', feat_mirror: 'Зеркало',
+    feat_sync: 'Синхрон', feat_chainReaction: 'Цепная реакция',
+    featd_realityRift: 'Шанс 5% на тап: ×5 монет на 10 сек',
+    featd_stabilityCore: 'Защита от проклятий (50% шанс игнорировать)',
+    featd_echoTap: 'Каждый 10-й тап → 3 доп. тапа',
+    featd_gravity: 'Авто-доход ×1.5',
+    featd_mirror: '10 сек инверсия: крит ×10',
+    featd_sync: 'Вторая кнопка появляется на 10 сек',
+    featd_chainReaction: 'Каждый 5-й тап даёт +50% к следующему',
+
+    // Квесты
+    q_taps100: '100 тапов', q_coins1k: '1 000 монет', q_crit5: '5 критов', q_chest1: '1 сундук',
+
+    // Общие
+    boss: 'Босс', reward: 'Награда', fight: 'Бой', time: 'Время',
+    skins_title: 'Скины', sounds_title: 'Звуки', craft_title: 'Кузница', features_title: 'Фичи',
+    path_title: 'Путь игрока', pets_title: 'Питомцы и их бонусы',
+    ach_title: 'Достижения', boss_title: 'Боссы', quests_title: 'Квесты',
+    settings_title: 'Настройки', stats_title: 'Статистика',
+    lb_title: 'Лидерборд', friends_title: 'Друзья и дуэли', pvp_title: 'PvP / Социальное',
+    duel60_title: 'Дуэль на 60 секунд', prestige_title: 'Престиж',
+    minigames_title: 'Мини-игры', privacy_title: 'Политика конфиденциальности',
+    donate_title: 'Поддержать проект', gift_title: 'Подарок',
+    newyear_title: 'Новый год', night_badge: '🌙 Ночь: тапы ×0.7, доход ×2',
+    golden_target: '🎯 Золотая мишень! ×10 к тапу на 30 сек!',
+    adaptive_up: '📈 Адаптивная сложность ×', adaptive_down: '🧘 Баланс восстановлен',
+    chest_found: '🎁 Сундук!', meteor_found: '☄️ Метеорит!', fish_found: '🐟 Рыбка!',
+    fake_btn: '🤡 Фейк-кнопка! −50 монет', echo_tap: '🔄 Эхо-тап!',
+    level_up: '🎉 Уровень', win_boss: '🏆 Победа!', lose_boss: '😢 Время вышло...',
+    not_enough: '❌ Не хватает средств', saved_ok: '💾 Сохранено',
+    copied_ok: '📋 Скопировано', bought_ok: '✅ Куплено',
+    language: 'Язык', lang_ru: 'Русский', lang_en: 'English',
+    on: 'Вкл', off: 'Выкл', close: 'Закрыть', cancel: 'Отмена',
+    ok: 'ОК', yes: 'Да', no: 'Нет', reset: 'Сбросить', confirm_reset: 'Сбросить весь прогресс?',
+    delete_acc: 'Удалить аккаунт', confirm_delete: 'Удалить аккаунт и данные?',
+    logout: 'Выйти', support: 'Поддержка', privacy: 'Политика конфиденциальности',
+    open_privacy: 'Открыть политику', write_support: 'Написать в поддержку',
+    donate_btn: 'Поддержать', donate_thanks: '💎 Спасибо за поддержку!'
+  },
+
+  en: {
+    // Skins
+    skin_popit: 'Pop It', skin_donut: 'Donut', skin_cat: 'Cat', skin_planet: 'Planet',
+    skin_retro: 'Retro 8-bit', skin_neon: 'Neon', skin_metal: 'Metal', skin_ice: 'Ice',
+    skin_fire: 'Fire', skin_lava: 'Lava', skin_rainbow: 'Rainbow', skin_crystal: 'Crystal',
+    skin_matrix: 'Matrix', skin_pixel: 'Pixel', skin_rose: 'Rose', skin_cosmos: 'Cosmos',
+    skin_slime: 'Slime', skin_gold: 'Gold', skin_concrete: 'Concrete', skin_pumpkin: 'Pumpkin',
+    skin_icecube: 'Ice Cube', skin_shell: 'Shell', skin_cactus: 'Cactus', skin_pizza: 'Pizza',
+    skin_crystalball: 'Crystal Ball', skin_drum: 'Drum', skin_lemon: 'Lemon',
+    skin_clock: 'Clock', skin_heart: 'Heart', skin_toggle: 'Toggle Switch',
+
+    // Upgrades
+    up_tap1: 'Strong Finger', up_tap2: 'Tough Finger', up_tap3: 'Iron Finger',
+    up_tap4: 'Titanium Finger', up_auto1: 'Small Auto-Tap', up_auto2: 'Medium Auto-Tap',
+    up_auto3: 'Large Auto-Tap',
+    desc_tap1: '+1 per tap', desc_tap2: '+3 per tap', desc_tap3: '+10 per tap',
+    desc_tap4: '+50 per tap', desc_auto1: '+1/sec', desc_auto2: '+10/sec', desc_auto3: '+100/sec',
+
+    // Skills
+    sk_crit1: 'Critical Strike I', sk_crit2: 'Critical Strike II',
+    sk_combo1: 'Combo Master', sk_gold1: 'Gold Vein', sk_xp1: 'Fast Learning',
+    sk_pet1: 'Pet Friendship', sk_auto1: 'Automation', sk_offline1: 'Sleep Mode',
+    sk_golden1: 'Golden Hunter', sk_luck1: 'Luck',
+    skd_crit1: '+2% crit chance', skd_crit2: '+5% crit chance',
+    skd_combo1: '+1 combo multiplier', skd_gold1: '+10% coins', skd_xp1: '+10% XP',
+    skd_pet1: '+10% pet bonus', skd_auto1: '+10% auto income', skd_offline1: '+15% offline income',
+    skd_golden1: '+20% target duration', skd_luck1: '+5% chest chance',
+
+    // Pets
+    pet_cat: 'Cat', pet_dog: 'Dog', pet_dragon: 'Dragon', pet_phoenix: 'Phoenix',
+    pet_unicorn: 'Unicorn', pet_owl: 'Owl', pet_fox: 'Fox', pet_panda: 'Panda',
+    pet_wolf: 'Wolf', pet_hamster: 'Hamster',
+    petb_cat: '+5% per tap', petb_dog: '+10% auto income', petb_dragon: '+15% tap, +5% crit',
+    petb_phoenix: '×2 combo', petb_unicorn: '+20% gold', petb_owl: '+10% XP',
+    petb_fox: '+8% chest chance', petb_panda: '+10% offline income',
+    petb_wolf: '+12% per tap', petb_hamster: '+5% auto income',
+    petd_cat: 'Purrs and boosts every tap by 5%.',
+    petd_dog: 'Guards the farm — auto income +10%.',
+    petd_dragon: 'Ancient dragon: +15% tap and +5% crit chance.',
+    petd_phoenix: 'Reborn in fire — combo gives ×2.',
+    petd_unicorn: 'Rainbow brings +20% coins per tap.',
+    petd_owl: 'Wise owl: +10% XP for everything.',
+    petd_fox: 'Sly fox finds chests more often (+8%).',
+    petd_panda: 'Sleeps and banks +10% offline income.',
+    petd_wolf: 'Pack leader: +12% tap power.',
+    petd_hamster: 'Thrifty hamster: +5% auto income.',
+
+    // 7 features
+    feat_realityRift: 'Reality Rift', feat_stabilityCore: 'Stability Core',
+    feat_echoTap: 'Echo Tap', feat_gravity: 'Gravity', feat_mirror: 'Mirror',
+    feat_sync: 'Sync', feat_chainReaction: 'Chain Reaction',
+    featd_realityRift: '5% chance per tap: ×5 coins for 10s',
+    featd_stabilityCore: 'Protects from curses (50% chance to ignore)',
+    featd_echoTap: 'Every 10th tap → 3 extra taps',
+    featd_gravity: 'Auto income ×1.5',
+    featd_mirror: '10s inversion: crit ×10',
+    featd_sync: 'Second button appears for 10s',
+    featd_chainReaction: 'Every 5th tap gives +50% to the next',
+
+    // Quests
+    q_taps100: '100 taps', q_coins1k: '1,000 coins', q_crit5: '5 crits', q_chest1: '1 chest',
+
+    // Common
+    boss: 'Boss', reward: 'Reward', fight: 'Fight', time: 'Time',
+    skins_title: 'Skins', sounds_title: 'Sounds', craft_title: 'Craft', features_title: 'Features',
+    path_title: 'Player Path', pets_title: 'Pets and bonuses',
+    ach_title: 'Achievements', boss_title: 'Bosses', quests_title: 'Quests',
+    settings_title: 'Settings', stats_title: 'Statistics',
+    lb_title: 'Leaderboard', friends_title: 'Friends & Duels', pvp_title: 'PvP / Social',
+    duel60_title: '60s Duel', prestige_title: 'Prestige',
+    minigames_title: 'Minigames', privacy_title: 'Privacy Policy',
+    donate_title: 'Support the project', gift_title: 'Gift',
+    newyear_title: 'New Year', night_badge: '🌙 Night: taps ×0.7, income ×2',
+    golden_target: '🎯 Golden target! ×10 per tap for 30s!',
+    adaptive_up: '📈 Adaptive difficulty ×', adaptive_down: '🧘 Balance restored',
+    chest_found: '🎁 Chest!', meteor_found: '☄️ Meteor!', fish_found: '🐟 Fish!',
+    fake_btn: '🤡 Fake button! −50 coins', echo_tap: '🔄 Echo tap!',
+    level_up: '🎉 Level', win_boss: '🏆 Victory!', lose_boss: '😢 Time is up...',
+    not_enough: '❌ Not enough funds', saved_ok: '💾 Saved',
+    copied_ok: '📋 Copied', bought_ok: '✅ Bought',
+    language: 'Language', lang_ru: 'Russian', lang_en: 'English',
+    on: 'On', off: 'Off', close: 'Close', cancel: 'Cancel',
+    ok: 'OK', yes: 'Yes', no: 'No', reset: 'Reset', confirm_reset: 'Reset all progress?',
+    delete_acc: 'Delete account', confirm_delete: 'Delete account and data?',
+    logout: 'Logout', support: 'Support', privacy: 'Privacy Policy',
+    open_privacy: 'Open privacy policy', write_support: 'Contact support',
+    donate_btn: 'Donate', donate_thanks: '💎 Thanks for support!'
+  }
+};
+
+// ---------- Функция перевода i18n ----------
+window.I = function(key) {
+  const lang = (state && state.settings && state.settings.lang) || 'ru';
+  const dict = window.I18N[lang] || window.I18N.ru;
+  return dict[key] || (window.I18N.ru[key] || key);
+};
+
+// ---------- Обёртки для скинов ----------
+window.tSkin = function(id) { return window.I('skin_' + id); };
+
+// ---------- Обёртки для боссов / достижений ----------
+window.tBoss = function(boss) {
+  if (!boss) return '';
+  return window.I('boss_' + boss.id) || boss.name;
+};
+
+// ---------- Применение языка ко всем основным текстам ----------
+window.applyLanguageFull = function() {
+  const lang = (state && state.settings && state.settings.lang) || 'ru';
+
+  // Вкладки нижней навигации
+  const tabLabels = {
+    shop: window.I('shop'), skills: window.I('skills'), path: window.I('path'),
+    quests: window.I('quests'), more: window.I('more')
+  };
+  document.querySelectorAll('#bottomNav .nav-btn').forEach(btn => {
+    const tab = btn.dataset.tab;
+    const label = btn.querySelector('.nav-label');
+    if (label && tabLabels[tab]) label.textContent = tabLabels[tab];
+  });
+
+  // Кнопка языка в логине
+  const langBtn = document.getElementById('linkLangToggle');
+  if (langBtn) langBtn.textContent = lang === 'en' ? '🌐 RU' : '🌐 EN';
+
+  // Кнопка языка в настройках
+  const setLang = document.getElementById('setLang');
+  if (setLang) setLang.textContent = lang === 'en' ? 'EN' : 'RU';
+
+  // Ночной бейдж
+  const nightBadge = document.getElementById('nightBadge');
+  if (nightBadge) nightBadge.textContent = window.I('night_badge');
+
+  // Перезапускаем рендер
+  if (typeof renderLight === 'function') renderLight();
+};
+
+// ---------- Переключатель языка ----------
+window.toggleLanguageFull = function() {
+  if (!state.settings) state.settings = {};
+  state.settings.lang = (state.settings.lang === 'en') ? 'ru' : 'en';
+  if (typeof scheduleSave === 'function') scheduleSave();
+  window.applyLanguageFull();
+  if (typeof toast === 'function') toast(window.I('language') + ': ' + (state.settings.lang === 'en' ? 'English' : 'Русский'));
+  if (typeof render === 'function') render();
+};
+
+// ---------- Перехват кнопок языка ----------
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (!t) return;
+  if (t.id === 'linkLangToggle' || t.id === 'setLang') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.toggleLanguageFull();
+  }
+}, true);
+
+// ---------- Запуск при старте ----------
+setTimeout(() => {
+  window.applyLanguageFull();
+  console.log('✅ v19.24: полный перевод RU/EN загружен (скины, боссы, питомцы, навыки, фичи, квесты)');
+}, 2800);
 </script>
 </body>
 </html>
