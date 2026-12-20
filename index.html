@@ -1612,20 +1612,6 @@ function applySkin(skinId = null) {
   }
 }
 
-// ---------- ПРИМЕНЕНИЕ ТЕМЫ ----------
-function applyTheme(themeId = null) {
-  const id = themeId || state.selectedTheme || 'default';
-  const theme = getThemeById(id) || THEMES[0];
-  const atmo = document.getElementById('atmosphere');
-  if (atmo) {
-    const c = theme.colors || ['#7c3aed', '#4c1d95', '#0f0c29'];
-    atmo.style.background = `radial-gradient(circle at 50% 30%, ${c[0]} 0%, ${c[1]} 45%, ${c[2]} 100%)`;
-  }
-  // Меняем theme-color в meta для PWA
-  const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) metaTheme.setAttribute('content', theme.colors[1] || '#1e1b4b');
-}
-
 // ---------- ВИЗУАЛ В ЦЕЛОМ ----------
 function applyVisuals() {
   applyTheme();
