@@ -5052,7 +5052,12 @@ setTimeout(() => {
 // ============================================================
 
 function ensureArrays() {
-  if (!Array.isArray(state.skins)) state.skins = [];
+  // Полностью заменяем старые скины на новые (30)
+  const newIds = (window.SKINS_NEW || []).map(s => s.id);
+  state.skins = (Array.isArray(state.skins) ? state.skins : []).filter(id => newIds.includes(id));
+  if (state.skins.length === 0) state.skins = ['popit'];
+  if (!newIds.includes(state.selectedSkin)) state.selectedSkin = 'popit';
+
   if (!Array.isArray(state.achievements)) state.achievements = [];
   if (!Array.isArray(state.pets)) state.pets = [];
   if (!Array.isArray(state.themes)) state.themes = ['popit'];
@@ -5061,9 +5066,7 @@ function ensureArrays() {
   if (!state.calendar || typeof state.calendar !== 'object') state.calendar = {};
   if (!state.stats || typeof state.stats !== 'object') state.stats = {};
   if (!state.settings || typeof state.settings !== 'object') state.settings = {};
-  if (!Array.isArray(state.skins) || state.skins.length === 0) {
-    state.skins = ['popit'];
-  }
+}
   if (!state.selectedSkin) state.selectedSkin = 'popit';
   // Убедимся, что выбранный скин есть в списке
   if (!state.skins.includes(state.selectedSkin)) {
