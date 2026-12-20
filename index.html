@@ -7142,6 +7142,109 @@ setTimeout(() => {
   window.applyLoginLanguage();
   console.log('✅ v19.30: настройки и логин RU/EN (жёсткий перехват)');
 }, 3200);
+  // ============================================================
+// v19.31 — ПУЛЕНЕПРОБИВАЕМЫЙ ПЕРЕВОД (DOM-переводчик)
+// ============================================================
+
+const RU_EN_MAP = {
+  'Настройки': 'Settings', 'Музыка': 'Music', 'Звук': 'Sound',
+  'Вибрация': 'Vibration', 'Анимации': 'Animations', 'Эко-режим': 'Eco mode',
+  'День/ночь': 'Day/Night', 'Энергия': 'Energy', 'Язык': 'Language',
+  'Экспорт': 'Export', 'Импорт': 'Import', 'Политика': 'Privacy',
+  'Политика конфиденциальности': 'Privacy Policy',
+  'Открыть политику': 'Open privacy policy', 'Поддержка': 'Support',
+  'Написать в поддержку': 'Contact support', 'Поддержать проект': 'Support the project',
+  'Поддержать': 'Donate', 'Выйти': 'Logout', 'Удалить аккаунт': 'Delete account',
+  'Удалить': 'Delete', 'Сброс': 'Reset', 'Сбросить': 'Reset', 'Сбросить прогресс?': 'Reset progress?',
+  'Вкл': 'On', 'Выкл': 'Off', 'Да': 'Yes', 'Нет': 'No', 'Закрыть': 'Close',
+  'Отмена': 'Cancel', 'ОК': 'OK',
+  'Тапалка': 'Tap Game', 'Войди или играй как гость': 'Sign in or play as guest',
+  'Пароль': 'Password', 'Войти': 'Sign in', 'Регистрация': 'Sign up',
+  'Играть как гость': 'Play as guest', 'Забыли пароль?': 'Forgot password?',
+  'Магазин': 'Shop', 'Навыки': 'Skills', 'Путь': 'Path', 'Квесты': 'Quests',
+  'Ещё': 'More', 'Скины': 'Skins', 'Звуки': 'Sounds', 'Кузница': 'Craft',
+  'Фичи': 'Features', 'Путь игрока': 'Player Path', 'Питомцы': 'Pets',
+  'Достижения': 'Achievements', 'Боссы': 'Bosses', 'Статистика': 'Statistics',
+  'Настройки': 'Settings'
+};
+
+function translateTextNode(node, lang) {
+  if (!node || !node.nodeValue) return;
+  const txt = node.nodeValue.trim();
+  if (!txt) return;
+  if (lang === 'en') {
+    // Русский → английский
+    for (const ru in RU_EN_MAP) {
+      if (txt === ru) { node.nodeValue = node.nodeValue.replace(ru, RU_EN_MAP[ru]); return; }
+    }
+  } else {
+    // Английский → русский
+    for (const ru in RU_EN_MAP) {
+      const en = RU_EN_MAP[ru];
+      if (txt === en) { node.nodeValue = node.nodeValue.replace(en, ru); return; }
+    }
+  }
+}
+
+function translateTree(root, lang) {
+  if (!root) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+  let n;
+  const nodes = [];
+  while (n = walker.nextNode()) nodes.push(n);
+  nodes.forEach(node => translateTextNode(node, lang));
+
+  // Плейсхолдеры
+  root.querySelectorAll('input[placeholder]').forEach(inp => {
+    const ph = inp.placeholder;
+    if (lang === 'en') {
+      if (ph === 'Email') inp.placeholder = 'Email';
+      else if (ph === 'Пароль') inp.placeholder = 'Password';
+    } else {
+      if (ph === 'Password') inp.placeholder = 'Пароль';
+    }
+  });
+}
+
+// Перевод при смене языка + при появлении модалок
+function applyDomTranslation() {
+  const lang = (state && state.settings && state.settings.lang) || 'ru';
+  // Логин
+  const login = document.getElementById('loginScreen');
+  if (login && !login.classList.contains('hidden')) {
+    translateTree(login, lang);
+  }
+  // Модалки
+  document.querySelectorAll('.modal').forEach(m => translateTree(m, lang));
+}
+
+// Наблюдатель за появлением/изменением модалок и логина
+const domObserver = new MutationObserver(() => {
+  applyDomTranslation();
+});
+domObserver.observe(document.body, { childList: true, subtree: true });
+
+// Кнопка переключения языка — просто меняем state и запускаем перевод
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (!t) return;
+  if (t.id === 'linkLangToggle' || t.id === 'setLang') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    state.settings.lang = (state.settings.lang === 'en') ? 'ru' : 'en';
+    if (typeof scheduleSave === 'function') scheduleSave();
+    if (typeof window.applyLanguageFinal === 'function') window.applyLanguageFinal();
+    setTimeout(applyDomTranslation, 80);
+    setTimeout(applyDomTranslation, 300);
+  }
+}, true);
+
+// Применяем при старте и при возврате на вкладку
+setTimeout(applyDomTranslation, 1500);
+setTimeout(applyDomTranslation, 3000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(applyDomTranslation, 300); });
+
+console.log('✅ v19.31: DOM-переводчик (настройки + логин)');
 </script>
 </body>
 </html>
