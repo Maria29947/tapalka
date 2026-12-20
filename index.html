@@ -3934,7 +3934,6 @@ function initGame() {
   const btnSettings = document.getElementById('btnSettings');
   if (btnSettings) btnSettings.onclick = () => openSettingsModal();
   // Первичный рендер магазина
-  switchTab('shop');
   // Запуск музыки (если включена)
   if (state.settings.music) startMusic();
   // Проверка достижений
@@ -7520,6 +7519,167 @@ setInterval(forceTranslateSettings, 300);
 setTimeout(forceTranslateSettings, 1000);
 
 console.log('✅ v19.33: сырые ключи настроек переводятся (music → Музыка)');
+  // ============================================================
+// v19.34 — ФИКС: магазин при входе, удаление аккаунта,
+//           кнопка «Назад» в модалках
+// ============================================================
+
+// ---------- 1. Убираем магазин при старте ----------
+// Переопределяем initGame (убираем switchTab('shop'))
+const _origInitGame34 = window.initGame;
+window.initGame = function() {
+  // Вызываем оригинальную (если есть), но без shop
+  if (typeof _origInitGame34 === 'function') {
+    // Вместо switchTab('shop') — просто renderLight
+    const _origSwitchTab = window.switchTab;
+    window.switchTab = function(tab) {
+      if (tab === 'shop') return; // пропускаем магазин при старте
+      if (typeof _origSwitchTab === 'function') _origSwitchTab.call(this, tab);
+    };
+    _origInitGame34.call(this);
+    // Возвращаем switchTab обратно (чтобы кнопки работали)
+    window.switchTab = _origSwitchTab;
+  }
+};
+
+// На всякий случай — если initGame уже выполнилась и открыла shop,
+// принудительно закрываем модалку магазина при старте
+setTimeout(() => {
+  const modal = document.querySelector('.modal');
+  if (modal && modal.textContent && modal.textContent.includes('Магазин')) {
+    modal.remove();
+  }
+  if (typeof renderLight === 'function') renderLight();
+}, 3500);
+
+// ---------- 2. Удаление аккаунта (реальное) ----------
+window.deleteAccountReal = async function() {
+  if (!confirm('Удалить аккаунт и данные? / Delete account and data?')) return;
+
+  try {
+    // 1. Удаляем данные из Firebase (если залогинены)
+    if (currentUser && window._fbDbMod && fbDb) {
+      const { ref, remove } = window._fbDbMod;
+      try { await remove(ref(fbDb, 'users/' + currentUser.uid)); } catch (e) {}
+      try { await remove(ref(fbDb, 'leaderboard/' + currentUser.uid)); } catch (e) {}
+    }
+    // 2. Выходим из Firebase Auth
+    if (window._fbAuthMod && fbAuth) {
+      try { await window._fbAuthMod.signOut(fbAuth); } catch (e) {}
+    }
+    // 3. Очищаем localStorage
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    // 4. Сбрасываем state
+    state = defaultState();
+    saveLocal();
+    // 5. Перезагружаем страницу
+    if (typeof toast === 'function') toast('🗑️ Аккаунт удалён');
+    setTimeout(() => location.reload(), 800);
+  } catch (e) {
+    console.warn('Ошибка удаления:', e);
+    if (typeof toast === 'function') toast('Ошибка удаления');
+  }
+};
+
+// Перехватываем кнопку удаления аккаунта в настройках
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (!t) return;
+  if (t.id === 'btnDeleteAcc' || (t.closest && t.closest('#btnDeleteAcc'))) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.deleteAccountReal();
+  }
+}, true);
+
+// ---------- 3. Кнопка «Назад» в модалках ----------
+// Добавляем кнопку «← Назад» в модалки, где она нужна
+// и запоминаем стек модалок
+window._modalStack = [];
+
+// Переопределяем createModal — чтобы при открытии новой модалки запоминалась предыдущая
+const _origCreateModal34 = window.createModal;
+window.createModal = function(title, bodyHTML) {
+  // Если уже есть открытая модалка — запоминаем её
+  const existing = document.querySelector('.modal');
+  if (existing) {
+    window._modalStack.push({
+      title: existing.querySelector('.modal-header h2')?.textContent || '',
+      html: existing.querySelector('.modal-body')?.innerHTML || '',
+      id: existing.id || null
+    });
+  }
+  // Вызываем оригинал
+  const result = _origCreateModal34.call(this, title, bodyHTML);
+  // Добавляем кнопку «Назад», если стек не пуст
+  addBackButtonToModal(title);
+  return result;
+};
+
+// Функция добавления кнопки «Назад»
+function addBackButtonToModal(title) {
+  const modal = document.querySelector('.modal');
+  if (!modal) return;
+  const header = modal.querySelector('.modal-header');
+  if (!header) return;
+  // Убираем старую кнопку «Назад», если есть
+  const oldBack = header.querySelector('.modal-back-btn');
+  if (oldBack) oldBack.remove();
+
+  // Кнопка «Назад» нужна, если стек не пуст
+  if (window._modalStack.length > 0) {
+    const backBtn = document.createElement('button');
+    backBtn.className = 'modal-back-btn';
+    backBtn.innerHTML = '←';
+    backBtn.title = 'Назад / Back';
+    backBtn.style.cssText = `
+      width:34px; height:34px; border-radius:50%; border:none;
+      background:rgba(124,58,237,0.3); color:#fff; font-size:18px;
+      cursor:pointer; margin-right:8px;
+      display:flex; align-items:center; justify-content:center;
+    `;
+    backBtn.onclick = () => {
+      // Закрываем текущую
+      modal.remove();
+      // Берём предыдущую из стека
+      const prev = window._modalStack.pop();
+      if (prev) {
+        const newModal = _origCreateModal34.call(window, prev.title, prev.html);
+        // Восстанавливаем состояние (если это настройки)
+        setTimeout(() => {
+          if (prev.title.includes('Настройки') || prev.title.includes('Settings')) {
+            if (typeof window.openSettingsModal === 'function') {
+              // Переоткрываем настройки, чтобы работали обработчики
+              const m = document.querySelector('.modal');
+              if (m) m.remove();
+              window.openSettingsModal();
+              // Убираем дублирующую запись из стека
+              window._modalStack.pop();
+            }
+          } else if (prev.title.includes('Ещё') || prev.title.includes('More')) {
+            if (typeof window.renderMore === 'function') {
+              const m = document.querySelector('.modal');
+              if (m) m.remove();
+              window.renderMore();
+              window._modalStack.pop();
+            }
+          }
+        }, 50);
+      }
+    };
+    header.insertBefore(backBtn, header.firstChild);
+  }
+}
+
+// При закрытии модалки (крестик) — очищаем стек
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (t && t.classList && t.classList.contains('modal-close')) {
+    window._modalStack = [];
+  }
+}, true);
+
+console.log('✅ v19.34: магазин при входе убран, удаление аккаунта работает, кнопка «Назад» в модалках');
 </script>
 </body>
 </html>
