@@ -5047,6 +5047,57 @@ setTimeout(() => {
   }
   console.log('✅ v19.16: applySkinRedesign использует новый SKIN_DATA (30 скинов)');
 }, 2000);
+  // ============================================================
+// v19.17 — ФИКС: state.skins / achievements / pets / themes — массивы
+// ============================================================
+
+function ensureArrays() {
+  if (!Array.isArray(state.skins)) state.skins = [];
+  if (!Array.isArray(state.achievements)) state.achievements = [];
+  if (!Array.isArray(state.pets)) state.pets = [];
+  if (!Array.isArray(state.themes)) state.themes = ['popit'];
+  if (!Array.isArray(state.sounds)) state.sounds = ['default'];
+  if (!state.features || typeof state.features !== 'object') state.features = {};
+  if (!state.calendar || typeof state.calendar !== 'object') state.calendar = {};
+  if (!state.stats || typeof state.stats !== 'object') state.stats = {};
+  if (!state.settings || typeof state.settings !== 'object') state.settings = {};
+  if (!Array.isArray(state.skins) || state.skins.length === 0) {
+    state.skins = ['popit'];
+  }
+  if (!state.selectedSkin) state.selectedSkin = 'popit';
+  // Убедимся, что выбранный скин есть в списке
+  if (!state.skins.includes(state.selectedSkin)) {
+    state.skins.push(state.selectedSkin);
+  }
+}
+
+// Применяем сразу
+ensureArrays();
+if (typeof saveLocal === 'function') saveLocal();
+
+// И ещё раз через 1 сек (на случай, если loadFromFirebase перезапишет)
+setTimeout(() => {
+  ensureArrays();
+  if (typeof renderLight === 'function') renderLight();
+  // Перерисовываем список скинов, если открыт
+  if (typeof window.renderPath === 'function') {
+    const pathContent = document.getElementById('pathContent');
+    if (pathContent && typeof window.renderSkinsListNew === 'function') {
+      window.renderSkinsListNew(pathContent);
+    }
+  }
+  console.log('✅ v19.17: массивы state исправлены (skins, achievements, pets, themes)');
+}, 1500);
+
+// Повторно при возврате на вкладку
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    setTimeout(() => {
+      ensureArrays();
+      if (typeof renderLight === 'function') renderLight();
+    }, 500);
+  }
+});
 </script>
 </body>
 </html>
