@@ -5066,7 +5066,6 @@ function ensureArrays() {
   if (!state.calendar || typeof state.calendar !== 'object') state.calendar = {};
   if (!state.stats || typeof state.stats !== 'object') state.stats = {};
   if (!state.settings || typeof state.settings !== 'object') state.settings = {};
-}
   if (!state.selectedSkin) state.selectedSkin = 'popit';
   // Убедимся, что выбранный скин есть в списке
   if (!state.skins.includes(state.selectedSkin)) {
