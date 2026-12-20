@@ -7925,6 +7925,271 @@ document.addEventListener('click', (e) => {
 }, true);
 
 console.log('✅ v19.36: полное удаление аккаунта + кнопка «Назад» в модалках');
+  // ============================================================
+// v19.37 — ПОЛНОЕ УДАЛЕНИЕ (с deleteUser) + ЖЁСТКИЙ ПЕРЕВОД НАСТРОЕК
+// ============================================================
+
+// ---------- 1. ГАРАНТИРОВАННЫЕ КЛЮЧИ В I18N ----------
+if (!window.I18N) window.I18N = { ru: {}, en: {} };
+if (!window.I18N.ru) window.I18N.ru = {};
+if (!window.I18N.en) window.I18N.en = {};
+
+Object.assign(window.I18N.ru, {
+  settings_title: 'Настройки',
+  open_privacy: 'Открыть политику',
+  write_support: 'Написать в поддержку',
+  donate_title: 'Поддержать проект',
+  donate_btn: 'Поддержать',
+  delete_acc: 'Удалить аккаунт',
+  logout: 'Выйти',
+  reset: 'Сброс',
+  music: 'Музыка',
+  sound: 'Звук',
+  vibration: 'Вибрация',
+  animations: 'Анимации',
+  eco: 'Эко-режим',
+  dayNight: 'День/ночь',
+  energy: 'Энергия',
+  language: 'Язык',
+  export: 'Экспорт',
+  import: 'Импорт',
+  privacy: 'Политика конфиденциальности',
+  support: 'Поддержка',
+  on: 'Вкл',
+  off: 'Выкл',
+  privacy_title: 'Политика конфиденциальности',
+  more_title: 'Ещё',
+  back: 'Назад'
+});
+
+Object.assign(window.I18N.en, {
+  settings_title: 'Settings',
+  open_privacy: 'Open privacy policy',
+  write_support: 'Contact support',
+  donate_title: 'Support the project',
+  donate_btn: 'Donate',
+  delete_acc: 'Delete account',
+  logout: 'Logout',
+  reset: 'Reset',
+  music: 'Music',
+  sound: 'Sound',
+  vibration: 'Vibration',
+  animations: 'Animations',
+  eco: 'Eco mode',
+  dayNight: 'Day/Night',
+  energy: 'Energy',
+  language: 'Language',
+  export: 'Export',
+  import: 'Import',
+  privacy: 'Privacy Policy',
+  support: 'Support',
+  on: 'On',
+  off: 'Off',
+  privacy_title: 'Privacy Policy',
+  more_title: 'More',
+  back: 'Back'
+});
+
+// ---------- 2. ФУНКЦИЯ ПЕРЕВОДА (гарантированная) ----------
+window.I = function(key) {
+  const lang = (state && state.settings && state.settings.lang) || 'ru';
+  const dict = window.I18N[lang] || window.I18N.ru;
+  return dict[key] || (window.I18N.ru[key] || key);
+};
+
+// ---------- 3. ПОЛНОЕ УДАЛЕНИЕ АККАУНТА (с deleteUser) ----------
+window.deleteAccountFull = async function() {
+  if (!confirm(window.I('delete_acc') + '? / Delete account?')) return;
+
+  const isEN = (state.settings && state.settings.lang === 'en');
+  const pwdPrompt = isEN ? 'Enter your password to confirm deletion:' : 'Введи пароль для подтверждения удаления:';
+  const pwd = prompt(pwdPrompt);
+  if (pwd === null) return; // отмена
+
+  try {
+    // 1. Переаутентификация (нужна для deleteUser)
+    if (currentUser && currentUser.email && window._fbAuthMod) {
+      const cred = window._fbAuthMod.EmailAuthProvider.credential(currentUser.email, pwd);
+      await window._fbAuthMod.reauthenticateWithCredential(currentUser, cred);
+    }
+
+    // 2. Удаляем данные из Realtime DB
+    if (currentUser && window._fbDbMod && fbDb) {
+      const { ref, remove } = window._fbDbMod;
+      try { await remove(ref(fbDb, 'users/' + currentUser.uid)); } catch (e) {}
+      try { await remove(ref(fbDb, 'leaderboard/' + currentUser.uid)); } catch (e) {}
+    }
+
+    // 3. Удаляем сам аккаунт из Auth (email/пароль)
+    if (currentUser && window._fbAuthMod) {
+      await window._fbAuthMod.deleteUser(currentUser);
+      console.log('✅ Аккаунт удалён из Firebase Auth');
+    }
+
+    // 4. Очищаем localStorage
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+
+    // 5. Сбрасываем state
+    state = defaultState();
+    saveLocal();
+
+    // 6. Перезагружаем
+    if (typeof toast === 'function') toast(isEN ? '🗑️ Account deleted' : '🗑️ Аккаунт удалён');
+    setTimeout(() => location.reload(), 800);
+  } catch (e) {
+    console.warn('Ошибка удаления:', e);
+    const isEN = (state.settings && state.settings.lang === 'en');
+    if (e.code === 'auth/wrong-password') {
+      if (typeof toast === 'function') toast(isEN ? '❌ Wrong password' : '❌ Неверный пароль');
+    } else if (e.code === 'auth/requires-recent-login') {
+      if (typeof toast === 'function') toast(isEN ? '⚠️ Re-login required' : '⚠️ Войди заново и повтори');
+    } else {
+      if (typeof toast === 'function') toast(isEN ? '❌ Delete error' : '❌ Ошибка удаления');
+    }
+  }
+};
+
+// Перехват кнопки удаления
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (!t) return;
+  if (t.id === 'btnDeleteAcc' || (t.closest && t.closest('#btnDeleteAcc'))) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.deleteAccountFull();
+  }
+}, true);
+
+// ---------- 4. ЖЁСТКИЙ ПЕРЕВОД НАСТРОЕК (перерисовка с новыми ключами) ----------
+window.openSettingsModal = function() {
+  const s = state.settings;
+  const I = window.I;
+  const onoff = (v) => v ? I('on') : I('off');
+
+  if (typeof createModal !== 'function') return;
+  document.querySelectorAll('.modal').forEach(m => m.remove());
+
+  createModal(I('settings_title'), `
+    <div class="modal-body">
+      <div class="list-item"><div class="item-info"><div class="item-title">🎵 ${I('music')}</div></div><button class="item-btn" id="setMusic">${onoff(s.music)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🔊 ${I('sound')}</div></div><button class="item-btn" id="setSound">${onoff(s.sound)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">📳 ${I('vibration')}</div></div><button class="item-btn" id="setVibro">${onoff(s.vibration)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🎞️ ${I('animations')}</div></div><button class="item-btn" id="setAnim">${onoff(s.animations)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🌿 ${I('eco')}</div></div><button class="item-btn" id="setEco">${onoff(s.eco)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🌙 ${I('dayNight')}</div></div><button class="item-btn" id="setNight">${onoff(s.dayNight !== false)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">⚡ ${I('energy')}</div></div><button class="item-btn" id="setEnergy">${onoff(s.energy)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🌐 ${I('language')}</div></div><button class="item-btn" id="setLang">${s.lang === 'en' ? 'EN' : 'RU'}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">📤 ${I('export')}</div></div><button class="item-btn" id="btnExport">💾</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">📥 ${I('import')}</div></div><button class="item-btn" id="btnImport">📂</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">📜 ${I('privacy')}</div></div><button class="item-btn" id="btnPrivacy">${I('open_privacy')}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">📧 ${I('support')}</div></div><button class="item-btn" id="btnSupport">${I('write_support')}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">💎 ${I('donate_title')}</div></div><button class="item-btn" id="btnDonate">💎</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🚪 ${I('logout')}</div></div><button class="item-btn" id="btnLogout">${I('logout')}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🗑️ ${I('delete_acc')}</div></div><button class="item-btn" id="btnDeleteAcc" style="background:#dc2626;">${I('delete_acc')}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🔄 ${I('reset')}</div></div><button class="item-btn" id="btnReset" style="background:#dc2626;">${I('reset')}</button></div>
+    </div>
+  `);
+
+  // Привязки тумблеров
+  const bind = (k, id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.onclick = () => {
+      state.settings[k] = !state.settings[k];
+      el.textContent = onoff(state.settings[k]);
+      if (k === 'music') { state.settings.music ? (typeof startMusic === 'function' && startMusic()) : (typeof stopMusic === 'function' && stopMusic()); }
+      if (typeof applyVisuals === 'function') applyVisuals();
+      if (typeof scheduleSave === 'function') scheduleSave();
+    };
+  };
+  bind('music', 'setMusic');
+  bind('sound', 'setSound');
+  bind('vibration', 'setVibro');
+  bind('animations', 'setAnim');
+  bind('eco', 'setEco');
+  bind('energy', 'setEnergy');
+
+  const night = document.getElementById('setNight');
+  if (night) night.onclick = () => {
+    state.settings.dayNight = (state.settings.dayNight === false) ? true : false;
+    night.textContent = onoff(state.settings.dayNight !== false);
+    if (typeof updateNightBadge === 'function') updateNightBadge();
+    if (typeof applyVisuals === 'function') applyVisuals();
+    if (typeof scheduleSave === 'function') scheduleSave();
+  };
+
+  const lang = document.getElementById('setLang');
+  if (lang) lang.onclick = () => {
+    state.settings.lang = (state.settings.lang === 'en') ? 'ru' : 'en';
+    if (typeof scheduleSave === 'function') scheduleSave();
+    if (typeof window.applyLanguageFinal === 'function') window.applyLanguageFinal();
+    if (typeof window.applyLoginLanguage === 'function') window.applyLoginLanguage();
+    setTimeout(() => window.openSettingsModal(), 60);
+  };
+
+  const exp = document.getElementById('btnExport');
+  if (exp) exp.onclick = () => {
+    const blob = new Blob([JSON.stringify(state)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'tapalka_save.json'; a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const imp = document.getElementById('btnImport');
+  if (imp) imp.onclick = () => {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json';
+    inp.onchange = (ev) => {
+      const f = ev.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          state = mergeDeep(defaultState(), JSON.parse(r.result));
+          saveLocal();
+          if (typeof renderLight === 'function') renderLight();
+          if (typeof closeAllModals === 'function') closeAllModals();
+        } catch (e) {}
+      };
+      r.readAsText(f);
+    };
+    inp.click();
+  };
+
+  const priv = document.getElementById('btnPrivacy');
+  if (priv) priv.onclick = () => { if (typeof window.openPrivacyModal === 'function') window.openPrivacyModal(); };
+
+  const sup = document.getElementById('btnSupport');
+  if (sup) sup.onclick = () => {
+    window.location.href = `mailto:${window.SUPPORT_EMAIL || 'tapalka.support@gmail.com'}?subject=Tapalka`;
+  };
+
+  const don = document.getElementById('btnDonate');
+  if (don) don.onclick = () => { if (typeof closeAllModals === 'function') closeAllModals(); setTimeout(() => window.openDonateModal && window.openDonateModal(), 100); };
+
+  const lo = document.getElementById('btnLogout');
+  if (lo) lo.onclick = () => { if (typeof logoutUser === 'function') logoutUser(); };
+
+  const res = document.getElementById('btnReset');
+  if (res) res.onclick = () => {
+    if (!confirm(I('confirm_reset') || 'Сбросить прогресс?')) return;
+    localStorage.removeItem(SAVE_KEY);
+    state = defaultState();
+    saveLocal();
+    location.reload();
+  };
+};
+
+// Перехват кнопки настроек
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (!t) return;
+  if (t.id === 'btnSettings' || (t.closest && t.closest('#btnSettings'))) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.openSettingsModal();
+  }
+}, true);
+
+console.log('✅ v19.37: полное удаление аккаунта (с deleteUser) + перевод настроек (все ключи)');
 </script>
 </body>
 </html>
