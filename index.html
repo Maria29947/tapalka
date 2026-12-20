@@ -6520,6 +6520,330 @@ setTimeout(() => {
   window.applyLanguageFinal();
   console.log('✅ v19.25: полный перевод RU/EN (скины, магазин, навыки, питомцы, фичи, вкладки)');
 }, 3000);
+  // ============================================================
+// v19.26 — ПЕРЕВОД НАСТРОЕК (⚙️)
+// ============================================================
+
+window.openSettingsModal = function() {
+  const s = state.settings;
+  const I = window.I;
+  const btnLabel = (v) => v ? I('on') : I('off');
+
+  createModal(I('settings_title'), `
+    <div class="modal-body">
+      <div class="list-item"><div class="item-info"><div class="item-title">🎵 ${I('music')}</div></div><button class="item-btn" id="setMusic">${btnLabel(s.music)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🔊 ${I('sound')}</div></div><button class="item-btn" id="setSound">${btnLabel(s.sound)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">📳 ${I('vibration')}</div></div><button class="item-btn" id="setVibro">${btnLabel(s.vibration)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🎞️ ${I('animations')}</div></div><button class="item-btn" id="setAnim">${btnLabel(s.animations)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🌿 ${I('eco')}</div></div><button class="item-btn" id="setEco">${btnLabel(s.eco)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🌙 ${I('dayNight')}</div></div><button class="item-btn" id="setNight">${btnLabel(s.dayNight !== false)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">⚡ ${I('energy')}</div></div><button class="item-btn" id="setEnergy">${btnLabel(s.energy)}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🌐 ${I('language')}</div></div><button class="item-btn" id="setLang">${s.lang === 'en' ? 'EN' : 'RU'}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">📤 ${I('export')}</div></div><button class="item-btn" id="btnExport">💾</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">📥 ${I('import')}</div></div><button class="item-btn" id="btnImport">📂</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">📜 ${I('privacy')}</div></div><button class="item-btn" id="btnPrivacy">${I('open_privacy')}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">📧 ${I('support')}</div></div><button class="item-btn" id="btnSupport">${I('write_support')}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">💎 ${I('donate_title')}</div><div class="item-desc">${I('donate_btn')}</div></div><button class="item-btn" id="btnDonate">💎</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🚪 ${I('logout')}</div></div><button class="item-btn" id="btnLogout">${I('logout')}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🗑️ ${I('delete_acc')}</div></div><button class="item-btn" id="btnDeleteAcc" style="background:#dc2626;">${I('delete_acc')}</button></div>
+      <div class="list-item"><div class="item-info"><div class="item-title">🔄 ${I('reset')}</div></div><button class="item-btn" id="btnReset" style="background:#dc2626;">${I('reset')}</button></div>
+    </div>
+  `);
+
+  // Привязка тумблеров
+  const bindToggle = (key, id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.onclick = () => {
+      state.settings[key] = !state.settings[key];
+      el.textContent = btnLabel(state.settings[key]);
+      if (key === 'music') { state.settings.music ? startMusic() : stopMusic(); }
+      if (typeof applyVisuals === 'function') applyVisuals();
+      if (typeof scheduleSave === 'function') scheduleSave();
+    };
+  };
+  bindToggle('music', 'setMusic');
+  bindToggle('sound', 'setSound');
+  bindToggle('vibration', 'setVibro');
+  bindToggle('animations', 'setAnim');
+  bindToggle('eco', 'setEco');
+  bindToggle('energy', 'setEnergy');
+
+  // День/ночь — отдельно (dayNight !== false)
+  const nightBtn = document.getElementById('setNight');
+  if (nightBtn) nightBtn.onclick = () => {
+    state.settings.dayNight = (state.settings.dayNight === false) ? true : false;
+    nightBtn.textContent = btnLabel(state.settings.dayNight !== false);
+    if (typeof updateNightBadge === 'function') updateNightBadge();
+    if (typeof applyVisuals === 'function') applyVisuals();
+    if (typeof scheduleSave === 'function') scheduleSave();
+  };
+
+  // Язык
+  const langBtn = document.getElementById('setLang');
+  if (langBtn) langBtn.onclick = () => {
+    if (typeof window.toggleLanguageFinal === 'function') window.toggleLanguageFinal();
+  };
+
+  // Экспорт
+  const exportBtn = document.getElementById('btnExport');
+  if (exportBtn) exportBtn.onclick = () => {
+    const data = JSON.stringify(state);
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'tapalka_save.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    if (typeof toast === 'function') toast(window.I('saved_ok'));
+  };
+
+  // Импорт
+  const importBtn = document.getElementById('btnImport');
+  if (importBtn) importBtn.onclick = () => {
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = '.json';
+    input.onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const def = defaultState();
+          state = mergeDeep(def, parsed);
+          saveLocal();
+          if (typeof toast === 'function') toast(window.I('loaded'));
+          if (typeof renderLight === 'function') renderLight();
+          if (typeof closeAllModals === 'function') closeAllModals();
+        } catch (err) {
+          if (typeof toast === 'function') toast(window.I('error'));
+        }
+      };
+      reader.readAsText(file);
+    };
+    input.click();
+  };
+
+  // Политика
+  const privacyBtn = document.getElementById('btnPrivacy');
+  if (privacyBtn) privacyBtn.onclick = () => {
+    if (typeof window.openPrivacyModal === 'function') window.openPrivacyModal();
+  };
+
+  // Поддержка
+  const supportBtn = document.getElementById('btnSupport');
+  if (supportBtn) supportBtn.onclick = () => {
+    window.location.href = `mailto:${window.SUPPORT_EMAIL}?subject=${encodeURIComponent('Tapalka — Support')}`;
+  };
+
+  // Донат
+  const donateBtn = document.getElementById('btnDonate');
+  if (donateBtn) donateBtn.onclick = () => {
+    if (typeof closeAllModals === 'function') closeAllModals();
+    setTimeout(() => { if (typeof window.openDonateModal === 'function') window.openDonateModal(); }, 100);
+  };
+
+  // Выход
+  const logoutBtn = document.getElementById('btnLogout');
+  if (logoutBtn) logoutBtn.onclick = () => { if (typeof logoutUser === 'function') logoutUser(); };
+
+  // Удалить аккаунт
+  const delAccBtn = document.getElementById('btnDeleteAcc');
+  if (delAccBtn) delAccBtn.onclick = async () => {
+    if (!confirm(window.I('confirm_delete'))) return;
+    try {
+      if (currentUser && window._fbDbMod) {
+        const { ref, remove } = window._fbDbMod;
+        await remove(ref(fbDb, 'users/' + currentUser.uid));
+        await remove(ref(fbDb, 'leaderboard/' + currentUser.uid));
+      }
+      localStorage.removeItem(SAVE_KEY);
+      if (typeof toast === 'function') toast(window.I('delete_acc'));
+      setTimeout(() => location.reload(), 1000);
+    } catch (e) {
+      if (typeof toast === 'function') toast(window.I('error'));
+    }
+  };
+
+  // Сброс
+  const resetBtn = document.getElementById('btnReset');
+  if (resetBtn) resetBtn.onclick = () => {
+    if (!confirm(window.I('confirm_reset'))) return;
+    localStorage.removeItem(SAVE_KEY);
+    state = defaultState();
+    saveLocal();
+    if (typeof toast === 'function') toast(window.I('reset'));
+    location.reload();
+  };
+};
+
+console.log('✅ v19.26: Настройки переведены (RU/EN)');
+  // ============================================================
+// v19.27 — ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ RU/EN (13 пунктов, 152-ФЗ)
+// ============================================================
+
+window.PRIVACY_RU = `
+<h3>1. Общие положения</h3>
+<p>Настоящая Политика конфиденциальности определяет порядок обработки и защиты персональных данных пользователей игры «Тапалка». Разработана в соответствии с Федеральным законом от 27.07.2006 № 152-ФЗ «О персональных данных» и требованиями Роскомнадзора РФ.</p>
+
+<h3>2. Оператор персональных данных</h3>
+<p>Оператор: разработчик игры «Тапалка» (Мария, Tapalka Project).<br>Контакт: <b>tapalka.support@gmail.com</b></p>
+
+<h3>3. Какие данные мы собираем</h3>
+<ul>
+<li><b>Email и пароль</b> — при регистрации (Firebase Authentication, пароль зашифрован).</li>
+<li><b>Игровой прогресс</b> — монеты, тапы, уровень, скины, темы, достижения, питомцы, настройки (localStorage + Firebase).</li>
+<li><b>Имя игрока и UID</b> — для лидерборда, дуэлей, кланов.</li>
+<li><b>Коды дуэлей/кланов</b> — для совместной игры.</li>
+</ul>
+<p>Мы <b>не собираем</b>: геолокацию, контакты, фото, микрофон, камеру, IMEI, рекламные идентификаторы.</p>
+
+<h3>4. Цели обработки</h3>
+<ul>
+<li>Сохранение и синхронизация прогресса.</li>
+<li>Таблица лидеров, дуэли, кланы.</li>
+<li>Восстановление доступа.</li>
+<li>Улучшение игры.</li>
+</ul>
+
+<h3>5. Правовые основания</h3>
+<p>Обработка осуществляется на основании согласия пользователя (ст. 6 152-ФЗ), которое даётся при регистрации или начале использования Игры.</p>
+
+<h3>6. Где хранятся данные</h3>
+<ul>
+<li><b>Локально</b> — localStorage, ключ <code>tapgame_v19</code>.</li>
+<li><b>В облаке</b> — Firebase Realtime Database (проект <code>tapalka-ultra</code>, Google LLC). Передача по HTTPS.</li>
+</ul>
+
+<h3>7. Firebase и сторонние сервисы</h3>
+<p>Firebase Authentication, Firebase Realtime Database. В будущих версиях (Google Play) возможны Google Play Billing и AdMob — с собственными политиками Google.</p>
+
+<h3>8. Права субъекта ПДн (152-ФЗ)</h3>
+<ul>
+<li>Получить информацию об обработке своих данных.</li>
+<li>Требовать уточнения, блокирования или уничтожения данных.</li>
+<li>Отозвать согласие.</li>
+<li>Обжаловать действия оператора в Роскомнадзоре или в суде.</li>
+</ul>
+<p>Для реализации прав напишите на <b>tapalka.support@gmail.com</b>. Срок ответа — до 10 рабочих дней.</p>
+
+<h3>9. Удаление аккаунта и данных</h3>
+<p>Через «Настройки» → «Удалить аккаунт» или по запросу на почту. Данные удаляются в течение 30 дней. Неактивные аккаунты (30+ дней) могут удаляться автоматически.</p>
+
+<h3>10. Дети</h3>
+<p>Игра не направлена на детей младше 13 лет. Мы не собираем сознательно данные детей. Если вы родитель и считаете, что ребёнок предоставил данные — свяжитесь с нами. Дети могут играть без регистрации (режим «Гость»).</p>
+
+<h3>11. Безопасность</h3>
+<p>HTTPS, правила Firebase, ограничение по UID. Ни один метод передачи в Интернете не является на 100% безопасным.</p>
+
+<h3>12. Изменения Политики</h3>
+<p>Актуальная версия всегда в Игре: «Настройки» → «Политика конфиденциальности».</p>
+
+<h3>13. Контакты и обращения в Роскомнадзор</h3>
+<p>По вопросам обработки ПДн: <b>tapalka.support@gmail.com</b><br>Вы также вправе обратиться в Роскомнадзор РФ (rkn.gov.ru).</p>
+<p style="opacity:.7;font-size:12px;margin-top:16px;">© 2026 Тапалка. Все права защищены.</p>
+`;
+
+window.PRIVACY_EN = `
+<h3>1. General</h3>
+<p>This Privacy Policy defines the processing and protection of personal data of "Tap Game" users. It complies with Federal Law No. 152-FZ "On Personal Data" (Russia) and Roskomnadzor requirements.</p>
+
+<h3>2. Data controller</h3>
+<p>Controller: developer of "Tap Game" (Maria, Tapalka Project).<br>Contact: <b>tapalka.support@gmail.com</b></p>
+
+<h3>3. Data we collect</h3>
+<ul>
+<li><b>Email and password</b> — on registration (Firebase Authentication, encrypted).</li>
+<li><b>Game progress</b> — coins, taps, level, skins, themes, achievements, pets, settings (localStorage + Firebase).</li>
+<li><b>Player name and UID</b> — for leaderboard, duels, clans.</li>
+<li><b>Duel/clan codes</b> — for multiplayer.</li>
+</ul>
+<p>We <b>do not collect</b>: location, contacts, photos, microphone, camera, IMEI, advertising IDs.</p>
+
+<h3>4. Purposes</h3>
+<ul>
+<li>Saving and syncing progress.</li>
+<li>Leaderboard, duels, clans.</li>
+<li>Account recovery.</li>
+<li>Improving the game.</li>
+</ul>
+
+<h3>5. Legal basis</h3>
+<p>Processing is based on user consent (Art. 6 of 152-FZ), given on registration or first use.</p>
+
+<h3>6. Storage</h3>
+<ul>
+<li><b>Locally</b> — localStorage key <code>tapgame_v19</code>.</li>
+<li><b>In the cloud</b> — Firebase Realtime Database (project <code>tapalka-ultra</code>, Google LLC), via HTTPS.</li>
+</ul>
+
+<h3>7. Firebase and third parties</h3>
+<p>Firebase Authentication, Firebase Realtime Database. Future Google Play versions may add Google Play Billing and AdMob — with their own Google policies.</p>
+
+<h3>8. Data subject rights</h3>
+<ul>
+<li>Access your data.</li>
+<li>Correct, block or delete your data.</li>
+<li>Withdraw consent.</li>
+<li>Complain to Roskomnadzor or in court.</li>
+</ul>
+<p>Write to <b>tapalka.support@gmail.com</b>. Response within 10 business days.</p>
+
+<h3>9. Account deletion</h3>
+<p>Via "Settings" → "Delete account" or by email. Data is deleted within 30 days. Inactive accounts (30+ days) may be deleted automatically.</p>
+
+<h3>10. Children</h3>
+<p>The Game is not directed at children under 13. We do not knowingly collect data from children. If you are a parent and believe your child provided data — contact us. Children may play without registration (Guest mode).</p>
+
+<h3>11. Security</h3>
+<p>HTTPS, Firebase rules, UID restrictions. No method of transmission over the Internet is 100% secure.</p>
+
+<h3>12. Policy changes</h3>
+<p>The current version is always in the Game: "Settings" → "Privacy Policy".</p>
+
+<h3>13. Contacts & Roskomnadzor</h3>
+<p>Privacy questions: <b>tapalka.support@gmail.com</b><br>You may also contact Roskomnadzor (rkn.gov.ru).</p>
+<p style="opacity:.7;font-size:12px;margin-top:16px;">© 2026 Tap Game. All rights reserved.</p>
+`;
+
+// ---------- Финальный openPrivacyModal (с переводом) ----------
+window.openPrivacyModal = function() {
+  const isEN = (state && state.settings && state.settings.lang === 'en');
+  const html = isEN ? window.PRIVACY_EN : window.PRIVACY_RU;
+  const title = isEN ? '📜 Privacy Policy' : '📜 Политика конфиденциальности';
+  const dateStr = isEN
+    ? '<p><b>Effective date:</b> 19.12.2026 • <b>Version:</b> 2.1</p>'
+    : '<p><b>Дата вступления в силу:</b> 19.12.2026 • <b>Версия:</b> 2.1</p>';
+  const supportBtn = isEN ? '📧 Contact support' : '📧 Написать в поддержку';
+
+  document.querySelectorAll('.modal').forEach(m => m.remove());
+
+  if (typeof createModal === 'function') {
+    createModal(title, `
+      <div class="modal-body">
+        ${dateStr}
+        ${html}
+        <div style="margin-top:16px;text-align:center;">
+          <button class="btn btn-secondary" id="btnSupportMail" style="margin-top:8px;">
+            ${supportBtn}
+          </button>
+        </div>
+      </div>
+    `);
+  }
+
+  const btnMail = document.getElementById('btnSupportMail');
+  if (btnMail) btnMail.onclick = () => {
+    const subj = isEN ? 'Tap Game — Privacy Policy question' : 'Тапалка — вопрос по политике';
+    window.location.href = `mailto:${window.SUPPORT_EMAIL || 'tapalka.support@gmail.com'}?subject=${encodeURIComponent(subj)}`;
+  };
+};
+
+// ---------- Обновляем перевод кнопки поддержки в настройках ----------
+// (она уже переведена в v19.26, но на случай если открыта заново — ок)
+
+console.log('✅ v19.27: Политика RU/EN (13 пунктов, 152-ФЗ, RKN)');
 </script>
 </body>
 </html>
