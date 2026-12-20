@@ -7447,6 +7447,79 @@ document.addEventListener('click', (e) => {
 }, true);
 
 console.log('✅ v19.32: ключи настроек исправлены (music, sound, vibration...)');
+  // ============================================================
+// v19.33 — ФИКС сырых ключей в настройках (music → Музыка)
+// ============================================================
+
+// Расширяем RU_EN_MAP — добавляем латинские ключи
+if (typeof RU_EN_MAP !== 'undefined') {
+  Object.assign(RU_EN_MAP, {
+    'music': 'Музыка',
+    'sound': 'Звук',
+    'vibration': 'Вибрация',
+    'animations': 'Анимации',
+    'eco': 'Эко-режим',
+    'dayNight': 'День/ночь',
+    'energy': 'Энергия',
+    'language': 'Язык',
+    'export': 'Экспорт',
+    'import': 'Импорт',
+    'privacy': 'Политика конфиденциальности',
+    'open_privacy': 'Открыть политику',
+    'support': 'Поддержка',
+    'write_support': 'Написать в поддержку',
+    'donate_title': 'Поддержать проект',
+    'donate_btn': 'Поддержать',
+    'logout': 'Выйти',
+    'delete_acc': 'Удалить аккаунт',
+    'reset': 'Сброс',
+    'settings_title': 'Настройки',
+    'on': 'Вкл',
+    'off': 'Выкл'
+  });
+}
+
+// Функция принудительного перевода настроек (по DOM)
+function forceTranslateSettings() {
+  const lang = (state && state.settings && state.settings.lang) || 'ru';
+  const modal = document.querySelector('.modal');
+  if (!modal) return;
+
+  modal.querySelectorAll('.item-title').forEach(el => {
+    let txt = (el.textContent || '').trim();
+    // Убираем эмодзи для проверки
+    const emojiMatch = txt.match(/^([\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\s]*)(.+)$/u);
+    const emoji = emojiMatch ? emojiMatch[1] : '';
+    let word = emojiMatch ? emojiMatch[2].trim() : txt;
+
+    // Если слово — латинский ключ (music, sound...)
+    if (/^[a-zA-Z_]+$/.test(word)) {
+      const ruWord = RU_EN_MAP[word] || word;
+      if (lang === 'ru') {
+        el.textContent = emoji + ruWord;
+      } else {
+        // Если en — оставляем как есть (music, sound)
+      }
+    } else {
+      // Если слово — русское, а язык en → переводим
+      if (lang === 'en') {
+        const enWord = RU_EN_MAP[word];
+        if (enWord && /[а-яА-Я]/.test(word)) {
+          el.textContent = emoji + enWord;
+        }
+      }
+    }
+  });
+}
+
+// Наблюдатель — вызываем при любом изменении
+if (typeof domObserver !== 'undefined') {
+  // уже есть, просто добавим таймер
+}
+setInterval(forceTranslateSettings, 300);
+setTimeout(forceTranslateSettings, 1000);
+
+console.log('✅ v19.33: сырые ключи настроек переводятся (music → Музыка)');
 </script>
 </body>
 </html>
