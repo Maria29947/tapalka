@@ -8530,6 +8530,371 @@ document.addEventListener('click', (e) => {
 }, true);
 
 console.log('✅ v19.39: универсальная кнопка «← Назад» в модалках');
+  // ============================================================
+// v19.41 — РЕАЛЬНЫЙ КОД НА ПОЧТУ (EmailJS)
+// ============================================================
+
+const EMAILJS_SERVICE_ID  = 'service_i33623f';
+const EMAILJS_TEMPLATE_ID = 'template_zcn3i8b';
+const EMAILJS_PUBLIC_KEY  = 'pn2DapRg2dLpQe4uG';
+
+if (!window.emailjs) {
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js';
+  s.onload = () => { if (window.emailjs) window.emailjs.init(EMAILJS_PUBLIC_KEY); };
+  document.head.appendChild(s);
+}
+
+window.sendRegistrationCode = async function(email) {
+  const code = Math.floor(100000 + Math.random() * 900000).toString();
+  window._regData = window._regData || {};
+  window._regData.email = email;
+  window._regData.code = code;
+  try {
+    if (!window.emailjs) throw new Error('EmailJS не загружен');
+    await window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+      email: email,
+      passcode: code,
+      time: '15 минут'
+    });
+    console.log('✅ Код отправлен на', email);
+    return true;
+  } catch (e) {
+    console.error('❌ Ошибка отправки кода:', e);
+    return false;
+  }
+};
+
+window.openRegisterSteps = function() {
+  window._regData = { email: '', code: '', password: '' };
+  window._regStep = 1;
+  renderRegisterStep41();
+};
+
+window.renderRegisterStep41 = function() {
+  const isEN = (state && state.settings && state.settings.lang === 'en');
+  const step = window._regStep || 1;
+  if (typeof createModal !== 'function') return;
+  document.querySelectorAll('.modal').forEach(m => m.remove());
+
+  if (step === 1) {
+    createModal(isEN ? '📧 Registration — Step 1/3' : '📧 Регистрация — Шаг 1/3', `
+      <div class="modal-body" style="text-align:center;">
+        <p>${isEN ? 'Enter your email:' : 'Введи свою почту:'}</p>
+        <input type="email" id="regEmail" placeholder="Email" value="${window._regData.email || ''}" style="width:100%;padding:12px 16px;border-radius:12px;border:1px solid rgba(124,58,237,0.4);background:rgba(255,255,255,0.06);color:#fff;font-size:15px;outline:none;margin:10px 0;">
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:8px;">
+          <button class="btn btn-secondary" id="regCancel">${isEN ? 'Cancel' : 'Отмена'}</button>
+          <button class="btn btn-primary" id="regNext">${isEN ? 'Send code →' : 'Отправить код →'}</button>
+        </div>
+      </div>
+    `);
+    document.getElementById('regCancel').onclick = () => document.querySelector('.modal').remove();
+    document.getElementById('regNext').onclick = async () => {
+      const email = document.getElementById('regEmail')?.value.trim();
+      if (!email || !email.includes('@')) {
+        if (typeof toast === 'function') toast(isEN ? 'Invalid email' : 'Неверная почта');
+        return;
+      }
+      const ok = await window.sendRegistrationCode(email);
+      if (!ok) {
+        if (typeof toast === 'function') toast(isEN ? 'Failed to send code' : 'Не удалось отправить код');
+        return;
+      }
+      if (typeof toast === 'function') toast(isEN ? 'Code sent to email' : 'Код отправлен на почту');
+      window._regStep = 2;
+      renderRegisterStep41();
+    };
+  } else if (step === 2) {
+    createModal(isEN ? '🔐 Registration — Step 2/3' : '🔐 Регистрация — Шаг 2/3', `
+      <div class="modal-body" style="text-align:center;">
+        <p>${isEN ? 'Enter the 6-digit code from your email:' : 'Введи 6-значный код из письма:'}</p>
+        <input type="text" id="regCode" maxlength="6" placeholder="000000" style="width:100%;padding:12px 16px;border-radius:12px;border:1px solid rgba(124,58,237,0.4);background:rgba(255,255,255,0.06);color:#fff;font-size:20px;text-align:center;letter-spacing:8px;outline:none;margin:10px 0;">
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:8px;">
+          <button class="btn btn-secondary" id="regBack">← ${isEN ? 'Back' : 'Назад'}</button>
+          <button class="btn btn-primary" id="regNext">${isEN ? 'Next →' : 'Далее →'}</button>
+        </div>
+      </div>
+    `);
+    document.getElementById('regBack').onclick = () => { window._regStep = 1; renderRegisterStep41(); };
+    document.getElementById('regNext').onclick = () => {
+      const code = document.getElementById('regCode')?.value.trim();
+      if (code !== window._regData.code) {
+        if (typeof toast === 'function') toast(isEN ? 'Invalid code' : 'Неверный код');
+        return;
+      }
+      window._regStep = 3;
+      renderRegisterStep41();
+    };
+  } else if (step === 3) {
+    createModal(isEN ? '🔑 Registration — Step 3/3' : '🔑 Регистрация — Шаг 3/3', `
+      <div class="modal-body" style="text-align:center;">
+        <p>${isEN ? 'Create a new password (min 6 chars):' : 'Придумай новый пароль (мин. 6 символов):'}</p>
+        <input type="password" id="regPwd" placeholder="${isEN ? 'New password' : 'Новый пароль'}" style="width:100%;padding:12px 16px;border-radius:12px;border:1px solid rgba(124,58,237,0.4);background:rgba(255,255,255,0.06);color:#fff;font-size:15px;outline:none;margin:10px 0;">
+        <input type="password" id="regPwd2" placeholder="${isEN ? 'Repeat password' : 'Повтори пароль'}" style="width:100%;padding:12px 16px;border-radius:12px;border:1px solid rgba(124,58,237,0.4);background:rgba(255,255,255,0.06);color:#fff;font-size:15px;outline:none;margin-bottom:10px;">
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:8px;">
+          <button class="btn btn-secondary" id="regBack">← ${isEN ? 'Back' : 'Назад'}</button>
+          <button class="btn btn-primary" id="regConfirm">${isEN ? 'Create account' : 'Создать аккаунт'}</button>
+        </div>
+      </div>
+    `);
+    document.getElementById('regBack').onclick = () => { window._regStep = 2; renderRegisterStep41(); };
+    document.getElementById('regConfirm').onclick = async () => {
+      const p1 = document.getElementById('regPwd')?.value;
+      const p2 = document.getElementById('regPwd2')?.value;
+      if (!p1 || p1.length < 6) {
+        if (typeof toast === 'function') toast(isEN ? 'Password too short' : 'Пароль короткий');
+        return;
+      }
+      if (p1 !== p2) {
+        if (typeof toast === 'function') toast(isEN ? 'Passwords do not match' : 'Пароли не совпадают');
+        return;
+      }
+      try {
+        if (window._fbAuthMod && fbAuth) {
+          await window._fbAuthMod.createUserWithEmailAndPassword(fbAuth, window._regData.email, p1);
+          if (typeof toast === 'function') toast(isEN ? '✅ Registered!' : '✅ Регистрация успешна!');
+          document.querySelector('.modal').remove();
+        }
+      } catch (e) {
+        if (typeof toast === 'function') toast('❌ ' + (e.message || 'Ошибка'));
+      }
+    };
+  }
+};
+
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (!t) return;
+  if (t.id === 'btnRegister' || (t.closest && t.closest('#btnRegister'))) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.openRegisterSteps();
+  }
+}, true);
+
+console.log('✅ v19.41: регистрация с реальным кодом на почту (EmailJS)');
+  // ============================================================
+// v19.43 — ПОРЯДОК В ПЕРЕВОДАХ + КНОПКА «НАЗАД»
+// ============================================================
+
+// ---------- 1. ПОЛНЫЙ СЛОВАРЬ ----------
+if (!window.I18N) window.I18N = { ru: {}, en: {} };
+if (!window.I18N.ru) window.I18N.ru = {};
+if (!window.I18N.en) window.I18N.en = {};
+
+Object.assign(window.I18N.ru, {
+  // Общие
+  open: 'Открыть', back: 'Назад', close: 'Закрыть', cancel: 'Отмена',
+  buy: 'Купить', select: 'Выбрать', selected: 'Выбран', owned: 'Куплен',
+  on: 'Вкл', off: 'Выкл', yes: 'Да', no: 'Нет', ok: 'ОК',
+  // Вкладки
+  shop: 'Магазин', skills: 'Навыки', path: 'Путь', quests: 'Квесты', more: 'Ещё',
+  // Ещё
+  more_title: 'Ещё',
+  pets: 'Питомцы', achievements: 'Достижения', bosses: 'Боссы',
+  pvp: 'PvP / Социальное', friends: 'Друзья и дуэли', duel60: 'Дуэль на 60 секунд',
+  prestige: 'Престиж', roulette: 'Рулетка скинов', wheel: 'Колесо удачи',
+  settings: 'Настройки', stats: 'Статистика',
+  spin: 'Крутить',
+  // Достижения
+  ach_title: 'Достижения',
+  // Боссы
+  boss_title: 'Боссы', boss_fight: 'Бой', boss_reward: 'Награда',
+  // Настройки
+  settings_title: 'Настройки',
+  music: 'Музыка', sound: 'Звук', vibration: 'Вибрация', animations: 'Анимации',
+  eco: 'Эко-режим', dayNight: 'День/ночь', energy: 'Энергия', language: 'Язык',
+  export: 'Экспорт', import: 'Импорт', privacy: 'Политика конфиденциальности',
+  open_privacy: 'Открыть политику', support: 'Поддержка', write_support: 'Написать в поддержку',
+  donate_title: 'Поддержать проект', donate_btn: 'Поддержать',
+  logout: 'Выйти', delete_acc: 'Удалить аккаунт', reset: 'Сброс',
+  confirm_reset: 'Сбросить прогресс?', confirm_delete: 'Удалить аккаунт?',
+  password: 'Пароль', delete: 'Удалить',
+  // Скины/темы/звуки
+  skins: 'Скины', sounds: 'Звуки', craft: 'Кузница', features: 'Фичи',
+  path_title: 'Путь игрока',
+  // Питомцы
+  pets_title: 'Питомцы и их бонусы',
+  // Квесты
+  quests_title: 'Квесты',
+  // Статистика
+  stats_title: 'Статистика',
+  // Лидерборд/дуэли
+  lb_title: 'Лидерборд', friends_title: 'Друзья и дуэли', pvp_title: 'PvP / Социальное',
+  duel60_title: 'Дуэль на 60 секунд', prestige_title: 'Престиж', minigames_title: 'Мини-игры',
+  // Подарок/НГ
+  gift: 'Подарок', newyear: 'Новый год',
+  // Сообщения
+  saved_ok: 'Сохранено', copied_ok: 'Скопировано', not_enough: 'Не хватает средств'
+});
+
+Object.assign(window.I18N.en, {
+  open: 'Open', back: 'Back', close: 'Close', cancel: 'Cancel',
+  buy: 'Buy', select: 'Select', selected: 'Selected', owned: 'Owned',
+  on: 'On', off: 'Off', yes: 'Yes', no: 'No', ok: 'OK',
+  shop: 'Shop', skills: 'Skills', path: 'Path', quests: 'Quests', more: 'More',
+  more_title: 'More',
+  pets: 'Pets', achievements: 'Achievements', bosses: 'Bosses',
+  pvp: 'PvP / Social', friends: 'Friends & Duels', duel60: '60s Duel',
+  prestige: 'Prestige', roulette: 'Skin Roulette', wheel: 'Wheel of Fortune',
+  settings: 'Settings', stats: 'Statistics',
+  spin: 'Spin',
+  ach_title: 'Achievements',
+  boss_title: 'Bosses', boss_fight: 'Fight', boss_reward: 'Reward',
+  settings_title: 'Settings',
+  music: 'Music', sound: 'Sound', vibration: 'Vibration', animations: 'Animations',
+  eco: 'Eco mode', dayNight: 'Day/Night', energy: 'Energy', language: 'Language',
+  export: 'Export', import: 'Import', privacy: 'Privacy Policy',
+  open_privacy: 'Open privacy policy', support: 'Support', write_support: 'Contact support',
+  donate_title: 'Support the project', donate_btn: 'Donate',
+  logout: 'Logout', delete_acc: 'Delete account', reset: 'Reset',
+  confirm_reset: 'Reset progress?', confirm_delete: 'Delete account?',
+  password: 'Password', delete: 'Delete',
+  skins: 'Skins', sounds: 'Sounds', craft: 'Craft', features: 'Features',
+  path_title: 'Player Path',
+  pets_title: 'Pets and bonuses',
+  quests_title: 'Quests',
+  stats_title: 'Statistics',
+  lb_title: 'Leaderboard', friends_title: 'Friends & Duels', pvp_title: 'PvP / Social',
+  duel60_title: '60s Duel', prestige_title: 'Prestige', minigames_title: 'Minigames',
+  gift: 'Gift', newyear: 'New Year',
+  saved_ok: 'Saved', copied_ok: 'Copied', not_enough: 'Not enough funds'
+});
+
+window.I = function(key) {
+  const lang = (state && state.settings && state.settings.lang) || 'ru';
+  const dict = window.I18N[lang] || window.I18N.ru;
+  return dict[key] || (window.I18N.ru[key] || key);
+};
+
+// ---------- 2. ПЕРЕВОД «ЕЩЁ» (полностью) ----------
+window.renderMore = function() {
+  const I = window.I;
+  const isEN = (state && state.settings && state.settings.lang === 'en');
+
+  const items = [
+    { icon: '🐾', title: I('pets'), btn: I('open'), id: 'btnMorePets' },
+    { icon: '🏆', title: I('achievements'), btn: I('open'), id: 'btnMoreAch' },
+    { icon: '👹', title: I('bosses'), btn: I('open'), id: 'btnMoreBoss' },
+    { icon: '⚔️', title: I('pvp'), btn: I('open'), id: 'btnMorePvp' },
+    { icon: '👥', title: I('friends'), btn: I('open'), id: 'btnMoreFriends' },
+    { icon: '⚔️', title: I('duel60'), btn: I('open'), id: 'btnMoreDuel60' },
+    { icon: '✨', title: I('prestige'), btn: I('open'), id: 'btnMorePrestige' },
+    { icon: '🎰', title: I('roulette'), btn: `${I('spin')} (10💎)`, id: 'btnMoreRoulette' },
+    { icon: '🎡', title: I('wheel'), btn: `${I('spin')} (100🪙)`, id: 'btnMoreWheel' },
+    { icon: '⚙️', title: I('settings'), btn: I('open'), id: 'btnMoreSettings' },
+    { icon: '📊', title: I('stats'), btn: I('open'), id: 'btnMoreStats' }
+  ];
+
+  const body = items.map(it => `
+    <div class="list-item">
+      <div class="item-info"><div class="item-title">${it.icon} ${it.title}</div></div>
+      <button class="item-btn" id="${it.id}">${it.btn}</button>
+    </div>
+  `).join('');
+
+  if (typeof createModal === 'function') createModal(isEN ? '⚙️ More' : '⚙️ Ещё', body);
+
+  document.getElementById('btnMorePets').onclick = () => { closeAllModals(); renderPetsList(); };
+  document.getElementById('btnMoreAch').onclick = () => { closeAllModals(); if (typeof renderAchievements === 'function') renderAchievements(); };
+  document.getElementById('btnMoreBoss').onclick = () => { closeAllModals(); if (typeof openBossList === 'function') openBossList(); };
+  document.getElementById('btnMorePvp').onclick = () => { closeAllModals(); if (typeof openPvPModal === 'function') openPvPModal(); };
+  document.getElementById('btnMoreFriends').onclick = () => { closeAllModals(); if (typeof openFriendsModal === 'function') openFriendsModal(); };
+  document.getElementById('btnMoreDuel60').onclick = () => { closeAllModals(); if (typeof openDuel60Modal === 'function') openDuel60Modal(); };
+  document.getElementById('btnMorePrestige').onclick = () => { closeAllModals(); if (typeof renderPrestigeModal === 'function') renderPrestigeModal(); };
+  document.getElementById('btnMoreRoulette').onclick = () => { if (typeof spinSkinRoulette === 'function') spinSkinRoulette(); };
+  document.getElementById('btnMoreWheel').onclick = () => { if (typeof spinWheelOfFortune === 'function') spinWheelOfFortune(); };
+  document.getElementById('btnMoreSettings').onclick = () => { closeAllModals(); if (typeof window.openSettingsModal === 'function') window.openSettingsModal(); };
+  document.getElementById('btnMoreStats').onclick = () => { closeAllModals(); if (typeof openStatsModal === 'function') openStatsModal(); };
+};
+
+// ---------- 3. ПЕРЕВОД «ДОСТИЖЕНИЯ» (полностью) ----------
+window.renderAchievements = function() {
+  const I = window.I;
+  const isEN = (state && state.settings && state.settings.lang === 'en');
+  const ACH_DATA = (typeof ACHIEVEMENTS !== 'undefined') ? ACHIEVEMENTS : [];
+
+  const body = ACH_DATA.map(a => {
+    const done = state.achievements && state.achievements.includes(a.id);
+    return `
+      <div class="list-item ${done ? 'owned' : ''}">
+        <div class="item-info">
+          <div class="item-title">${done ? '🏆' : '🔒'} ${a.name}</div>
+          <div class="item-desc">${a.desc}</div>
+        </div>
+        <div class="item-price">${done ? '✓' : a.goal}</div>
+      </div>
+    `;
+  }).join('');
+
+  if (typeof createModal === 'function') createModal(I('ach_title'), body);
+};
+
+// ---------- 4. КНОПКА «← НАЗАД» В МОДАЛКАХ ----------
+if (!window._modalStack) window._modalStack = [];
+
+const _origCreateModal43 = window.createModal;
+window.createModal = function(title, bodyHTML) {
+  const existing = document.querySelector('.modal');
+  if (existing) {
+    const prevTitle = existing.querySelector('.modal-header h2')?.textContent || '';
+    const prevBody = existing.querySelector('.modal-body')?.innerHTML || '';
+    if (prevTitle) window._modalStack.push({ title: prevTitle, body: prevBody });
+  }
+  const result = _origCreateModal43.call(this, title, bodyHTML);
+
+  setTimeout(() => {
+    const modal = document.querySelector('.modal');
+    if (!modal) return;
+    const header = modal.querySelector('.modal-header');
+    if (!header) return;
+    const oldBack = header.querySelector('.modal-back-btn');
+    if (oldBack) oldBack.remove();
+
+    if (window._modalStack.length > 0) {
+      const backBtn = document.createElement('button');
+      backBtn.className = 'modal-back-btn';
+      backBtn.innerHTML = '←';
+      backBtn.title = window.I ? window.I('back') : 'Назад';
+      backBtn.style.cssText = 'width:34px;height:34px;border-radius:50%;border:none;background:rgba(124,58,237,0.3);color:#fff;font-size:18px;cursor:pointer;margin-right:8px;display:flex;align-items:center;justify-content:center;';
+      backBtn.onclick = () => {
+        modal.remove();
+        const prev = window._modalStack.pop();
+        if (!prev) return;
+        const t = prev.title || '';
+        if (t.includes('Настройки') || t.includes('Settings')) {
+          if (typeof window.openSettingsModal === 'function') {
+            const saved = [...window._modalStack];
+            window._modalStack = [];
+            window.openSettingsModal();
+            window._modalStack = saved;
+          }
+        } else if (t.includes('Ещё') || t.includes('More')) {
+          if (typeof window.renderMore === 'function') {
+            const saved = [...window._modalStack];
+            window._modalStack = [];
+            window.renderMore();
+            window._modalStack = saved;
+          }
+        } else {
+          _origCreateModal43.call(window, prev.title, prev.body);
+        }
+      };
+      header.insertBefore(backBtn, header.firstChild);
+    }
+  }, 30);
+
+  return result;
+};
+
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (t && t.classList && (t.classList.contains('modal-close') || t.classList.contains('modal'))) {
+    window._modalStack = [];
+  }
+}, true);
+
+console.log('✅ v19.43: порядок в переводах + кнопка «Назад»');
 </script>
 </body>
 </html>
