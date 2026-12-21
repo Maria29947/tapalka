@@ -8895,6 +8895,37 @@ document.addEventListener('click', (e) => {
 }, true);
 
 console.log('✅ v19.43: порядок в переводах + кнопка «Назад»');
+  // ============================================================
+// v19.44 — ФИКС SERVICE ID (l вместо i)
+// ============================================================
+
+// Переопределяем константу (она в v19.41 была const, поэтому подменяем через window)
+window.EMAILJS_SERVICE_ID = 'service_l33623f';  // ← правильный ID (маленькая L)
+window.EMAILJS_TEMPLATE_ID = 'template_zcn3i8b';
+window.EMAILJS_PUBLIC_KEY = 'pn2DapRg2dLpQe4uG';
+
+// Переопределяем функцию отправки с правильным ID
+window.sendRegistrationCode = async function(email) {
+  const code = Math.floor(100000 + Math.random() * 900000).toString();
+  window._regData = window._regData || {};
+  window._regData.email = email;
+  window._regData.code = code;
+  try {
+    if (!window.emailjs) throw new Error('EmailJS не загружен');
+    await window.emailjs.send(
+      window.EMAILJS_SERVICE_ID,
+      window.EMAILJS_TEMPLATE_ID,
+      { email: email, passcode: code, time: '15 минут' }
+    );
+    console.log('✅ Код отправлен на', email);
+    return true;
+  } catch (e) {
+    console.error('❌ Ошибка отправки кода:', e);
+    return false;
+  }
+};
+
+console.log('✅ v19.44: Service ID исправлен (service_l33623f)');
 </script>
 </body>
 </html>
